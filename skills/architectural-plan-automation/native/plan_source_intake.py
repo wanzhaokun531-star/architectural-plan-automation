@@ -1076,6 +1076,34 @@ def build_review_basis_draft(source_sha, survey_data, summary, plan_draft):
     }
 
 
+def build_p0_draft(source_sha, survey_data, summary):
+    from p0_holes import _floor
+    from p1_kitchens import kitchen_clue
+    objects = survey_data['objects']
+    depth = summary['constructionDepthCandidates']
+    clues = []
+    for row in objects:
+        clue = kitchen_clue(row)
+        if clue:
+            kind, point = clue
+            clues.append(dict(handle=row['handle'], floor=_floor(row), kind=kind, point=point))
+    floors = sorted({_floor(row) or '未标层模型区' for row in objects if row.get('type') == 'TDbWall'})
+    unresolved = {
+        'openings': {'question':'核对门窗用途、外门类别与逐樘来源。',
+                     'handles':[r['handle'] for r in objects if r.get('type') in ('TDbOpening','TDbCornerWin')]},
+        'holeRegions': {'question':'逐层确认厨房与卫生间边界、用途、孔型和数量；无厨房或无湿区须有来源。',
+                        'floors':floors, 'kitchenClues':clues},
+        'datums': {'question':'核实标高测点、楼层及来源。',
+                   'handles':[r['handle'] for r in objects if r.get('type')=='TDbSymbElevation']},
+        'offsetWallAxes': {'question':'逐墙核定偏心、轴位及控制依据。', 'wallHints':summary['offsetWallHints']},
+        'bathroomExhaust': {'question':'逐室核定可用外窗、暗卫或实墙排放。',
+                           'rooms':[dict(id=r['id'],floor=r.get('floor'),doors=r.get('doors',[]))
+                                    for r in depth['bathrooms']]},
+    }
+    return dict(draft=True, sourceSHA256=source_sha, openings={'doors':{}}, holeRegions=[],
+                datums=[], offsetWallAxes=[], bathroomExhaust=[], pendingDecisions=[], toConfirm=unresolved)
+
+
 def run_intake(source, output_dir, workspace=None):
     from source_plan_host import SourcePlanSession
 
@@ -1102,6 +1130,11 @@ def run_intake(source, output_dir, workspace=None):
     plan_draft = build_plan_draft(source_sha, survey_data, summary, skill_root=skill)
     basis_draft = build_review_basis_draft(source_sha, survey_data, summary, plan_draft)
     basis_draft['sourceSurvey'] = str((step_out / 'survey.json').resolve())
+    p0_draft = build_p0_draft(source_sha, survey_data, summary)
+    write_new(output_dir / 'p0-evidence-draft.json', p0_draft)
+    markdown += '\n## P0 独立依据草稿\n\n逐项核实 p0-evidence-draft.json 的原图句柄与楼层，' \
+        '定案后另存正式依据并登记路径、SHA-256。\n\n'
+    markdown += '\n'.join('- ' + item['question'] for item in p0_draft['toConfirm'].values()) + '\n'
     write_new(output_dir / 'intake-summary.json', summary)
     write_new(output_dir / 'plan-draft.json', plan_draft)
     write_new(output_dir / 'review-basis-draft.json', basis_draft)
@@ -1130,6 +1163,7 @@ def main(argv=None):
         'confirmationMd': str(out_dir / 'intake-confirmation.md'),
         'planDraftJson': str(out_dir / 'plan-draft.json'),
         'reviewBasisDraftJson': str(out_dir / 'review-basis-draft.json'),
+        'p0EvidenceDraftJson': str(out_dir / 'p0-evidence-draft.json'),
     }, ensure_ascii=False))
 
 

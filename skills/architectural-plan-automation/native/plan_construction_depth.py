@@ -969,8 +969,15 @@ def check_print_collisions(plots_dir, drawing, model_rows, depth_spec=None):
 
     plots = Path(plots_dir)
     receipt = read(plots / 'result.json')
-    if receipt.get('sourceSHA256') != digest(drawing):
+    drawing_sha = digest(drawing)
+    if receipt.get('sourceSHA256') != drawing_sha:
         raise ValueError('施工图深度实打检查与最终 DWG 指纹不符')
+    layouts = receipt.get('layouts')
+    if not isinstance(layouts, list) or not layouts or len(set(layouts)) != len(layouts):
+        raise ValueError('纸面防撞实打图幅缺失或重复')
+    products = receipt.get('products', {})
+    if digest(plots / 'viewports.json') != products.get('viewports.json'):
+        raise ValueError('纸面防撞实打视口指纹不符')
     views = read(plots / 'viewports.json')
 
     items = []
@@ -1009,8 +1016,12 @@ def check_print_collisions(plots_dir, drawing, model_rows, depth_spec=None):
 
     clearance_mm = float((depth_spec or {}).get('minClearanceMM', 1.0))
     collisions = []
-    for index, layout in enumerate(receipt.get('layouts', ()), 1):
+    for index, layout in enumerate(layouts, 1):
         pdf_path = plots / f'sheet-{index}.pdf'
+        if not views.get(layout):
+            raise ValueError(f'{layout} 缺少可用于纸面防撞的视口')
+        if digest(pdf_path) != products.get(pdf_path.name):
+            raise ValueError(f'{layout} 纸面防撞 PDF 指纹不符')
         with pymupdf.open(pdf_path) as doc:
             page_h = doc[0].rect.height * MM_PER_POINT
         for view in views.get(layout, ()):
@@ -1035,7 +1046,8 @@ def check_print_collisions(plots_dir, drawing, model_rows, depth_spec=None):
     return {
         'verified': not collisions,
         'collisions': collisions,
-        'checkedLayouts': list(receipt.get('layouts', ())),
+        'drawingSHA256': drawing_sha,
+        'checkedLayouts': layouts,
     }
 
 

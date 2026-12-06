@@ -20,10 +20,11 @@ description: "Use when 用户需要把定稿方案 DWG 生成建筑施工图平�
    python -B -X utf8 "$planSkill/native/runtime_preflight.py" --list-modes --source "<原图.dwg>"
    ```
    本包已全面收口为统一数据驱动架构：**[SourcePlan.dll](tools/SourcePlan.dll)** + **[SourcePlanLevel.arx](tools/SourcePlanLevel.arx)** + **[PlanDrawingReview.dll](tools/PlanDrawingReview.dll)** + **[OwnedHostHelpers.dll](host/controller/OwnedHostHelpers.dll)**，根据 `sourceRoute` 与 `sourcePlanEngine` 选定唯一路线：
-   - **已登记项目复跑**（`sourceRoute.matched == true && entryVerified == true`）：经 [Invoke-PlanDraw.ps1](tools/Invoke-PlanDraw.ps1) `-Mode generate` 自动路由到本机已验发行运行。
+   显式使用 `-PlanSpec` 时，在预检命令中加入 `--direct`。这样已登记原图也会按本次采用的默认发行核验。
+   - **已登记项目复跑**（`sourceRoute.matched == true 且 admittedModes 包含 generate`）：经 [Invoke-PlanDraw.ps1](tools/Invoke-PlanDraw.ps1) `-Mode generate` 自动路由到本机已验发行运行。
    - **任意新原图整图深化（默认主线）**：**必须先跑 1 次只读原图体检**收集全部确认项，再构造纯数据 `plan.json` + `review-basis.json`，直接调用 `tools/Invoke-PlanDraw.ps1 -PlanSpec <plan.json> -ReviewBasis <basis.json>`。
 2. **新图开局一次性体检与集中确认（禁止碎片打断/废弃试打）**：
-   - 运行 [Invoke-PlanIntake.ps1](tools/Invoke-PlanIntake.ps1) `-Source "<原图.dwg>" -WorkDirectory "<新过程目录>"`（单次只读 CAD 扫描，输出 `intake-summary.json`、`intake-confirmation.md` 及预填骨架 `plan-draft.json` / `review-basis-draft.json`）。
+   - 运行 [Invoke-PlanIntake.ps1](tools/Invoke-PlanIntake.ps1) `-Source "<原图.dwg>" -WorkDirectory "<新过程目录>"`（单次只读 CAD 扫描，输出 `intake-summary.json`、`intake-confirmation.md` 及预填骨架 `plan-draft.json`、`review-basis-draft.json` 和 `p0-evidence-draft.json`）。
    - 通用引擎 [SourcePlan.dll](tools/SourcePlan.dll) 已内置：`_TCH_DIM` 西文宽 `0.7` 与 `Dimtmove=2` 自动校准、局部踏步与柱截面尺寸 `1:75` 比例及定长尺寸界线 `500 mm`、`TDbOpening` 特性字高 `2.5` 及 `$xx$_TCH_WINDOW` 样式/图层归一、空白门窗/墙洞首次编号、**`openingUpdates` 原生 `TDbOpening`/`TDbCornerWin` 宽/高/窗台高改写与墙垛越界保护、已确认外立面 `openingDeletes`/`openingAdds` 洞口增删及重开回读校验**、经确认非标门垛原位微移（`openingMoves`）、动态块与非 `DBText` 房名兼容、`columnReplacements` 原生柱（`TDbColumn`）替换、`TMultiStair` 多跑楼梯、`600 mm` 以下短尺寸自动交替 `oppositeText` 预避让（1:75 局部标注自动缩放阈值）、第二部分纯模板空调/留洞块居中落位（柜机靠角 45° 斜放）与右向镜像防倒字（`MIRRTEXT=0`）、厨房靠燃气灶侧墙角热水器（`1AD6+1AD5`）与同步 `PD2` 燃气孔、卫生间 `PD1` 按本室可用外窗中心或经确认的实墙孔位布置、天正原生 `TDbSymbArrow`/`TDbSymbMultiLeader` 室外踏步箭头与引注（源自 `assets/native-step-symbols.dwg`），以及原位局部标注微调；同时体检自动筛查 **0 层残留/ACI 250 对象、潜在 0 层家具块、非原生柱轮廓及墙缺口二维块门**。
    - **严禁**跳过此步或分 3~4 轮陆续发问；应把体检检出的 **全部门窗“原号 vs 天正实测宽高”冲突、空白原编号洞口、楼层层高/完成面标高缺省、组合门高差、屋面缺失项及室内空调设位需求** 在同一轮内**一次性向用户确认完毕**。
    - 当目标是“整套建筑平面深化”时，**严禁先跑一版后续会被整图丢弃的试打图**。
@@ -37,11 +38,11 @@ description: "Use when 用户需要把定稿方案 DWG 生成建筑施工图平�
 | 任务场景 | 前置准入条件 | 唯一推荐入口与关键参数 |
 |---|---|---|
 | **新原图一次性只读体检（`intake`）** | 持有原始方案 DWG | `tools/Invoke-PlanIntake.ps1 -Source <原图> -WorkDirectory <新目录>` |
-| **任意新原图整图深化（`generate` 主线）** | 已完成体检与一次性确认，基于 `plan-draft.json` / `review-basis-draft.json` 补全纯数据配置 | `tools/Invoke-PlanDraw.ps1 -Source <原图> -PlanSpec <plan.json> -ReviewBasis <basis.json> -Output <新DWG> [-AcModel <survey.json>]` |
+| **任意新原图整图深化（`generate` 主线）** | 已完成体检与一次性确认，基于 `plan-draft.json`、`review-basis-draft.json` 和 `p0-evidence-draft.json` 补全纯数据配置 | `tools/Invoke-PlanDraw.ps1 -Source <原图> -PlanSpec <plan.json> -ReviewBasis <basis.json> -Output <新DWG> [-AcModel <survey.json>]` |
 | **已有成图局部标注微调（`local-repair`）** | 已生成候选图与 `project-repair.json` | `tools/Invoke-PlanLocalRepair.ps1 -Source <原图> -Drawing <成图> -RepairSpec <project-repair.json> -Output <新DWG> -WorkDirectory <新目录> [-Basis <依据> -PlotCheck]` |
 | **已有成图室内空调专项修订（`indoor-ac` / `acOnly`）** | 已有家具成图与 `review-basis.json`（含 `indoorAC` 及 `sourceSHA256`） | `tools/Invoke-PlanIndoorAC.ps1 -Drawing <成图> -Basis <依据.json> -Output <新DWG> -WorkDirectory <新目录>` |
 | **已有成图独立终核 / 局部修（`review`）** | 已有成图与冻结依据（`ReviewBasis`） | `tools/Invoke-PlanReview.ps1 -Source <原图> -Drawing <成图> -Basis <依据.json> -WorkDirectory <新目录> [-Repair] [-Final]` |
-| **已登记项目分流复跑** | `sourceRoute.matched == true && entryVerified == true` | `tools/Invoke-PlanDraw.ps1 -Source <原图> -Output <新DWG> -Mode generate`（自动绑定 [local-generation-routes.json](assets/local-generation-routes.json)） |
+| **已登记项目分流复跑** | `sourceRoute.matched == true 且 admittedModes 包含 generate` | `tools/Invoke-PlanDraw.ps1 -Source <原图> -Output <新DWG> -Mode generate`（自动绑定 [local-generation-routes.json](assets/local-generation-routes.json)） |
 | **普通 CAD 线稿分层清点（`linework-inspect`）** | 只读读取可见图框、图名与层高 | `tools/Invoke-PlanDraw.ps1 -InspectFramedLinework -Source <原图> -Output <清点.json>` |
 | **楼梯按层高计算与原生命令构建** | 已提供层高与楼梯参数 | `tools/Build-StoreyStair.ps1 -AutoCADDirectory <ACAD目录> -Output <dll>`（详见[楼梯设计](references/stair-design.md)） |
 
@@ -68,7 +69,8 @@ description: "Use when 用户需要把定稿方案 DWG 生成建筑施工图平�
 
 ## 四、标准执行顺序
 
-1. **一次性体检与预填骨架（1 次只读 CAD）**：运行 `Invoke-PlanIntake.ps1` 输出 `intake-summary.json`、`intake-confirmation.md` 及 `plan-draft.json` / `review-basis-draft.json`；把全部门窗冲突（含**入户 `FMD` 防盗门**）、空白洞口、标高缺省（含结构降板口径与室外标高）、组合门高差、原图框升幅与独立图签复用、**应设空调房间/起居室或唯一起居厅判定/门廊与餐桌家具送风避让/厨卫 `PD1~PD3`（含 `PD2` 热水器位置与暗卫排放）/楼梯原生天正对象与顶层是否上屋面/室外台阶踏面数及宽深尺寸/露台阳台与 SU 屋面四类叠加及 `Y1~Yn` 雨水管**汇总成 **1 份问题**向用户集中确认。
+1. **一次性体检与预填骨架（1 次只读 CAD）**：运行 `Invoke-PlanIntake.ps1` 输出 `intake-summary.json`、`intake-confirmation.md` 及 `plan-draft.json`、`review-basis-draft.json` 和 `p0-evidence-draft.json`；把全部门窗冲突（含**入户 `FMD` 防盗门**）、空白洞口、标高缺省（含结构降板口径与室外标高）、组合门高差、原图框升幅与独立图签复用、**应设空调房间/起居室或唯一起居厅判定/门廊与餐桌家具送风避让/厨卫 `PD1~PD3`（含 `PD2` 热水器位置与暗卫排放）/楼梯原生天正对象与顶层是否上屋面/室外台阶踏面数及宽深尺寸/露台阳台与 SU 屋面四类叠加及 `Y1~Yn` 雨水管**汇总成 **1 份问题**向用户集中确认。
+   厨房逐层核定。独立依据草稿带有 `draft: true`，经核定另存正式文件后，将路径及最终 SHA-256 记入 `review-basis.json` 的 `p0Evidence`。
 2. **基于骨架补全 `plan.json` 与 `review-basis.json`**：直接完善 `layerSpecs`/`donors`/`walls`/`captions`/`columnReplacements`、`indoorAC` 与 **`constructionDepth`** 契约字段（`plan.json`/`basis.json` 放于体检同目录或传 `-AcModel` 可直接复用体检 `survey.json`，免额外启动读图 CAD）；严禁遗漏体检检出的 0 层 ACI 250 散线、家具块、柱替换与二维块门；外围尺寸默认启用 `< 600 mm` 短段 `oppositeText` 交替预避让，并在单会话内自动完成 `_TCH_DIM`（宽 `0.7`）与门窗样式/特性字高 `2.5` 校准。
 3. **原生写图和逐批改号**。通用 `Invoke-PlanDraw.ps1 -PlanSpec` 先在独立 CAD 进程写入墙高、楼梯、标高、设备、图框与底栏，再依次启动独立进程改门窗号。每批验证模块指纹、进程正常退出、输入与上一步输出的 DWG 指纹一致，随后独立重开核对整图。
 4. **快速局部微调与纸面实打闭环（按需 1–2 轮，不重跑逐墙高度核验）**：若初版 PDF 出现少量房名、短尺寸、轴号、`Y1~Yn` 与 `1:2`/`1%`、外机框或 `KD`/`PD` 压字，使用 `tools/Invoke-PlanLocalRepair.ps1 -RepairSpec <project-repair.json> -PlotCheck` 快速原位修图并单会话重打 PDF 确认净空（传 `-Basis` 时同步复核 `indoorAC` 重开与同版实打）。

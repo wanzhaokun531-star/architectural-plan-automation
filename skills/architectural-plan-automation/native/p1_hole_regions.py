@@ -1,27 +1,15 @@
 """Complete the P0 physical-hole census from independently measured bathroom cells."""
-import re
 
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Polygon
 from shapely.ops import unary_union
-from p0_holes import _floor, _pending_basis, _validate_region, _xy
+from p0_holes import _validate_region, _xy
 from p0_openings import _linework
-from p1_rooms import _source_anchor
+from p1_kitchens import kitchen_clue, kitchen_coverage
 
 
 def _kitchen_anchor(row):
-    anchor = _source_anchor(row)
-    if anchor and anchor[1] in ('厨房','西厨','中厨') and anchor[2]:
-        return anchor[2]
-    if (row.get('type') != 'AcDbBlockReference' or str(row.get('space','')).lower() in ('paper','paperspace')
-            or any(word in str(row.get('layer','')).upper() for word in ('图例','图签','图框','表格','SHEET_TEMPLATE'))):
-        return None
-    props = (row.get('geometry') or {}).get('dynamicProperties') or {}
-    states = [str(v) for k,v in props.items() if '可见性' in k or 'visibility' in k.lower()]
-    name = ' '.join(states) if states else str(row.get('effectiveBlockName') or row.get('blockName') or '')
-    if re.search(r'燃气灶|煤气炉|燃气炉|gas cooktop|gas hob', name, re.I):
-        grips = row.get('grips') or []
-        return _xy(grips[0]) if grips else None
-    return None
+    clue = kitchen_clue(row)
+    return clue[1] if clue else None
 
 
 def _boundary_strip(room, source):
@@ -44,8 +32,8 @@ def complete(evidence, bathrooms, source, *, pd1_targets=None):
     """Keep manual adoptions verbatim and add source cells only where uncovered."""
     rooms = bathrooms['rooms']
     manual = evidence.get('holeRegions', [])
-    if not rooms or not isinstance(manual, list):
-        return evidence, []
+    if not isinstance(manual, list):
+        manual = []  # Keep the malformed original for the separate P0 basis diagnostic.
     result = list(manual)
     issues = []
     def issue(kind, obj, detail):
@@ -113,20 +101,6 @@ def complete(evidence, bathrooms, source, *, pd1_targets=None):
         if pd1_targets is not None:
             pd1_targets[region_id] = targets
         added = True
-    if added and evidence.get('noWetAreas'):
-        issue('wet-area-conflict','厨卫','已声明无湿区的范围须与原图识别的卫生间重新核对。')
-    kitchen_points = [(row, p) for row in source if (p:=_kitchen_anchor(row)) is not None]
-    for row, point in kitchen_points:
-        if not any(floor_matches(reg['floor'],_floor(row)) and shape.distance(Point(point))<=0.5
-                   for reg,shape in kitchens):
-            issue('kitchen-coverage',row['handle'],'原图厨房或燃气灶未被独立核定的厨房孔数区域覆盖。')
-    if added and not kitchens and not kitchen_points:
-        no_kitchens = evidence.get('noKitchens') or {}
-        levels = {_floor(row) for row in source if row.get('type')=='TDbWall'} - {None}
-        stated = no_kitchens.get('floors') if isinstance(no_kitchens,dict) else None
-        basis = no_kitchens.get('basis') if isinstance(no_kitchens,dict) else None
-        if (not isinstance(stated,list) or not stated or not all(type(fl) in (int,str) and str(fl).strip() for fl in stated)
-                or not levels<={str(fl) for fl in stated}
-                or not isinstance(basis,str) or not basis.strip() or _pending_basis(basis)):
-            issue('kitchen-coverage','厨房','卫生间已按原墙核定，厨房孔数或逐层无厨房的独立依据待核。')
-    return (dict(evidence,holeRegions=result) if added else evidence), issues
+    issues.extend(kitchen_coverage(source, rooms, kitchens, evidence))
+    return (dict(evidence,holeRegions=result) if added and isinstance(evidence.get('holeRegions', []), list)
+            else evidence), issues

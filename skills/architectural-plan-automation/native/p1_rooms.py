@@ -15,7 +15,8 @@ from p0_openings import (_OPENINGS, _TOL, _external_boundaries, _floor, _junctio
 
 
 _BATHS = (WET_NAMES - {'厨房', '中厨', '西厨'}) | {'私卫', '独卫', '独立卫生间', '公共卫生间', '无障碍卫生间', '男卫生间', '女卫生间', '男卫', '女卫', 'WC'}
-_OTHER_ROOMS = {'卧室', '主卧', '次卧', '客厅', '起居室', '厨房', '餐厅', '卧房', '书房',
+KITCHEN_NAMES = {'厨房', '西厨', '中厨', '开放式厨房', '开放厨房', '灶房'}
+_OTHER_ROOMS = KITCHEN_NAMES | {'卧室', '主卧', '次卧', '客厅', '起居室', '餐厅', '卧房', '书房',
                 '储藏室', '衣帽间', '过厅', '门厅', '堂屋', '阳台', '露台', '门廊', '天井', '庭院', '室外平台'}
 _TOILET = re.compile(r'马桶|坐便器|座便器|蹲便器|蹲厕|坐厕|\b(?:toilet|water closet)\b', re.I)
 _DECORATION = ('图签', '图框', '图例表', '表格', 'SHEET_TEMPLATE')

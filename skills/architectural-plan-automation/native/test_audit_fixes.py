@@ -163,7 +163,8 @@ class RuntimePreflightRouteAndGateTests(unittest.TestCase):
             self.assertTrue(sr['matched'])
             self.assertTrue(sr['runtimeExists'])
             self.assertTrue(sr['entryVerified'])
-            self.assertEqual(sr['admittedModes'], ['generate'])
+            self.assertEqual(sr['admittedModes'], [])
+            self.assertIn(source_sha + '.json', sr['error'])
 
     def test_unified_runtime_preflight_checks_host_and_missing_binaries(self):
         buf = io.StringIO()
@@ -1655,6 +1656,7 @@ class WallHeightPipelineAndConsolidationTests(unittest.TestCase):
             })
             evidence = _write_json(root / 'p0.json', {
                 'sourceSHA256': digest(source),
+                'noKitchens': {'floors':[1], 'basis':'测试图为单间卫生间，已核无厨房。'},
                 'holeRegions': [dict(id='一层卫生间', floor=1, sourceHandles=['AB'], expected={'PD1': 1},
                                      basis='原图围合及设计排风确认', polygon=[[0,0], [4000,0], [4000,1600], [0,1600]])],
             })

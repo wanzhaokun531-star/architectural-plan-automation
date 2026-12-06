@@ -505,9 +505,14 @@ class TestIndoorAC(unittest.TestCase):
 
             # 2. Passing review emits AC checklist line & indoorACEvidence
             work2 = root / 'rev-ok'
+            def measured(plots, drawing, report):
+                block = report['rooms'][0]['block']
+                ink = {'coverage': 'measured', 'otherLayerPixels': 0, 'visibleOtherLayerPixels': 0}
+                return [{'block': block, 'layout': '一层建筑平面', 'pdfSHA256': digest(plots / 'sheet-1.pdf'),
+                         'letterInk': {'AC': ink, 'KD': ink}}]
             with mock.patch('drawing_review_host.ReviewSession', FakeRev), \
                  mock.patch.object(plan_job_review, 'assess', side_effect=fake_assess), \
-                 mock.patch('indoor_ac.check_print', return_value=[{'pipe': '1', 'block': 'S', 'layout': '一层建筑平面', 'pdfSHA256': 'X'}]):
+                 mock.patch('indoor_ac.check_print', side_effect=measured):
                 ok2 = plan_job_review.review(src, dwg, basis_path, work2, SKILL, final=True)
             self.assertTrue(ok2)
             rev2 = json.loads((work2 / 'review.json').read_text('utf-8'))
@@ -515,6 +520,20 @@ class TestIndoorAC(unittest.TestCase):
             self.assertIn('print', rev2['indoorACEvidence'])
             checklist_txt = (work2 / 'candidate_同版核对单.txt').read_text('utf-8-sig')
             self.assertIn('室内空调 1 间', checklist_txt)
+            self.assertIn('纸面防撞未执行', checklist_txt)  # documented legacy depth exemption
+            def uncertain(*args):
+                paper = measured(*args)
+                paper[0]['letterInk']['AC'] = {'coverage': 'unverified'}
+                return paper
+            with mock.patch('drawing_review_host.ReviewSession', FakeRev), \
+                 mock.patch.object(plan_job_review, 'assess', side_effect=fake_assess), \
+                 mock.patch('indoor_ac.check_print', side_effect=uncertain):
+                for name, options in [('final', {'final': True}), ('ac', {'ac_plot_check': True})]:
+                    dest = root / ('unverified-' + name)
+                    self.assertFalse(plan_job_review.review(src, dwg, basis_path, dest, SKILL, **options))
+                    result = json.loads((dest / 'review.json').read_bytes())
+                    self.assertEqual(result['counts']['indoor-ac-print'], 1)
+                    self.assertEqual(result['deliveryFiles'], [])
 
     def test_local_repair_plot_check_runs_indoor_ac(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -915,7 +934,7 @@ class TestReadOnlyACPlotReview(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in (audit / 'plots').glob('*.pdf')), ['sheet-1.pdf', 'sheet-2.pdf'])
 
     def test_matching_all_layouts_yields_same_signed_merged_pdf(self):
-        self.paper_check.return_value = [dict(block='S', layout=self.layouts[0],
+        self.paper_check.side_effect = lambda plots, *_: [dict(block='S', layout=self.layouts[0], pdfSHA256=digest(plots/'sheet-1.pdf'),
             letterInk={name: dict(coverage='measured', visibleOtherLayerPixels=0) for name in ('AC', 'KD')})]
         self.assertTrue(self.review())
         output = self.root / 'audit'
@@ -933,7 +952,7 @@ class TestReadOnlyACPlotReview(unittest.TestCase):
         self.paper_check.assert_called_once()
 
     def test_unverifiable_print_layer_is_recorded_and_blocks_delivery(self):
-        self.paper_check.return_value = [dict(block='S', layout=self.layouts[0], letterInk={
+        self.paper_check.side_effect = lambda plots, *_: [dict(block='S', layout=self.layouts[0], pdfSHA256=digest(plots/'sheet-1.pdf'), letterInk={
             'AC': dict(coverage='unverified', reason='PDF无可辨识分层'),
             'KD': dict(coverage='measured', visibleOtherLayerPixels=0)})]
         self.assertFalse(self.review())

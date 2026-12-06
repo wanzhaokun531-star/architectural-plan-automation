@@ -64,7 +64,8 @@ class InferredHoleRegionTests(unittest.TestCase):
         self.assertEqual([i['check'] for i in issues],['pd-kitchen-coverage'])
         no={'noKitchens':{'floors':[1],'basis':'已核本栋为独立公厕，无厨房'}}
         self.assertFalse(complete(no,self.rooms,self.source)[1])
-        gas=dict(handle='STOVE',type='AcDbBlockReference',floor=1,grips=[[7450,770]],blockName='燃气灶')
+        gas=dict(handle='STOVE',type='AcDbBlockReference',floor=1,grips=[[7450,770]],blockName='燃气灶',
+                 bounds=[[7100,500],[7800,1040]])
         self.assertEqual(complete(no,self.rooms,self.source+[gas])[1][0]['object'],'STOVE')
         self.assertFalse(complete({'holeRegions':[self.kitchen]},self.rooms,self.source+[gas])[1])
 

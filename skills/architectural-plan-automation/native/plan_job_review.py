@@ -288,6 +288,10 @@ def review(source, drawing, basis_path, directory, workspace, correct=False, lay
         depth_evidence = {}
         depth_check = None
         depth_basis = basis.get('constructionDepth')
+        legacy_depth_exempt = frozen_route or (not depth_basis and final and (
+            basis.get('allowLegacyNoConstructionDepth') is True or _is_legacy_route(workspace, basis.get('sourceSHA256'))))
+        paper_required = final and not legacy_depth_exempt
+        paper_status = '未执行'
         if depth_basis and p0:
             from p1_room_writer import normalize_depth
             topology = p0['bathroomTopology']
@@ -311,7 +315,7 @@ def review(source, drawing, basis_path, directory, workspace, correct=False, lay
                 for k, cnt in depth_check['counts'].items():
                     result['counts'][k] = result['counts'].get(k, 0) + cnt
         elif final:
-            if not (basis.get('allowLegacyNoConstructionDepth') is True or _is_legacy_route(workspace, basis.get('sourceSHA256'))):
+            if not legacy_depth_exempt:
                 result['issues'].append(dict(
                     check='construction-depth-missing',
                     object='constructionDepth',
@@ -329,8 +333,9 @@ def review(source, drawing, basis_path, directory, workspace, correct=False, lay
                 result['counts']['rainwater-pipe-gap'] = len(pipe_issues)
         ok = not result["issues"] and bool(sum(result["scope"].values()))
         deliver = []
-        if ac_plot_check and not (ac and ac['rooms']):
-            result['issues'].append(dict(check='indoor-ac-coverage', object='indoorAC', detail='未读回实际配对机组'))
+        registered_systems = (basis.get('indoorAC') or {}).get('systems', [])
+        if (final or ac_plot_check) and len((ac or {}).get('rooms', [])) != len(registered_systems):
+            result['issues'].append(dict(check='indoor-ac-coverage', object='indoorAC', detail='冻结的应核机组与重开配对机组数量不符'))
             result['counts']['indoor-ac-coverage'] = 1
             ok = False
         if final or ac_plot_check:
@@ -344,35 +349,46 @@ def review(source, drawing, basis_path, directory, workspace, correct=False, lay
             capture_step(current, directory / "plots", layouts=layouts)
             if (final or ac_plot_check) and ac and ac['rooms']:
                 from indoor_ac import check_print
+                from plan_print_review import validate_ac_print
                 try:
                     paper = check_print(directory/'plots',current,ac)
-                    if ac_plot_check:
-                        unchecked = [(rec['block'], label) for rec in paper for label, detail in rec.get('letterInk', {}).items()
-                                     if detail.get('coverage') == 'unverified']
-                        if unchecked:
-                            raise ValueError('空调实打字框图层未能独立辨识 ' + ', '.join(f'{block}/{label}' for block, label in unchecked))
                     ac_print_path = directory/'indoor-ac-print.json'
                     write_new(ac_print_path, paper)
                     ac_evidence['print'] = dict(name=ac_print_path.name, path=str(ac_print_path), sha256=digest(ac_print_path))
-                except ValueError as exc:
+                    validate_ac_print(read(ac_print_path), ac['rooms'], layouts, directory/'plots', current)
+                except (ValueError, KeyError, OSError, TypeError) as exc:
                     result['issues'].append(dict(check='indoor-ac-print', object='indoorAC', view=None, detail=str(exc)))
                     result['counts']['indoor-ac-print'] = 1
                     ok = False
             if ok and depth_basis and depth_basis.get('paperCollisionCheck', True):
+                from indoor_ac import reopened_model
                 from plan_construction_depth import check_print_collisions
-                plot_rows = [json.loads(line) for line in (directory / 'plots/model.jsonl').read_text('utf-8-sig').splitlines() if line.strip()]
-                depth_print = check_print_collisions(directory / 'plots', current, plot_rows, depth_basis)
-                depth_print_path = directory / 'construction-depth-print.json'
-                write_new(depth_print_path, depth_print)
-                depth_evidence['print'] = dict(name=depth_print_path.name, path=str(depth_print_path), sha256=digest(depth_print_path))
-                if not depth_print['verified']:
-                    for col in depth_print['collisions']:
-                        result['issues'].append(dict(check='construction-depth-print', object=','.join(col['objects']), view=col['layout'], detail=col['detail']))
-                    result['counts']['construction-depth-print'] = len(depth_print['collisions'])
-                    ok = False
-            if ok and (final or ac_plot_check):
-                printed = finish_documents(directory, current, initial, list(layouts), basis)
-                deliver.append(dict(name=printed.name, path=str(printed), sha256=digest(printed)))
+                from plan_print_review import read_depth_print
+                paper_status = '未通过'
+                try:
+                    plot_rows = reopened_model(directory / 'plots/model.jsonl', current)
+                    depth_print = check_print_collisions(directory / 'plots', current, plot_rows, depth_basis)
+                    depth_print_path = directory / 'construction-depth-print.json'
+                    write_new(depth_print_path, depth_print)
+                    depth_evidence['print'] = dict(name=depth_print_path.name, path=str(depth_print_path), sha256=digest(depth_print_path))
+                    proof = read_depth_print(depth_evidence['print'], current, layouts)
+                    if proof['verified']:
+                        paper_status = '已通过'
+                    else:
+                        for col in proof['collisions']:
+                            result['issues'].append(dict(check='construction-depth-print', object=','.join(col['objects']), view=col['layout'], detail=col['detail']))
+                        result['counts']['construction-depth-print'] = len(proof['collisions'])
+                except (ValueError, KeyError, OSError, TypeError) as exc:
+                    result['issues'].append(dict(check='construction-depth-print', object='纸面防撞', detail=str(exc)))
+                    result['counts']['construction-depth-print'] = 1
+                ok = paper_status == '已通过'
+        if paper_required and paper_status == '未执行':
+            result['issues'].append(dict(check='construction-depth-print', object='纸面防撞', detail='纸面防撞未执行'))
+            result['counts']['construction-depth-print'] = 1
+            ok = False
+        if ok and layouts and (final or ac_plot_check):
+            printed = finish_documents(directory, current, initial, list(layouts), basis)
+            deliver.append(dict(name=printed.name, path=str(printed), sha256=digest(printed)))
     if ok and final:
         if not basis.get("wallHeights"):
             raise ValueError("缺少源楼层及逐墙目标高度")
@@ -427,19 +443,13 @@ def review(source, drawing, basis_path, directory, workspace, correct=False, lay
             lines.append(f"门窗编号 {len(items)} 樘：天正特性文字高度 {cap_h:g}，逐樘同版 PDF 量测纸面字高 {cap_h:g} mm（容差 ±0.085 mm）。")
         if basis.get("dimensions"):
             lines.append("已逐段重开核对尺寸文字样式 _TCH_DIM 的宽度因子 0.7。")
-        if ac and ac.get("rooms"):
+        if 'print' in ac_evidence and ac and ac.get("rooms"):
             room_total = sum(len(r["rooms"]) for r in ac["rooms"])
             block_total = len({r["block"] for r in ac["rooms"]})
             lines.append(
                 f"室内空调 {room_total} 间（{len(ac['rooms'])} 台系统，外机块 {block_total} 个）："
                 "独立重开核对单墙零折点直穿、出风朝向、KD1/KD2 及块内三件构成，同版 PDF 逐间核对实打图形、框内 AC 及防重叠。"
             )
-        if 'print' in ac_evidence:
-            gaps = [(record['layout'], record['block'], name, value.get('reason', ''))
-                    for record in read(Path(ac_evidence['print']['path']))
-                    for name, value in record.get('letterInk', {}).items() if value.get('coverage')=='unverified']
-            for layout, block, name, reason in gaps:
-                lines.append(f"空调实打待核　{layout} 外机 {block} 的 {name} 字框，{reason}。")
         outdoor = (ac or {}).get('outdoorPlacement')
         if outdoor and outdoor['frames']:
             nearest = min(outdoor['pairs'], key=lambda pair: pair['clearanceMM'], default=None)
@@ -453,8 +463,9 @@ def review(source, drawing, basis_path, directory, workspace, correct=False, lay
         if depth_check and depth_check.get("verified"):
             pipes_str = "、".join(depth_check.get("rainwaterPipesFound") or ()) or "无"
             lines.append(
-                f"施工图深度核验通过：模板底栏与图签独立分块、图名与图签同名、厨卫留洞 PD1~PD3、楼梯上下行与室外砖砌踏步及雨水立管（{pipes_str}）与纸面防撞均已复核。"
+                f"施工图深度核验通过（模型）：模板底栏与图签独立分块、图名与图签同名、厨卫留洞 PD1~PD3、楼梯上下行与室外砖砌踏步及雨水立管（{pipes_str}）。"
             )
+        lines.append('纸面防撞' + paper_status)
         if depth_check and depth_check.get("pendingItems"):
             pending_csv = directory / "construction-depth-pending.csv"
             cur_sha = digest(current)
@@ -475,11 +486,17 @@ def review(source, drawing, basis_path, directory, workspace, correct=False, lay
             depth_evidence["pendingCSV"] = dict(name=pending_csv.name, path=str(pending_csv), sha256=digest(pending_csv))
         checklist.write_text("\n".join(lines) + "\n", "utf-8-sig")
         deliver.append(dict(name=checklist.name, path=str(checklist), sha256=digest(checklist)))
+    if final and not ok:
+        diagnostics = ['终核未通过', '纸面防撞' + paper_status]
+        diagnostics.extend(f"{item['check']}　{item['detail']}" for item in result['issues'])
+        (directory / '终核未通过.txt').write_text('\n'.join(diagnostics) + '\n', 'utf-8-sig')
     write_new(
         directory / "review.json",
         dict(
             verified=ok,
-            **({'auditScope': 'read-only-ac-plot', 'issues': result['issues']} if ac_plot_check else {}),
+            **({'auditScope': 'read-only-ac-plot'} if ac_plot_check else {}),
+            issues=result['issues'],
+            paperCollision=dict(required=paper_required, status=paper_status),
             basisSHA256=digest(binding),
             sourceSHA256=digest(source),
             inputDrawing=str(initial),

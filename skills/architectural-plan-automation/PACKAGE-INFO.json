@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "2026.12.04.4",
-  "packagedAt": "2026-12-04T23:44:27+08:00",
+  "packageVersion": "2026.12.04.5",
+  "packagedAt": "2026-12-06T11:08:38+08:00",
   "sourceRepository": "https://github.com/wanzhaokun531-star/architectural-plan-automation",
   "rulesEffectiveDate": "2026-12-04",
   "engine": "SourcePlan",
@@ -10,6 +10,7 @@
   "drawingReviewSHA256": "BC46228BAE8BE6640E09A60F77C231564F648AE1378E3B683D41E2D311BAE78D",
   "ownedHostHelpersSHA256": "1C9A6F78EBF544AC0C422ED9F45C98CAE417AF32EB75FA86EFFF6096417EE1DE",
   "changesForPackaging": [
+    "正式终核逐项核实空调字框和实打防撞，厨房依据逐层独立核对，体检新增明确标记的待定草稿；加固 CAD 任务互斥、正式发行校验和逐模式预检，按原字节检出技能包。",
     "P2 正式版。按本房可用实墙比较外机靠后位置，核同层机身实测净距及雨水立管、装饰柱。",
     "P1 正式版。按原生墙网识别卫生间，独立核对隔墙、房名和 PD1；逐步隔离 CAD、核对正常退出和 DWG 指纹。",
     "2026.12.04.2 平面独立终核接入原生调查与保存重开模型，复核门窗用途及编号、厨卫排放点归属、门廊与平台标高及墙体偏心定位。原生二进制及三套已登记项目分流保持原发行指纹。",
@@ -39,7 +40,7 @@
     "assets/validation/"
   ],
   "runtimeCodeChanged": true,
-  "ruleValuesChanged": true,
+  "ruleValuesChanged": false,
   "localMachineConfigurationIncluded": false,
   "credentialsIncluded": false,
   "systemRequirements": [
@@ -53,6 +54,6 @@
   "installation": "tools/Install-PlanDraw.ps1",
   "entry": "SKILL.md",
   "modeDiscovery": "native/runtime_preflight.py --list-modes",
-  "manifestFileCount": 180,
-  "version": "v2026.12.04.4"
+  "manifestFileCount": 186,
+  "version": "v2026.12.04.5"
 }

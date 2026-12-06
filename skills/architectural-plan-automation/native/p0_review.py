@@ -42,8 +42,25 @@ def load_evidence(path, source_sha, expected_sha=None):
     if expected_sha and hashlib.sha256(raw).hexdigest().upper() != expected_sha:
         raise ValueError('P0 独立依据文件指纹不符')
     evidence = json.loads(raw)
+    if evidence.get('draft') is True or str(evidence.get('status', '')).strip().lower() == 'draft':
+        raise ValueError('P0 独立依据仍是草稿。请定案后另存正式依据，再冻结路径及 SHA-256。')
     if evidence.get('sourceSHA256') != source_sha:
         raise ValueError('P0 独立依据未绑定本次原图')
+    for key in ('noKitchens', 'noWetAreas'):
+        census = evidence.get(key)
+        if isinstance(census, dict) and ('recordFile' in census or 'recordSHA256' in census):
+            record = (Path(path).parent / census.get('recordFile', '')).resolve()
+            if not record.is_file() or digest(record) != census.get('recordSHA256'):
+                raise ValueError(key + ' 楼层核查记录与冻结指纹不符')
+    fixtures = evidence.get('otherKitchenLayerFixtures', {})
+    if not isinstance(fixtures, dict):
+        raise ValueError('厨卫层其他设备用途须按原图句柄登记')
+    for handle, fact in fixtures.items():
+        if not isinstance(fact, dict) or not isinstance(fact.get('recordFile'), str):
+            raise ValueError('厨卫层设备缺用途核查文件：' + handle)
+        record = (Path(path).parent / fact['recordFile']).resolve()
+        if not record.is_file() or digest(record) != fact.get('recordSHA256'):
+            raise ValueError('厨卫层设备用途核查文件指纹不符：' + handle)
     for item in [*evidence.get('datums', ()), *evidence.get('nonFinishDatums', ())]:
         for key in ('recordFile', 'modelFile', 'measurementFile'):
             if item.get(key):

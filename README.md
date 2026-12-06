@@ -1,5 +1,9 @@
 # 平面自动化 Skill
 
+当前平面技能为 `v2026.12.04.5`。安装、出图入口与发行文件见[技能包说明](skills/architectural-plan-automation/README.md)及[发行信息](skills/architectural-plan-automation/PACKAGE-INFO.json)。
+
+## 2026 年 11 月仓库合并与旧发行记录
+
 自 **2026-11-20** 起，本仓库是平面自动化的唯一维护和发布仓库。已核对旧 `building-construction-drawing-automation` 仓库：现行生产代码和规则保留本库版本，补入四套开发技能、支持测试，以及有来源记录的历史技术摘要。旧仓库完整历史已另行备份；合并明细见[迁移记录](docs/repository-consolidation-20261120.json)，历史资料见[技术摘要](docs/history/building-construction-drawing-automation/851cdfe/technical-notes.md)。此次合并不改出图逻辑、不更新 ARX 或 Releases 安装包。
 
 旧 GitHub 仓库已于 2026-11-20 删除，并通过接口读回确认不再存在；完整历史备份保留在本地。后续平面代码、规则和发行统一在本库更新。

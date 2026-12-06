@@ -60,12 +60,63 @@ def compare(expected, actual, name):
         raise ValueError(name + " 指纹变化：" + ", ".join(changes[:12]))
 
 
-def host_resources(machine):
+def registered_files(root, profile, label):
+    """Read the required registration and compare every file with the chosen runtime."""
+    profile = Path(profile)
+    if not profile.is_file():
+        raise ValueError(f"{label}缺少登记文件 {profile}")
+    registration = read(profile)
+    expected = registration.get("files") if isinstance(registration, dict) else None
+    if not isinstance(expected, dict) or not expected:
+        raise ValueError(f"{label}文件清单无效 {profile}")
+    actual = release_files(root)
+    compare(expected, actual, label)
+    return actual
+
+
+def routed_files(root, source_sha, route):
+    files = registered_files(route["runtime"], Path(root) / "assets/release-locks" / (source_sha + ".json"), "项目分流发行")
+    if files["tools/Invoke-PlanDraw.ps1"] != route["entrySHA256"]:
+        raise ValueError("项目分流入口已变化")
+    return files
+
+
+def host_resource_paths(machine):
     config = read(machine)
     kernel = Path(config["supportComponent"])
     files = {"cad": config["acadPath"], "tianzheng": kernel, "template": config["template"],
              "linetype.dbf": kernel.parent.parent / "SYS" / "linetype.dbf", **config["fonts"]}
-    return {k: {"path": str(Path(v).resolve(strict=True)), "sha256": digest(v)} for k, v in files.items()}
+    return {k: input_file(v) for k, v in files.items()}
+
+
+def input_file(path):
+    path = Path(path).resolve(strict=True)
+    if not path.is_file():
+        raise ValueError(f"作业依赖应为文件：{path}")
+    return path
+
+
+def fingerprint(paths):
+    return {k: {"path": str(path), "sha256": digest(path)} for k, path in paths.items()}
+
+
+def host_resources(machine):
+    return fingerprint(host_resource_paths(machine))
+
+
+def project_input_paths(route, actual_inputs=()):
+    paths = {k: input_file(route[k]) for k in ("project", "adoption") if route and route.get(k)}
+    for name, path in actual_inputs:
+        paths[name] = input_file(path)
+    if "project" in paths:
+        project = paths["project"]
+        for number, line in enumerate(project.read_text("utf-8-sig").splitlines(), 1):
+            fields = shlex.split(line, comments=False, posix=False)
+            if fields and fields[0] == "FILE":
+                if len(fields) < 3:
+                    raise ValueError(f"项目引用缺少 FILE 名或文件路径：{project}:{number}")
+                paths["FILE " + fields[1]] = input_file(project.parent / fields[2].strip('"'))
+    return paths
 
 
 def release_for(root, source, mode, allow_route=True):
@@ -77,37 +128,16 @@ def release_for(root, source, mode, allow_route=True):
 
 
 def begin(root, source, mode, lock, machine=None, module=None, allow_route=True, actual_inputs=()):
-    root=Path(root).resolve(strict=True)
+    root = Path(root).resolve(strict=True)
+    entry_files = registered_files(root, root / "assets/release-locks/default.json", "本机登记发行")
     selected, route = release_for(root, source, mode, allow_route)
-    files = release_files(selected)
-    if route:
-        if files["tools/Invoke-PlanDraw.ps1"] != route["entrySHA256"]:
-            raise ValueError("项目分流入口已变化")
-        profile = Path(root)/"assets/release-locks"/(digest(source)+".json")
-        compare(read(profile)["files"], files, "项目分流发行")
-    registered = Path(root)/"assets/release-locks/default.json"
-    entry_files=files if selected==root else release_files(root)
-    if registered.exists():
-        compare(read(registered)["files"], entry_files, "本机登记发行")
+    files = routed_files(root, digest(source), route) if route else entry_files
     machine = Path(machine) if machine else selected/"host/machine.json"
     data = dict(version=1, source=str(Path(source).resolve(strict=True)), sourceSHA256=digest(source), mode=mode,
                 selected=str(selected), entry=str(Path(root).resolve(strict=True)), files=files,
                 machine=str(machine.resolve(strict=True)), machineSHA256=digest(machine), host=host_resources(machine),
                 inputs={}, entryFiles=entry_files if selected!=root else {}, started=time.time())
-    for k in ("project", "adoption"):
-        if route and route.get(k):
-            data["inputs"][k]={"path":str(Path(route[k]).resolve(strict=True)),"sha256":digest(route[k])}
-    for name,path in actual_inputs:
-        path=Path(path).resolve(strict=True)
-        data["inputs"][name]={"path":str(path),"sha256":digest(path)}
-    if "project" in data["inputs"]:
-        project=Path(data["inputs"]["project"]["path"])
-        parent=project.parent
-        for line in project.read_text("utf-8-sig").splitlines():
-            fields=shlex.split(line,comments=False,posix=False)
-            if fields and fields[0]=="FILE":
-                path=(parent/fields[2].strip('"')).resolve(strict=True)
-                data["inputs"]["FILE "+fields[1]]={"path":str(path),"sha256":digest(path)}
+    data["inputs"] = fingerprint(project_input_paths(route, actual_inputs))
     if module:
         expected_mod = files.get("tools/PlanNative.arx") or files.get("tools/SourcePlan.dll")
         if not expected_mod or digest(module) != expected_mod:

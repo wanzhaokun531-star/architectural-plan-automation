@@ -36,6 +36,24 @@ UNIFIED_MODES = {
 }
 
 
+# The four release-bound entry points run begin() before dispatch. Intake
+# uses SourcePlanSession directly; linework-inspect uses accoreconsole.
+BOUND_MODES = {'generate', 'local-repair', 'indoor-ac', 'review'}
+MODE_FILES = {
+    'intake': ('native/plan_source_intake.py', 'native/source_plan_host.py', 'native/p0_openings.py',
+               'native/p0_axes.py', 'native/p1_rooms.py', 'native/p1_kitchens.py', 'native/p0_holes.py', 'native/ac_room_coverage.py',
+               'native/plan_runtime_identity.py', 'native/plan_cad_mutex.py', 'tools/SourcePlan.dll',
+               'tools/SourcePlanLevel.arx', 'host/controller/OwnedHostHelpers.dll'),
+    'generate': ('tools/Invoke-PlanRelease.ps1', 'native/source_bound_draw.py', 'native/p0_review.py',
+                 'native/p1_room_review.py', 'native/p2_ac_review.py'),
+    'local-repair': ('native/plan_local_repair.py',),
+    'indoor-ac': ('native/indoor_ac.py', 'native/p2_ac_review.py'),
+    'review': ('native/plan_job_review.py', 'native/plan_print_review.py', 'native/p0_review.py',
+               'native/p1_room_review.py', 'native/p2_ac_review.py'),
+    'linework-inspect': ('native/framed_linework.py',),
+}
+
+
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
@@ -70,9 +88,9 @@ def typography_contract(skill):
     return {'policySHA256': digest, 'styles': sorted(found), 'verified': True}
 
 
-def discover_workspace(explicit, cwd, skill):
+def discover_workspace(explicit, cwd, skill, mode='generate'):
     skill = Path(skill).resolve()
-    ctrl_name = 'host/controller/启动隔离桌面宿主.ps1'
+    ctrl_name = 'host/machine.json' if mode == 'linework-inspect' else 'host/controller/启动隔离桌面宿主.ps1'
     if (skill / ctrl_name).is_file() and (skill / 'host/machine.json').is_file():
         if explicit and Path(explicit).resolve() != skill:
             raise ValueError('已安装的独立 skill 仅使用本次发行目录中的隔离宿主')
@@ -98,21 +116,23 @@ def inspect_runtime(skill, workspace, mode='generate'):
     workspace = Path(workspace).resolve()
     controller = workspace / 'host/controller'
     machine = workspace / 'host/machine.json'
-    files = [
-        *(controller / name for name in ('启动隔离桌面宿主.ps1', 'IsolatedCadHostNative.cs', 'OwnedHostHelpers.dll')),
-        machine,
-        skill / 'tools/SourcePlan.dll',
-        skill / 'tools/SourcePlanLevel.arx',
-        skill / 'tools/PlanDrawingReview.dll',
-    ]
+    files = [machine]
+    if mode != 'linework-inspect':
+        files.extend(controller / name for name in ('启动隔离桌面宿主.ps1', 'IsolatedCadHostNative.cs', 'OwnedHostHelpers.dll'))
+        files.extend(skill / name for name in ('tools/SourcePlan.dll', 'tools/SourcePlanLevel.arx'))
+        if mode != 'intake':
+            files.append(skill / 'tools/PlanDrawingReview.dll')
     missing = []
     configured = machine.is_file()
     if configured:
         config = read(machine)
-        for key in ('profile', 'profileRegistry', 'acadPath', 'template', 'supportComponent'):
+        if mode == 'linework-inspect' and config.get('acadPath'):
+            files.append(Path(config['acadPath']).with_name('accoreconsole.exe'))
+        required = ('acadPath',) if mode == 'linework-inspect' else ('profile', 'profileRegistry', 'acadPath', 'template', 'supportComponent')
+        for key in required:
             if not config.get(key):
                 missing.append(f'{machine}#{key}')
-        for key in ('acadPath', 'template', 'supportComponent'):
+        for key in (('acadPath',) if mode == 'linework-inspect' else ('acadPath', 'template', 'supportComponent')):
             if config.get(key):
                 files.append(Path(config[key]))
     missing.extend(str(path) for path in files if not path.is_file())
@@ -126,7 +146,7 @@ def inspect_runtime(skill, workspace, mode='generate'):
     }
 
 
-def inspect_project_routes(skill, source=None):
+def inspect_project_routes(skill, source=None, workspace_root=None):
     """Read local project generation routes without treating route entries as generic module admission."""
     route_file = Path(skill) / 'assets/local-generation-routes.json'
     routes = []
@@ -140,12 +160,22 @@ def inspect_project_routes(skill, source=None):
             entry_verified = (entry_script.is_file() and
                               hashlib.sha256(entry_script.read_bytes()).hexdigest().upper() ==
                               str(entry.get('entrySHA256', '')).upper())
+            route_error = None
+            try:
+                from plan_runtime_identity import host_resource_paths, project_input_paths, routed_files
+                routed_files(skill, source_sha.upper(), entry)
+                machine = (Path(workspace_root) if workspace_root is not None else runtime_path) / 'host/machine.json'
+                host_resource_paths(machine)
+                project_input_paths(entry)
+            except (ImportError, OSError, ValueError, TypeError, KeyError) as error:
+                route_error = str(error)
             row = {
                 'sourceSHA256': source_sha.upper(),
                 'runtime': str(runtime_path),
                 'runtimeExists': runtime_exists,
                 'entryVerified': entry_verified,
-                'modes': ['generate'] if entry_verified else [],
+                'modes': ['generate'] if entry_verified and not route_error else [],
+                'error': route_error,
             }
             routes.append(row)
             by_hash[source_sha.upper()] = row
@@ -161,6 +191,7 @@ def inspect_project_routes(skill, source=None):
                 'runtimeExists': matched['runtimeExists'],
                 'entryVerified': matched['entryVerified'],
                 'admittedModes': matched['modes'],
+                'error': matched['error'],
             }
         else:
             source_route = {'sourceSHA256': source_sha, 'matched': False, 'admittedModes': []}
@@ -173,19 +204,26 @@ def inspect_source_plan_engine(skill):
     writer_dll = skill / 'tools/SourcePlan.dll'
     level_arx = skill / 'tools/SourcePlanLevel.arx'
     review_dll = skill / 'tools/PlanDrawingReview.dll'
-    intake_ps1 = skill / 'tools/Invoke-PlanIntake.ps1'
-    local_repair_ps1 = skill / 'tools/Invoke-PlanLocalRepair.ps1'
-    review_ps1 = skill / 'tools/Invoke-PlanReview.ps1'
-    bound_py = skill / 'native/source_bound_draw.py'
-    indoor_ac_py = skill / 'native/indoor_ac.py'
-    indoor_ac_ps1 = skill / 'tools/Invoke-PlanIndoorAC.ps1'
     missing_ac_deps = [pkg for pkg in ('shapely', 'scipy', 'pymupdf') if importlib.util.find_spec(pkg) is None]
-    available = all(
-        p.is_file()
-        for p in (writer_dll, level_arx, review_dll, intake_ps1, local_repair_ps1, review_ps1, bound_py)
-    )
+    try:
+        from plan_runtime_identity import registered_files
+        registered_files(skill, skill / 'assets/release-locks/default.json', '本机登记发行')
+        registration_error = None
+    except (ImportError, OSError, ValueError, KeyError, TypeError) as error:
+        registration_error = str(error)
+    missing_by_mode = {}
+    for mode, meta in UNIFIED_MODES.items():
+        files = (meta['entry'].split()[0], 'native/owned_plan_host.py', 'native/plan_skill_scope.py', *MODE_FILES[mode])
+        missing = [name for name in files if not (skill / name).is_file()]
+        if mode in BOUND_MODES and registration_error:
+            missing.append(registration_error)
+        if mode == 'indoor-ac':
+            missing.extend(missing_ac_deps)
+        missing_by_mode[mode] = missing
+    available = not any(missing_by_mode.values())
     return {
         'available': available,
+        'missingByMode': missing_by_mode,
         'writerDLL': str(writer_dll),
         'writerSHA256': hashlib.sha256(writer_dll.read_bytes()).hexdigest().upper() if writer_dll.is_file() else None,
         'levelARX': str(level_arx),
@@ -197,7 +235,7 @@ def inspect_source_plan_engine(skill):
         'localRepairEntry': 'tools/Invoke-PlanLocalRepair.ps1',
         'reviewEntry': 'tools/Invoke-PlanReview.ps1',
         'indoorACEntry': 'tools/Invoke-PlanIndoorAC.ps1',
-        'indoorACReady': bool(indoor_ac_py.is_file() and indoor_ac_ps1.is_file() and not missing_ac_deps),
+        'indoorACReady': not missing_by_mode['indoor-ac'],
         'indoorACMissingDeps': missing_ac_deps,
         'constructionDepthContract': 'assets/annotation-template/construction-depth-template.json',
         'capabilities': [
@@ -229,43 +267,52 @@ def main(argv=None):
     p.add_argument('--source', type=Path, help='Optional source DWG to check against registered local generation routes')
     p.add_argument('--mode', choices=sorted(UNIFIED_MODES), default='generate')
     p.add_argument('--module-only', action='store_true')
+    p.add_argument('--direct', action='store_true', help='Check the current release for an explicit -PlanSpec instead of applying the historical source route')
     p.add_argument('--list-modes', action='store_true', help='List unified engine modes and project routes; does not start CAD')
     args = p.parse_args(argv)
     skill = Path(__file__).resolve().parents[1]
     try:
         contract = typography_contract(skill)
-        route_info = inspect_project_routes(skill, args.source)
+        route_info = inspect_project_routes(skill, args.source, args.workspace_root)
         engine_info = inspect_source_plan_engine(skill)
+        source_route = route_info['sourceRoute']
+        routed = bool(source_route and source_route['matched'] and not args.direct)
+        missing_by_mode = {key: list(value) for key, value in engine_info['missingByMode'].items()}
+        if missing_by_mode['generate']:
+            for registered_route in route_info['routes']:
+                registered_route['modes'] = []
+        if source_route and source_route['matched']:
+            if missing_by_mode['generate']:
+                source_route['admittedModes'] = []
+            if routed and source_route.get('error'):
+                missing_by_mode['generate'].append(source_route['error'])
         if args.list_modes:
             modes = {}
             for mode, meta in UNIFIED_MODES.items():
-                admitted = bool(engine_info['available'])
-                if mode == 'indoor-ac':
-                    admitted = bool(engine_info['available'] and engine_info['indoorACReady'])
                 modes[mode] = {
-                    'admitted': admitted,
+                    'admitted': not missing_by_mode[mode],
+                    'missing': missing_by_mode[mode],
                     'entry': meta['entry'],
                     'reason': meta['reason'],
                 }
-            source_route = route_info['sourceRoute']
-            if source_route and source_route['matched'] and source_route['entryVerified']:
+            if routed and 'generate' in source_route['admittedModes']:
                 guidance = (
                     '当前原图已命中本机已登记分流项目，可通过 tools/Invoke-PlanDraw.ps1 -Mode generate 执行；'
                     '未命中分流的新原图请先运行 tools/Invoke-PlanIntake.ps1 并使用 '
                     'tools/Invoke-PlanDraw.ps1 -PlanSpec <plan.json> -ReviewBasis <basis.json>。'
                 )
-            elif engine_info['available']:
+            elif not missing_by_mode['generate']:
                 guidance = (
-                    '已启用统一数据驱动引擎 SourcePlan.dll + SourcePlanLevel.arx + PlanDrawingReview.dll（sourcePlanEngine.available=true）。'
+                    '已启用统一数据驱动引擎 SourcePlan.dll + SourcePlanLevel.arx + PlanDrawingReview.dll，整图生成依赖已核验。'
                     '新原图切勿克隆独立发行包或改写 C++/C#：请先运行 tools/Invoke-PlanIntake.ps1 '
-                    '一次性体检并生成 plan-draft.json 与 review-basis-draft.json，集中确认后补全数据直接调用 '
+                    '一次性体检并生成 plan、review-basis 与独立 P0 依据草稿，集中确认后补全数据直接调用 '
                     'tools/Invoke-PlanDraw.ps1 -Source <原图> -PlanSpec <plan.json> -ReviewBasis <basis.json> -Output <新DWG>；'
                     '纸面微调阶段仅走 tools/Invoke-PlanLocalRepair.ps1 -PlotCheck 快速局部修正并实打（跳过逐墙重核）；'
                     '确认无遮挡后仅走 1 次 Invoke-PlanReview.ps1 -Final（由 PlanDrawingReview.dll 直接重开读取全墙高度）；'
                     '已有成图空调专项走 tools/Invoke-PlanIndoorAC.ps1。'
                 )
             else:
-                guidance = '统一核心引擎文件不完整，请核查 SourcePlan.dll、SourcePlanLevel.arx 与 PlanDrawingReview.dll。'
+                guidance = '整图生成暂不可用：' + '，'.join(missing_by_mode['generate'])
             result = {
                 'engine': 'SourcePlan',
                 'sourcePlanSHA256': engine_info['writerSHA256'],
@@ -276,26 +323,31 @@ def main(argv=None):
                 'registeredProjectRoutes': route_info['routes'],
                 'sourcePlanEngine': engine_info,
                 'effectiveGuidance': guidance,
+                'generationRoute': 'historical' if routed else 'direct',
             }
             if source_route is not None:
                 result['sourceRoute'] = source_route
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
 
-        compatible = bool(engine_info['available'])
-        if args.mode == 'indoor-ac':
-            compatible = bool(compatible and engine_info['indoorACReady'])
+        compatible = not missing_by_mode[args.mode]
         result = {
             'engine': 'SourcePlan',
             'mode': args.mode,
+            'generationRoute': 'historical' if routed else 'direct',
             'compatible': compatible,
+            'missing': missing_by_mode[args.mode],
             'typographyContract': contract,
             'sourcePlanEngine': engine_info,
         }
         if route_info['sourceRoute'] is not None and route_info['sourceRoute']['matched']:
             result['routedProjectMatch'] = route_info['sourceRoute']
-        if not args.module_only:
-            result['runtime'] = inspect_runtime(skill, discover_workspace(args.workspace_root, Path.cwd(), skill), args.mode)
+        if not args.module_only and compatible:
+            if args.mode == 'generate' and (routed or args.direct) and args.workspace_root:
+                workspace = args.workspace_root.resolve(strict=True)
+            else:
+                workspace = discover_workspace(args.workspace_root, Path.cwd(), skill, args.mode)
+            result['runtime'] = inspect_runtime(skill, workspace, args.mode)
         result['ready'] = bool(result['compatible'] and result.get('runtime', {}).get('ready', True))
     except (OSError, ValueError, KeyError, TypeError) as error:
         result = {'ready': False, 'error': str(error)}

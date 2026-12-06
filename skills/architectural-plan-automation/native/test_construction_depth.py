@@ -524,6 +524,22 @@ class TestConstructionDepth(unittest.TestCase):
             self.assertIn('print', review_data['constructionDepthEvidence'])
             checklist = (work / 'cand_同版核对单.txt').read_text('utf-8-sig')
             self.assertIn('施工图深度核验通过', checklist)
+            self.assertEqual(review_data['paperCollision'], {'required': True, 'status': '已通过'})
+            disabled_basis = root / 'paper-disabled.json'
+            disabled = json.loads(basis_path.read_bytes())
+            disabled['constructionDepth']['paperCollisionCheck'] = False
+            write_new(disabled_basis, disabled)
+            refused = root / 'paper-disabled'
+            with mock.patch('drawing_review_host.ReviewSession', FakeRev), \
+                 mock.patch.object(plan_job_review, 'assess', side_effect=fake_assess), \
+                 mock.patch.object(pcd, 'check_print_collisions') as collisions:
+                self.assertFalse(plan_job_review.review(src, dwg, disabled_basis, refused, root, final=True))
+            collisions.assert_not_called()
+            refused_review = json.loads((refused / 'review.json').read_bytes())
+            self.assertEqual(refused_review['paperCollision'], {'required': True, 'status': '未执行'})
+            self.assertNotIn('print', refused_review['constructionDepthEvidence'])
+            self.assertEqual(refused_review['deliveryFiles'], [])
+            self.assertIn('纸面防撞未执行', (refused / '终核未通过.txt').read_text('utf-8-sig'))
 
             # Introducing Y3 (missing Y2 gap) fails verified
             rows = rows + [_t('P_Y3', 'A-排水', 'Y3', [15000, 100])]
@@ -879,7 +895,10 @@ class TestConstructionDepth(unittest.TestCase):
                     prods = {'model.jsonl': digest(mp), 'paper.json': digest(pp)}
                     if layouts:
                         vp = out_dir / 'viewports.json'
-                        write_new(vp, {'B01 一层平面图': []})
+                        write_new(vp, {'B01 一层平面图': [{
+                            'paper': [100, 100], 'target': [0, 0], 'centre': [0, 0], 'scale': 0.01,
+                            'width': 170, 'height': 220, 'directionZ': 1, 'twist': 0,
+                        }]})
                         doc = pymupdf.open()
                         doc.new_page()
                         pdf_p = out_dir / 'sheet-1.pdf'
