@@ -5,6 +5,11 @@ $ErrorActionPreference='Stop'
 $r=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $Session 'isolation-host-receipt.json') | ConvertFrom-Json
 $own=Get-Process -Id $r.processId -ErrorAction Stop
 if ($own.StartTime.ToUniversalTime().ToFileTimeUtc().ToString() -ne $r.creationFileTime -or $own.Path -ne $r.executable -or [IO.Path]::GetFileName($r.executable) -ne 'acad.exe' -or $r.desktopName -ne ('CodexS1_'+$r.nonce) -or $r.session -ne $Session) { throw 'Owned CAD identity mismatch' }
+$helpersDll = Join-Path $PSScriptRoot '../host/controller/OwnedHostHelpers.dll'
+if (!('OwnSourceFontPrompt112' -as [type]) -and (Test-Path -LiteralPath $helpersDll -PathType Leaf)) {
+ [void][Reflection.Assembly]::LoadFrom($helpersDll)
+}
+if (!('OwnSourceFontPrompt112' -as [type])) {
 Add-Type @"
 using System;
 using System.Text;
@@ -66,6 +71,7 @@ public static class OwnSourceFontPrompt112 {
  }
 }
 "@
+}
 $clock=[Diagnostics.Stopwatch]::StartNew()
 $lastClosed=0.0
 $lastProgress=0.0

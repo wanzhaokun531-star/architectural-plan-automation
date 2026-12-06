@@ -25,3 +25,4 @@ __pycache__/
 
 # Current compiled Skill runtime
 !skills/architectural-plan-automation/tools/PlanNative.arx
+!skills/architectural-plan-automation/tools/SourcePlanLevel.arx

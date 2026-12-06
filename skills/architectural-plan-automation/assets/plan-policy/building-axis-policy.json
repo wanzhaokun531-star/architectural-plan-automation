@@ -1,0 +1,27 @@
+{
+  "schema": "plan.building-axis-policy.v2",
+  "registrySchema": "plan.building-axis-registry.v2",
+  "sameRegisteredAxisAcrossFloors": "one persistent identity and business number per project/building/grid partition",
+  "registration": "three noncollinear measured wall controls plus independent holdout when available; explicit source-wall correspondence supported",
+  "defaultRegistrationResidualMM": 1,
+  "finalAxisToleranceMM": 0.01,
+  "geometryProtection": "analysis transforms only; native building geometry, root inserts, block topology and normal hatches preserved",
+  "noLocalNumberFallback": true,
+  "nativeWriteScope": "editable model-space orthogonal TDbAxisLabelSet plus adopted independent axis lines/native dimension chains",
+  "pendingScopes": [
+    "nested/dynamic/xref and line-circle-text axis writes without a native instance-path adapter",
+    "native oblique/curved/radial and fractional/parent numbering",
+    "complete native generation/template/column/all-postprocessor route matrix must have module-bound actual evidence",
+    "ambiguous building/floor/unit/registration/finished-floor-elevation roles",
+    "independent semantic expected-axis coverage where source component roles lack adopted evidence"
+  ],
+  "numberAlphabet": "ABCDEFGHJKLMNPQRSTUVWXY",
+  "nativePatchSchema": "PLANBUILDINGAXES2",
+  "nativeContextSchema": "PLANAXISCONTEXT1",
+  "axisPlanSchema": "plan.axis-plan.v1",
+  "fullRegistryIndependentOfScope": true,
+  "persistRegistryInDWG": true,
+  "allMutatingRoutesRequireFrozenContext": true,
+  "independentPublicationRecheck": true,
+  "changeSetPublication": "all affected candidates with independently rechecked same-registry-version proof, stage directory then atomic commit pointer"
+}

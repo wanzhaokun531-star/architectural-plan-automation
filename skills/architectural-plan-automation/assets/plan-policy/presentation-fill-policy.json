@@ -1,0 +1,12 @@
+{
+  "schema": "plan.presentation-fill-policy.v1",
+  "ruleId": "NC06",
+  "purposeLayers": ["平面填色"],
+  "removeConfirmedModelRootHatches": true,
+  "removeSameLayerSameNamePureStaticFillBlocks": true,
+  "preserveWallColumnFurnitureInternalHatches": true,
+  "preserveOutsidePaperSpaceAndSharedReferences": true,
+  "purgeOnlyUnusedInspectedDefinitionsAndLayers": true,
+  "mixedOrUnsupportedPurpose": "preserve-and-report",
+  "saveAndReopenVerification": true
+}

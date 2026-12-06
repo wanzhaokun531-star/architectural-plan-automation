@@ -1,0 +1,4 @@
+interface:
+  display_name: "建筑施工图平面自动化"
+  short_description: "体检和深化建筑平面，按源图修轴、局部修图并核对重开结果"
+  default_prompt: "使用 $architectural-plan-automation 先检查本机能力和源图，再按任务选择平面深化、局部修图或轴网检查与修复。"

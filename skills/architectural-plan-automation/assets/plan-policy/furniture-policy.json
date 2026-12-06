@@ -1,0 +1,33 @@
+{
+  "schema": "plan.furniture.policy.v4",
+  "furniture": {
+    "layer": "A-家具",
+    "effectiveACI": 254
+  },
+  "kitchen": {
+    "layer": "A-洁具、厨具",
+    "effectiveACI": 165
+  },
+  "preserveMemberLayers": false,
+  "allowNecessaryColorChanges": true,
+  "preserveSharedRelations": false,
+  "sharingPolicy": "retain-safe-sharing; isolate-minimal-target-chain-when-protected-references-would-change",
+  "requireSourceInventory": true,
+  "requireIndependentColorReadback": true,
+  "unresolvedCandidatesAreNotPassed": true,
+  "prototypeScope": "reviewed component shapes; sampled curve signatures; unsupported and ambiguous components remain pending",
+  "memberLayer": "0",
+  "memberColor": "ByLayer",
+  "rootColor": "ByLayer",
+  "allowMinimalTargetDefinitionIsolation": true,
+  "preserveDynamicEditing": true,
+  "protectOutsideDefinitionsAndProperties": true,
+  "recognitionVersion": 6,
+  "requireIndependentSemanticReview": true,
+  "unknownCannotProveCoverage": true,
+  "preserveContourGroups": true,
+  "oldLayerCannotExclude": true,
+  "seatingAndOpenDeskTopology": true,
+  "instanceGeometryEvidence": true,
+  "reviewDecisionSeparateFromRecognition": true
+}

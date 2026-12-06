@@ -1,0 +1,48 @@
+{
+  "contract": "plan.stair-design-input.v1",
+  "sourceSHA256": "替换为本项目原始DWG的大写SHA256",
+  "profiles": {
+    "演示": {
+      "basis": "仅供复现实例算法，项目须换成实际采用的用途和设计依据",
+      "minRiserMM": 145,
+      "targetRiserMM": 165,
+      "maxRiserMM": 180,
+      "minGoingMM": 260,
+      "targetGoingMM": 280,
+      "maxGoingMM": 300,
+      "minRisersPerFlight": 3,
+      "maxRisersPerFlight": 18,
+      "minWidthMM": 1000,
+      "minLandingMM": 1100
+    }
+  },
+  "stairs": [
+    {
+      "profile": "演示",
+      "geometry": {
+        "id": "F1-S1",
+        "floor": "一层",
+        "fromLevelMM": 0,
+        "toLevelMM": 3300,
+        "heightBasis": "演示上下层室内完成面",
+        "geometryBasis": "演示梯间及平台净尺寸",
+        "type": "双跑楼梯",
+        "runsMM": [
+          2600,
+          2600
+        ],
+        "widthMM": 1100,
+        "landingMM": 1200,
+        "wellGapMM": 160,
+        "clearWellWidthMM": 2400,
+        "originMM": [
+          5500,
+          2400
+        ],
+        "rotationDeg": 0,
+        "hand": "左",
+        "expression": "首层"
+      }
+    }
+  ]
+}

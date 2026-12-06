@@ -9,6 +9,14 @@
     [switch]$CheckOnly
 )
 $ErrorActionPreference = 'Stop'
+function Get-PlanFileSha256([string]$Path) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $fs = [System.IO.File]::OpenRead($Path)
+        try { return ([System.BitConverter]::ToString($sha.ComputeHash($fs)) -replace '-', '').ToUpperInvariant() }
+        finally { $fs.Dispose() }
+    } finally { $sha.Dispose() }
+}
 if (![Environment]::Is64BitOperatingSystem) { throw 'Windows x64 is required.' }
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -17,7 +25,7 @@ $manifest = Get-Content -LiteralPath (Join-Path $root 'package-manifest.json') -
 foreach ($entry in $manifest.PSObject.Properties) {
     if ($entry.Name -match '(^[\\/]|(^|[\\/])\.\.([\\/]|$)|:)') { throw "Invalid package path: $($entry.Name)" }
     $file = Join-Path $root $entry.Name
-    if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ine $entry.Value) {
+    if ((Get-PlanFileSha256 $file) -ine $entry.Value) {
         throw "Package integrity check failed: $($entry.Name)"
     }
 }
@@ -27,11 +35,11 @@ $python = if ($PythonPath) { (Get-Item -LiteralPath $PythonPath).FullName }
 & $python -c 'import sys; assert sys.version_info >= (3,11) and sys.maxsize > 2**32'
 if ($LASTEXITCODE -ne 0) { throw 'Python 3.11 or later (x64) is required.' }
 if ($InstallPythonDependencies -and !$CheckOnly) {
-    & $python -m pip install PyMuPDF Pillow fontTools
-    if ($LASTEXITCODE -ne 0) { throw 'Failed to install Python printing dependencies.' }
+    & $python -m pip install PyMuPDF Pillow fontTools matplotlib ezdxf 'shapely>=2' scipy
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to install Python dependencies.' }
 }
-& $python -c 'import pymupdf, PIL, fontTools'
-if ($LASTEXITCODE -ne 0) { throw 'Python needs PyMuPDF, Pillow and fontTools. Run again with -InstallPythonDependencies.' }
+& $python -c 'import pymupdf, PIL, fontTools, matplotlib, ezdxf, scipy; from shapely import union_all; union_all([], grid_size=0.0001)'
+if ($LASTEXITCODE -ne 0) { throw 'Python needs PyMuPDF, Pillow, fontTools, matplotlib, ezdxf, Shapely 2 or later (GEOS 3.9+) and scipy. Run again with -InstallPythonDependencies.' }
 
 $acadRegistry = 'SOFTWARE\Autodesk\AutoCAD\R23.1'
 $products = @(Get-ChildItem -LiteralPath "HKLM:\$acadRegistry" -ErrorAction SilentlyContinue)
@@ -139,8 +147,9 @@ if (!$CheckOnly) {
     $trusted += @($kernel.DirectoryName, ($stagingRoot + '\...'), ($runs + '\...'))
     Set-ItemProperty -LiteralPath $variables -Name TRUSTEDPATHS -Value (($trusted | Select-Object -Unique) -join ';')
     Set-ItemProperty -LiteralPath $variables -Name SECURELOAD -Value '1'
-    Set-ItemProperty -LiteralPath (Join-Path $target 'General') -Name ACAD -Value ((@($support) + @($kernel.DirectoryName, $fontFolder) | Select-Object -Unique) -join ';')
+    Set-ItemProperty -LiteralPath (Join-Path $target 'General') -Name ACAD -Value ((@($support) + @($vendorSupport) + @($fontFolder) | Select-Object -Unique) -join ';')
     $result['profile'] = $profile
+    $result['planTrustedLocationsOnly'] = $true
     $result['profileRegistry'] = $base.key.Substring('HKCU:\'.Length)
     $result['stagingRoot'] = $stagingRoot
     $configuration = Join-Path $hostRoot 'machine.json'

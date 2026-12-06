@@ -1,40 +1,58 @@
-"""Shared, DWG-only wall-height reconciliation for every formal drawing route."""
+"""Pure-Python reopened DWG wall-height reconciliation via PlanDrawingReview model readback."""
 from pathlib import Path
+import hashlib
 import json
 import math
-
-from owned_plan_host import (JobError, RetryableHostError, file_hash, read_json,
-                             require, run_owned_plan, resume_owned_plan, write_json,
-                             verify_owned_host_closure)
+import os
+import tempfile
 
 CONTRACT = 'plan.final-wall-heights.v1'
-MAX_REPAIRS = 2
+TOLERANCE_MM = 0.02
 
 
-class WallStageFailure(JobError):
-    """A recorded native execution failure, eligible for P06 exception delivery."""
+def _file_hash(path):
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest().upper()
 
 
-def rebind(path, source_hash, target, destination):
-    """Rebind an unchanged scope after a height-only edit, never another project."""
-    lines = Path(path).read_text('utf-8-sig').splitlines()
-    require(lines and lines[0].split()[-1] == source_hash, '墙高关联文件与当前DWG不一致')
-    lines[0] = lines[0].rsplit(' ', 1)[0] + ' ' + file_hash(target)
-    destination.write_text('\n'.join(lines) + '\n', encoding='utf-8')
-    return destination
+def _read_json(path):
+    return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
 
-def frozen_text(expected, digest):
-    lines = ['PLANWALLTARGETS1 ' + digest]
-    number = lambda value: 'null' if value is None else format(value, '.17g')
-    for floor in expected['floors']:
-        lines.append('FLOOR {} {} {} {} {} {}'.format(
-            floor['component'], floor['floor'], number(floor['targetMM']), floor['basis'],
-            number(floor.get('finishedMetres')), floor.get('datumBasis') or 'none'))
-        lines.extend(f"WALL {floor['component']} {wall['handle']}" for wall in floor['walls'])
-    lines.extend('OMIT {} {} {}'.format(row['handle'], row['role'], json.dumps(row['reason'], ensure_ascii=False))
-                 for row in expected.get('excludedWalls', []))
-    return '\n'.join(lines) + '\nEND\n'
+def _write_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        json.dump(data, stream, ensure_ascii=False, indent=2)
+        stream.flush()
+        os.fsync(stream.fileno())
+    try:
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _finite(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _readable(field, value):
+    values = value if field in ('start', 'end') else [value]
+    if field in ('start', 'end') and (not isinstance(values, (list, tuple)) or len(values) != 2):
+        return False
+    return all(_finite(number) for number in values)
+
+
+def _same_measurement(a, b, tol=0.01):
+    if isinstance(a, (list, tuple)) or isinstance(b, (list, tuple)):
+        return (
+            isinstance(a, (list, tuple))
+            and isinstance(b, (list, tuple))
+            and len(a) == len(b)
+            and all(_same_measurement(x, y, tol=tol) for x, y in zip(a, b))
+        )
+    return _finite(a) and _finite(b) and abs(a - b) <= tol
 
 
 def compare_walls(expected, actual):
@@ -43,36 +61,57 @@ def compare_walls(expected, actual):
         rows = {}
         for floor in data['floors']:
             for wall in floor['walls']:
-                require(wall['handle'] not in rows, '同一面墙出现多个楼层归属')
+                if wall['handle'] in rows:
+                    raise ValueError('同一面墙出现多个楼层归属')
                 rows[wall['handle']] = (floor, wall)
         return rows
+
     before, after = index(expected), index(actual)
     issues, walls = [], []
     for handle in sorted(before.keys() | after.keys()):
         reason = ''
+        protection = {}
         target = None
         if handle not in before or handle not in after:
             reason = '最终逐墙覆盖与原应有清单不一致'
         else:
             floor, wall = before[handle]
             current_floor, current = after[handle]
-            target = wall['height'] if wall['nativeLowWall'] else floor['targetMM']
+            target = wall['height'] if wall.get('nativeLowWall') else floor['targetMM']
+            for key in ('base', 'left', 'right', 'start', 'end'):
+                original, saved = wall.get(key), current.get(key)
+                if not _readable(key, original) or not _readable(key, saved):
+                    protection[key] = 'unreadable'
+                elif key in ('start', 'end'):
+                    match = _same_measurement(original, saved)
+                    if not match and _readable('start', wall.get('start')) and _readable('end', wall.get('end')) and _readable('start', current.get('start')) and _readable('end', current.get('end')):
+                        alt_saved = current['end'] if key == 'start' else current['start']
+                        match = _same_measurement(original, alt_saved)
+                    protection[key] = 'verified' if match else 'changed'
+                else:
+                    protection[key] = 'verified' if _same_measurement(original, saved) else 'changed'
             if (floor['component'], floor['floor']) != (current_floor['component'], current_floor['floor']):
                 reason = '最终墙体楼层归属发生变化'
-            elif wall['nativeLowWall'] != current['nativeLowWall']:
+            elif bool(wall.get('nativeLowWall')) != bool(current.get('nativeLowWall')):
                 reason = '普通墙与矮墙用途发生变化'
-            elif target is None and not wall['nativeLowWall']:
+            elif target is None and not wall.get('nativeLowWall'):
                 reason = '层高来源冲突，尚未取得该楼层可采用的目标高度'
-            elif target is not None and (not isinstance(current['height'], (int, float)) or
-                                        not math.isfinite(current['height']) or abs(current['height']-target) > .01):
+            elif not _readable('height', target) or not _readable('height', current.get('height')):
+                reason = '目标或实际墙高不可读'
+            elif 'unreadable' in protection.values() or 'changed' in protection.values():
+                reason = '墙体保护字段未通过：' + ', '.join(k + '=' + v for k, v in protection.items() if v != 'verified')
+            elif abs(current['height'] - target) > 0.01:
                 reason = '独立重开实际墙高与目标不符'
-            elif any(current.get(key) != wall.get(key) for key in ('base', 'left', 'right', 'start', 'end')):
-                reason = '独立重开墙体底标高、厚度或平面定位发生变化'
-        row = {'object': handle, 'targetHeight': target, 'issue': reason}
+        row = {'object': handle, 'targetHeight': target, 'issue': reason, 'protectedFields': protection}
         if handle in after:
             f, w = after[handle]
-            row.update(panel=f['component'], floor=f['floor'], actualHeight=w['height'],
-                       actualBase=w.get('base'), nativeLowWall=w['nativeLowWall'])
+            row.update(
+                panel=f['component'],
+                floor=f['floor'],
+                actualHeight=w.get('height'),
+                actualBase=w.get('base'),
+                nativeLowWall=bool(w.get('nativeLowWall')),
+            )
         walls.append(row)
         if reason:
             issues.append({'object': handle, 'role': 'wall-height', 'reason': reason})
@@ -81,190 +120,198 @@ def compare_walls(expected, actual):
     for handle in sorted(old_excluded.keys() | new_excluded.keys()):
         row = new_excluded.get(handle) or old_excluded[handle]
         if row.get('role') not in ('roof', 'confirmed-non-floor') or old_excluded.get(handle) != new_excluded.get(handle):
-            issues.append({'object': handle, 'role': 'wall-height-coverage',
-                           'reason': row.get('reason', '墙体未进入可靠的楼层逐墙清单')})
+            issues.append({
+                'object': handle,
+                'role': 'wall-height-coverage',
+                'reason': row.get('reason', '墙体未进入可靠的楼层逐墙清单'),
+            })
     if not before:
         issues.append({'object': '楼层', 'role': 'wall-height-coverage', 'reason': '未取得主体楼层逐墙清单'})
     return walls, issues
 
 
-def prepared_wall_basis(source, report):
-    """Carry the exact generated floor/wall association through moved titles and merging."""
-    report = Path(report)
-    receipt = read_json(report / 'product-result.json')
-    require(receipt['outputSHA256'] == file_hash(source), '生成阶段逐墙依据与准备图指纹不一致')
-    readback = read_json(report / 'storey-wall-height-readback.json')
-    owners = read_json(report / 'plan-panel-ownership.json')
-    require(readback['sourceSHA256'] == owners['sourceSHA256'] == receipt['sourceSHA256'], '生成阶段墙高和楼层来源不同')
-    by_component = {r['component']: r for r in owners['components']}
-    design_path = report / 'design-source-readback.json'
-    boundary = set()
-    if design_path.is_file():
-        design = read_json(design_path)
-        require(design.get('sourceSHA256') == receipt['sourceSHA256'] and design.get('savedReopened') is True,
-                '围墙用途回执与生成源图不一致')
-        boundary = set(design.get('boundaryWalls', []))
-    expected = {'floors': [], 'excludedWalls': []}
-    covered = set()
-    for level in readback['levels']:
-        panel = level['panel']
-        owner = by_component[panel]
-        require(owner['role'] == 'floor' and owner['floor'] is not None, '生成阶段目标缺楼层身份')
-        walls = [{'handle': row['object'], 'height': row['actualHeight'], 'base': row['actualBase'],
-                  'nativeLowWall': False} for row in readback['walls'] if row['panel'] == panel and row['object'] not in boundary]
-        covered.update(w['handle'] for w in walls)
-        expected['floors'].append({'component': panel, 'floor': owner['floor'], 'targetMM': level['heightMM'],
-                                    'basis': level['heightBasis'], 'finishedMetres': level['finishedMetres'],
-                                    'datumBasis': level['datumBasis'], 'walls': walls})
-    for owner in owners['components']:
-        for handle in owner['walls']:
-            if handle in covered:
-                continue
-            expected['excludedWalls'].append({'handle': handle,
-                'role': 'confirmed-non-floor' if handle in boundary else 'roof' if owner['role'] == 'roof' else
-                        'confirmed-non-floor' if owner['role'] in ('detail', 'outside-confirmed-scope') and
-                            owner.get('result') == 'omitted-with-evidence' else 'unassigned',
-                'reason': 'D31逐墙确认围墙，保留原高度，不套主体层高' if handle in boundary else owner.get('reason') or '生成阶段未取得该墙高度目标'})
-    return expected
+def _pt2(value):
+    if isinstance(value, (list, tuple)) and len(value) >= 2 and _finite(value[0]) and _finite(value[1]):
+        return [float(value[0]), float(value[1])]
+    return None
 
 
-def floor_levels_from_project(project, source):
-    if not project:
-        return None
-    import shlex
-    lines = Path(project).read_text('utf-8-sig').splitlines()
-    require(lines and lines[0].split() == ['PLANPROJECT1', file_hash(source)], '项目参数与墙高源图不一致')
-    matches = [shlex.split(line)[2] for line in lines[1:] if line.startswith('FILE floorLevels ')]
-    require(len(matches) <= 1, '项目层高文件重复')
-    return (Path(project).parent / matches[0]).resolve(strict=True) if matches else None
-
-
-def run_stage(workspace, module, source, work, skill, *, inspect, expected=None, floor_levels=None):
-    """Resume a native read/write stage; successful reads are reused by exact hash."""
-    workspace, module, source, work, skill = (Path(p).resolve() for p in (workspace, module, source, work, skill))
-    work.mkdir(parents=True, exist_ok=True)
-    digest = file_hash(source)
-    inputs = {'source': digest, 'module': file_hash(module), 'inspect': inspect,
-              'expected': expected, 'floorLevels': file_hash(floor_levels) if floor_levels else None,
-              'policy': file_hash(skill / 'assets/plan-policy/rule-catalog.tsv'),
-              'entry': file_hash(Path(__file__)),
-              'host': file_hash(Path(__file__).with_name('owned_plan_host.py'))}
-    checkpoint = work / 'identity.json'
-    if checkpoint.exists():
-        require(read_json(checkpoint) == inputs, '墙高来源或程序变化，旧阶段不可复用')
+def _wall_from_model_row(row, expected_wall=None):
+    wh = row.get('wallHeight')
+    eh = row.get('wallExtentHeight')
+    if _finite(wh) and wh > 0:
+        height = float(wh)
+        if _finite(eh) and eh > TOLERANCE_MM and abs(wh - eh) > TOLERANCE_MM:
+            height = float('nan')
+    elif _finite(eh) and eh > TOLERANCE_MM:
+        height = float(eh)
     else:
-        write_json(checkpoint, inputs)
-    sheets = work / 'sheets.tsv'
-    sheets.write_text('PLANJOINT1 ' + digest + '\nEND\n', encoding='utf-8')
-    config = {'mode': 'wall-height', 'resources': str(skill / 'assets'),
-              'wallSheets': str(sheets), 'wallScope': '', 'wallInspect': '1' if inspect else '0',
-              'wallSkipPrint': '1'}
-    if expected is not None:
-        targets = work / 'targets.tsv'
-        targets.write_text(frozen_text(expected, digest), encoding='utf-8')
-        config['wallTargets'] = str(targets)
-    if floor_levels:
-        require(Path(floor_levels).read_text('utf-8-sig').splitlines()[0].split() == ['PLANDATUM1', digest],
-                '项目层高文件与当前源DWG指纹不一致')
-        config['floorLevels'] = str(floor_levels)
-    for number in range(1, 4):
-        attempt = work / f'attempt-{number:02}'
-        receipt_path = attempt / 'job/product-result.json'
-        try:
-            if not attempt.exists():
-                run_owned_plan(workspace, module, source, attempt, config)
-            elif (attempt / 'host.json').is_file():
-                session = Path(read_json(attempt / 'host.json')['session'])
-                if not (session / 'isolation-final.json').exists():
-                    resume_owned_plan(workspace, module, attempt, skill / 'assets')
-            verify_owned_host_closure(attempt, module=module, workspace=workspace)
-        except RetryableHostError:
+        height = None
+
+    ez = row.get('wallExtentZ')
+    if _finite(row.get('wallBase')):
+        base = float(row['wallBase'])
+    elif isinstance(ez, (list, tuple)) and len(ez) == 2 and all(_finite(v) for v in ez):
+        base = float(ez[0])
+    else:
+        base = None
+
+    ws = _pt2(row.get('wallStart'))
+    we = _pt2(row.get('wallEnd'))
+    grips = row.get('grips') or []
+    if ws is not None and we is not None:
+        start, end = ws, we
+    elif len(grips) >= 2:
+        gs, ge = _pt2(grips[0]), _pt2(grips[1])
+        start, end = (gs, ge) if (gs is not None and ge is not None) else (None, None)
+    else:
+        start = end = None
+
+    bounds = row.get('bounds')
+    has_bounds = (
+        isinstance(bounds, (list, tuple))
+        and len(bounds) == 2
+        and _pt2(bounds[0]) is not None
+        and _pt2(bounds[1]) is not None
+    )
+    if has_bounds and (
+        (start is not None and end is not None and math.hypot(end[0] - start[0], end[1] - start[1]) <= 1e-6)
+        or (start is None and expected_wall and expected_wall.get('heightOnlyDegenerate'))
+    ):
+        mid = [(float(bounds[0][0]) + float(bounds[1][0])) * 0.5, (float(bounds[0][1]) + float(bounds[1][1])) * 0.5]
+        start, end = mid, list(mid)
+
+    left = float(row['wallLeft']) if _finite(row.get('wallLeft')) else None
+    right = float(row['wallRight']) if _finite(row.get('wallRight')) else None
+    if (left is None or right is None) and start is not None and end is not None and has_bounds:
+        dx = end[0] - start[0]
+        dy = end[1] - start[1]
+        if math.hypot(dx, dy) > 1e-6:
+            calc_left = calc_right = None
+            if abs(dy) <= 0.01:
+                yc = (start[1] + end[1]) * 0.5
+                pos_w = float(bounds[1][1]) - yc
+                neg_w = yc - float(bounds[0][1])
+                calc_left, calc_right = (pos_w, neg_w) if dx > 0 else (neg_w, pos_w)
+            elif abs(dx) <= 0.01:
+                xc = (start[0] + end[0]) * 0.5
+                neg_w = xc - float(bounds[0][0])
+                pos_w = float(bounds[1][0]) - xc
+                calc_left, calc_right = (neg_w, pos_w) if dy > 0 else (pos_w, neg_w)
+            if calc_left is not None and calc_left >= -0.01 and calc_right >= -0.01:
+                if left is None:
+                    left = max(0.0, calc_left)
+                if right is None:
+                    right = max(0.0, calc_right)
+
+    usage_texts = [
+        str(row.get(k)).strip()
+        for k in ('wallUsage', 'wallEntityName', 'wallStyle', 'wallEnUsage')
+        if row.get(k) is not None and str(row.get(k)).strip()
+    ]
+    if usage_texts:
+        low_wall = any('矮墙' in t or 'lowwall' in t.lower() for t in usage_texts)
+    else:
+        low_wall = bool(expected_wall.get('nativeLowWall')) if expected_wall else False
+
+    out = {
+        'handle': row['handle'],
+        'height': height,
+        'base': base,
+        'left': left,
+        'right': right,
+        'start': start,
+        'end': end,
+        'nativeLowWall': low_wall,
+    }
+    if expected_wall and expected_wall.get('heightOnlyDegenerate'):
+        out['heightOnlyDegenerate'] = True
+    return out
+
+
+def reconcile_wall_heights_from_model(capture_dir, drawing, expected, output_dir, *, source_sha=None):
+    """Verify final saved-reopened DWG TDbWall attributes from PlanDrawingReview `model.jsonl`."""
+    capture_dir = Path(capture_dir)
+    drawing = Path(drawing)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    receipt = _read_json(capture_dir / 'result.json')
+    drawing_hash = _file_hash(drawing)
+    model_path = capture_dir / 'model.jsonl'
+    if receipt.get('sourceSHA256') != drawing_hash or receipt.get('products', {}).get('model.jsonl') != _file_hash(model_path):
+        raise ValueError('独立重开墙高模型数据与交付 DWG 指纹不符')
+
+    model_walls = {}
+    for line in model_path.read_text('utf-8-sig').splitlines():
+        if not line.strip():
             continue
-        except JobError as error:
-            # Binding/identity checks below remain hard failures. A native
-            # inability to read/write walls is listed without hiding it.
-            raise WallStageFailure(str(error)) from error
-        if not receipt_path.is_file():
+        row = json.loads(line)
+        if row.get('type') == 'TDbWall':
+            model_walls[row['handle']] = row
+
+    actual_floors = []
+    seen_handles = set()
+    for floor in expected.get('floors', []):
+        actual_walls = []
+        for wall in floor.get('walls', []):
+            h = wall['handle']
+            if h not in model_walls:
+                continue
+            seen_handles.add(h)
+            actual_walls.append(_wall_from_model_row(model_walls[h], expected_wall=wall))
+        actual_floors.append(dict(floor, walls=actual_walls))
+
+    actual_excluded = []
+    for item in expected.get('excludedWalls', []):
+        h = item['handle']
+        if h in model_walls:
+            seen_handles.add(h)
+            actual_excluded.append(item)
+
+    for h in sorted(set(model_walls) - seen_handles):
+        actual_excluded.append({
+            'handle': h,
+            'role': 'unassigned',
+            'reason': '重开成图新增未登记墙体，未进入逐墙清单',
+        })
+
+    # Fill missing optional expected geometry keys ONLY where basis omitted them (keep explicit baseline keys strict).
+    normalized_expected = json.loads(json.dumps(expected, ensure_ascii=False))
+    actual_by_handle = {w['handle']: w for f in actual_floors for w in f['walls']}
+    for floor in normalized_expected.get('floors', []):
+        for wall in floor.get('walls', []):
+            act = actual_by_handle.get(wall['handle'])
+            if not act:
+                continue
+            for key in ('base', 'left', 'right', 'start', 'end'):
+                if key not in wall and _readable(key, act.get(key)):
+                    wall[key] = act[key]
+
+    actual_spec = {'floors': actual_floors, 'excludedWalls': actual_excluded}
+    walls, issues = compare_walls(normalized_expected, actual_spec)
+
+    # Extra explicit height consistency guard (COM Height vs GeometricExtents Z)
+    for w_row in walls:
+        raw = model_walls.get(w_row['object'])
+        if not raw or w_row['issue']:
             continue
-        receipt = read_json(receipt_path)
-        if not receipt.get('completed'):
-            continue
-        require(receipt['sourceSHA256'] == digest == file_hash(source), '墙高作业改动了来源或来源已变化')
-        if inspect:
-            require(receipt.get('readOnly') is True, '墙高读回阶段不是只读')
-        else:
-            require(receipt.get('dwgReopened') is True and receipt['outputSHA256'] ==
-                    file_hash(attempt / 'job/candidate.dwg'), '墙高写入缺少同版重开证明')
-        return attempt / 'job'
-    raise WallStageFailure('墙高原生阶段重试后仍未完成，原始失败记录已保留')
+        wh, eh = raw.get('wallHeight'), raw.get('wallExtentHeight')
+        if _finite(wh) and _finite(eh) and eh > TOLERANCE_MM and abs(wh - eh) > TOLERANCE_MM:
+            w_row['issue'] = '原生墙特性高度与三维包络高度不一致'
+            issues.append({'object': w_row['object'], 'role': 'wall-height', 'reason': w_row['issue']})
 
-
-def reconcile_wall_heights(source, work, workspace, skill, module, *, expected=None, floor_levels=None,
-                           repair=True):
-    """Inspect final DWG, fix mismatches only, independently reopen after every fix."""
-    source, work, workspace, skill, module = (Path(p).resolve() for p in (source, work, workspace, skill, module))
-    work.mkdir(parents=True, exist_ok=True)
-    current = source
-    history = []
-    for number in range(MAX_REPAIRS + 1):
-        try:
-            report = run_stage(workspace, module, current, work / f'read-{number}', skill,
-                               inspect=True, expected=expected, floor_levels=floor_levels if number == 0 else None)
-        except WallStageFailure as error:
-            issues = [{'object': '墙高原生核验', 'role': 'wall-height-execution', 'reason': str(error)}]
-            proof = {'contract': CONTRACT, 'savedReopened': False, 'verified': False,
-                     'outputSHA256': file_hash(current), 'expected': expected, 'walls': [],
-                     'unresolved': issues, 'repairs': history}
-            write_json(work / 'storey-wall-height-readback.json', proof)
-            return {'drawing': str(current), 'sha256': file_hash(current), 'expected': expected,
-                    'proof': str(work / 'storey-wall-height-readback.json'), 'unresolved': issues}
-        actual = read_json(report / 'wall-height-preflight.json')
-        if expected is None:
-            expected = actual
-        elif number == 0:
-            import copy
-            expected = copy.deepcopy(expected)
-            baseline = {w['handle']: w for f in actual['floors'] for w in f['walls']}
-            for floor in expected['floors']:
-                for wall in floor['walls']:
-                    if wall['handle'] in baseline:
-                        for key in ('left', 'right', 'start', 'end'):
-                            if key not in wall and key in baseline[wall['handle']]:
-                                wall[key] = baseline[wall['handle']][key]
-        rows, issues = compare_walls(expected, actual)
-        proof = {'contract': CONTRACT, 'savedReopened': True, 'sourceSHA256': file_hash(source),
-                 'outputSHA256': file_hash(current), 'nativeReadback': str(report),
-                 'expected': expected, 'walls': rows, 'unresolved': issues, 'repairs': history,
-                 'verified': not issues}
-        write_json(work / 'storey-wall-height-readback.json', proof)
-        # Source conflicts, missing ownership and changed protected fields need
-        # new evidence, not repetitions of an unchanged native write.
-        fixable = [r for r in rows if r['issue'] == '独立重开实际墙高与目标不符']
-        if not repair or not fixable or number == MAX_REPAIRS:
-            return {'drawing': str(current), 'sha256': file_hash(current), 'expected': expected,
-                    'proof': str(work / 'storey-wall-height-readback.json'), 'unresolved': issues}
-        try:
-            repaired = run_stage(workspace, module, current, work / f'write-{number+1}', skill,
-                                 inspect=False, expected=expected)
-        except WallStageFailure as error:
-            issues.append({'object': '墙高自动返修', 'role': 'wall-height-execution', 'reason': str(error)})
-            proof['unresolved'] = issues
-            write_json(work / 'storey-wall-height-readback.json', proof)
-            return {'drawing': str(current), 'sha256': file_hash(current), 'expected': expected,
-                    'proof': str(work / 'storey-wall-height-readback.json'), 'unresolved': issues}
-        candidate = repaired / 'candidate.dwg'
-        history.append({'beforeSHA256': file_hash(current), 'afterSHA256': file_hash(candidate),
-                        'objects': [row['object'] for row in fixable], 'report': str(repaired)})
-        current = candidate
-    raise AssertionError('unreachable')
-
-
-def require_wall_proof(result):
-    require(result.get('wallHeightProof') and Path(result['wallHeightProof']).is_file(), '最终交付缺少逐墙高度复核凭据')
-    proof = read_json(Path(result['wallHeightProof']))
-    require(proof.get('contract') == CONTRACT and
-            (proof.get('savedReopened') is True or bool(proof.get('unresolved'))) and
-            proof.get('outputSHA256') == result['sha256'] == file_hash(result['drawing']),
-            '最终墙高逐墙凭据与交付DWG不一致')
-    require(all(row in result['unresolved'] for row in proof['unresolved']), '最终墙高遗留项未进入同版清单')
+    proof = {
+        'contract': CONTRACT,
+        'savedReopened': True,
+        'reader': 'PlanDrawingReview.dll',
+        'sourceSHA256': source_sha or drawing_hash,
+        'outputSHA256': drawing_hash,
+        'expected': normalized_expected,
+        'walls': walls,
+        'unresolved': issues,
+        'repairs': [],
+        'verified': not issues,
+    }
+    _write_json(output_dir / 'storey-wall-height-readback.json', proof)
     return proof

@@ -1,14 +1,14 @@
 {
   "schema": "plan.annotation-template-standard.v1",
-  "effectiveDate": "2026-11-19",
+  "effectiveDate": "2026-11-29",
   "dwg": "平面标注.dwg",
-  "sha256": "3c6b19fae21c1c5729d0e0000104dcadd9ba7a81560a31d74f0d576b2bd0dd2f",
+  "sha256": "f7897469b5a33b5895ad709aecc38a334e1d7a38763438a8ab206902702645d7",
   "scope": "architectural-plan-only",
   "authority": {
     "dimensionAndAxis": "actual-native-template-objects",
     "otherTypographyLayersPrinting": "template-written-requirements",
     "uncovered": "existing-plan-rules",
-    "finalTypography": "user-confirmed-2026-11-18-overrides-source-template-typography"
+    "finalTypography": "user-confirmed-2026-11-29"
   },
   "operations": {
     "dimensionAndAxis": [
@@ -766,10 +766,11 @@
       "style": "_TCH_WINDOW",
       "font": "simplex.shx",
       "bigFont": "gbcbig.shx",
-      "heightMM": 3.0,
+      "heightMM": 2.5,
       "width": 0.65,
-      "fixedHeight": 3.0,
-      "nativeOwnNumber": true
+      "fixedHeight": 2.5,
+      "nativeOwnNumber": true,
+      "nativeTextHeight": 2.5
     }
   },
   "layers": [
@@ -966,7 +967,7 @@
     "latestRuleNativeImplementationVerified": false
   },
   "finalTypographyPolicy": {
-    "authority": "user-confirmed-2026-11-19",
+    "authority": "user-confirmed-2026-11-29",
     "restoreAfterEveryImport": true,
     "verifyActualGlyphsAfterReopen": true,
     "styles": [
@@ -983,16 +984,18 @@
         "font": "simplex.shx",
         "bigFont": "gbcbig.shx",
         "heightMM": 2.8,
-        "width": 1.0,
+        "width": 0.7,
         "fixedHeight": 0
       },
       {
         "name": "_TCH_WINDOW",
         "font": "simplex.shx",
         "bigFont": "gbcbig.shx",
-        "heightMM": 3.0,
+        "heightMM": 2.5,
         "width": 0.65,
-        "fixedHeight": 3.0
+        "fixedHeight": 2.5,
+        "nativeTextHeight": 2.5,
+        "verifyPrintedHeightMM": 2.5
       }
     ]
   }

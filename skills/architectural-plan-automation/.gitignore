@@ -1,0 +1,10 @@
+# Runtime artifacts & caches
+host/runs/
+**/__pycache__/
+*.pyc
+*.pyo
+*.bak
+build/
+tmp/
+*.tmp
+*.log

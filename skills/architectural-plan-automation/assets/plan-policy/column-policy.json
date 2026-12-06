@@ -1,0 +1,42 @@
+{
+  "schema": "plan.column-policy.v1",
+  "candidatePurpose": "closed real contours are candidates, never proof of column purpose",
+  "sourceEvidence": "source-bound Skill/user adoption; floor, geometry, spatial and independent registration facts",
+  "readerFamilies": [
+    "TDbColumn",
+    "closed straight AcDbPolyline",
+    "ordinary/nested static block contours"
+  ],
+  "nativeWriterFamilies": [
+    "independent model-space rectangular polylines"
+  ],
+  "sourceIdentity": "native candidate verified before ID swap; retain a necessary associated-hatch boundary with a persistent typed relation instead of breaking its association",
+  "nativeParameters": "actual contour/rotation; current project adopted height and base, not material-sample height",
+  "colours": {
+    "rootLayer": "A-COLUMN",
+    "rootACI": "ByLayer",
+    "layerACI": 4
+  },
+  "normalFillProtection": "preserve original HATCH patterns, loops, associations, properties and relative order; never purge normal structural/furniture fills",
+  "sharedDefinitions": "read and protect per instance; unsupported isolated native writes remain pending, no explode or global definition edits",
+  "dimensions": "exterior section in both directions, necessary real-edge offsets; interior column geometry audit without exterior detail dimensions",
+  "axes": "wall-supported existing axis borrow by direction; independent wall/axis registration; exact local column Y stations and effective side/perimeter chain updates; preserve third opening chains",
+  "specialistValidatedUnits": {
+    "unitMM": 1,
+    "paperScale": 100
+  },
+  "pendingFamilies": [
+    "four-line assembly native replacement",
+    "irregular section native replacement",
+    "nested/shared native column isolation",
+    "ordinary exploded source axis/number/dimension replacement",
+    "non-translation axis registration"
+  ],
+  "acceptance": "source expected set plus reopened true class/parameters/contour, missing/extra objects, independent protected snapshots, native printing and a held-out positive project",
+  "detailLayoutPaperMM": {
+    "detailHorizontalOffsetMM": 4,
+    "detailVerticalOffsetMM": 5,
+    "detailVerticalTextShiftMM": 7,
+    "borrowOffsetMM": 12
+  }
+}

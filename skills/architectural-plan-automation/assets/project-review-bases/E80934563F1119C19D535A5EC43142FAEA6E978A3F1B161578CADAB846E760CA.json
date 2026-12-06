@@ -1,0 +1,4224 @@
+{
+  "sourceSHA256": "E80934563F1119C19D535A5EC43142FAEA6E978A3F1B161578CADAB846E760CA",
+  "layers": [
+    {
+      "view": 1,
+      "handle": "38E",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "340",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "38F",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "34B",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "34C",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "34E",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "34F",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "31E",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "390",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "30E",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "321",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "324",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "353",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "323",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "351",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "389",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 1,
+      "handle": "30D",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "30F",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "31F",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "320",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "322",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "34D",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "350",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "36B",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "36C",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "388",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "38A",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "38B",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "38C",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "38D",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "D8",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "D9",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 1,
+      "handle": "341",
+      "type": "TDbColumn",
+      "layer": "A-COLUMN"
+    },
+    {
+      "view": 2,
+      "handle": "3E5",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3AC",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3E6",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3B8",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3B9",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3BB",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3BC",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "29C",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3E7",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "2B0",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "309",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "30A",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3BF",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "2AD",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3BD",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "3E3",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 2,
+      "handle": "299",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "29B",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "2AE",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "2B1",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "303",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "308",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "395",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "396",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "398",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "3B4",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "3B5",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "3BA",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "3E2",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "3E4",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "D6",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "D7",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 2,
+      "handle": "3AD",
+      "type": "TDbColumn",
+      "layer": "A-COLUMN"
+    },
+    {
+      "view": 3,
+      "handle": "C08",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C3A",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C03",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BF3",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BF1",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BFD",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BF7",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BF5",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C0E",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C0F",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C10",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C11",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BF2",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "6BB",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BFE",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BFF",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "6BF",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BF9",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BF4",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BFB",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "6C0",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BFC",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "6BE",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BFA",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "BEE",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C01",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "400",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C3B",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C05",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C12",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C00",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C3C",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C06",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C0A",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C16",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "401",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C0B",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C09",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C04",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C07",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C13",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "C39",
+      "type": "TDbWall",
+      "layer": "A-WALL"
+    },
+    {
+      "view": 3,
+      "handle": "3E9",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "3FA",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "3FF",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "452",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "594",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "595",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "596",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "597",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "598",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "599",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "633",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "644",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "656",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "657",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "65C",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "6BC",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "6BD",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "6D1",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "6E0",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "6EA",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "8B",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "C14",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    },
+    {
+      "view": 3,
+      "handle": "D5",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW"
+    }
+  ],
+  "dimensions": [
+    {
+      "key": "1/0/1",
+      "view": 1,
+      "role": "opening",
+      "direction": 1,
+      "stations": [
+        79642.67373606171,
+        79921.83686803092,
+        80821.83686803092,
+        83203.00000000073,
+        84203.00000000073,
+        84543.00000000019
+      ],
+      "wallNormal": 863447.3257090353,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "1/2/1",
+      "view": 1,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        863447.3257090353,
+        864590.3257090353,
+        866690.3257090353,
+        867547.1396590092
+      ],
+      "wallNormal": 76443.00000000019,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "1/2/2",
+      "view": 1,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        867547.1396590092,
+        868336.9936280556,
+        870436.9936280556,
+        872147.0401405621,
+        874247.0401405621,
+        877447.1331655756,
+        879847.1331655756,
+        880647.3257090353
+      ],
+      "wallNormal": 76443.00000000019,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "1/3/1",
+      "view": 1,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        863447.3257090353,
+        864022.3257090353,
+        864922.3257090353,
+        865497.3257090353,
+        866072.2326840222,
+        866972.2326840222,
+        867547.1396590092
+      ],
+      "wallNormal": 87943.00000000019,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "1/3/2",
+      "view": 1,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        867547.1396590092,
+        868546.9936280554,
+        870346.9936280554,
+        872821.0401405623,
+        874921.0401405623,
+        877497.1331655751,
+        879897.1331655751,
+        880647.3257090353
+      ],
+      "wallNormal": 87943.00000000019,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "2/0/1",
+      "view": 2,
+      "role": "opening",
+      "direction": 1,
+      "stations": [
+        58532.17373606153,
+        58811.33686803072,
+        59711.33686803072,
+        62193.83686803072,
+        63093.83686803072,
+        63432.500000000015
+      ],
+      "wallNormal": 863934.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "2/2/1",
+      "view": 2,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        863934.5,
+        865077.5,
+        867177.5,
+        868034.3139499737
+      ],
+      "wallNormal": 55332.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "2/2/2",
+      "view": 2,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        868034.3139499737,
+        868824.1679190203,
+        870924.1679190203,
+        872634.2144315268,
+        874734.2144315268,
+        877934.3074565403,
+        880334.3074565403,
+        881134.5
+      ],
+      "wallNormal": 55332.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "2/3/1",
+      "view": 2,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        863934.5,
+        864509.5,
+        865409.5,
+        865984.5,
+        866559.4069749868,
+        867459.4069749868,
+        868034.3139499737
+      ],
+      "wallNormal": 66832.5,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "2/3/2",
+      "view": 2,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        868034.3139499737,
+        869034.1679190204,
+        870834.1679190204,
+        873534.4069749869,
+        875634.4069749869,
+        877984.30745654,
+        880384.30745654,
+        881134.5
+      ],
+      "wallNormal": 66832.5,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/0/1",
+      "view": 3,
+      "role": "opening",
+      "direction": 1,
+      "stations": [
+        32527.5,
+        32767.500000000553,
+        33667.50000000055,
+        35727.173736061515
+      ],
+      "wallNormal": 867496.3139499737,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/0/2",
+      "view": 3,
+      "role": "opening",
+      "direction": 1,
+      "stations": [
+        35727.173736061515,
+        36006.33686803072,
+        36906.33686803072,
+        38227.5
+      ],
+      "wallNormal": 863396.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/0/3",
+      "view": 3,
+      "role": "opening",
+      "direction": 1,
+      "stations": [
+        38227.5,
+        39388.83686803072,
+        40027.5
+      ],
+      "wallNormal": 863396.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/0/4",
+      "view": 3,
+      "role": "opening",
+      "direction": 1,
+      "stations": [
+        40027.5,
+        40288.83686803072,
+        40627.5
+      ],
+      "wallNormal": 863396.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/2/1",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        867496.3139499737,
+        868136.1679190203,
+        870536.1679190203,
+        871396.3139499737
+      ],
+      "wallNormal": 32527.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/2/2",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        871396.3139499737,
+        872096.2144315268,
+        873296.3139499736
+      ],
+      "wallNormal": 32527.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/2/3",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        873296.3139499736,
+        874196.2144315268,
+        874996.4069749869
+      ],
+      "wallNormal": 32527.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/2/4",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        876696.4069749869,
+        876756.4069749869,
+        877396.3074565401,
+        879796.3074565401,
+        880596.5
+      ],
+      "wallNormal": 32527.5,
+      "sideSign": -1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/3/1",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        863396.5,
+        864246.4069749869,
+        866646.4069749869,
+        867496.3139499737
+      ],
+      "wallNormal": 44027.5,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/3/2",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        867496.3139499737,
+        868496.1679190204,
+        870296.1679190204,
+        871396.3139499737
+      ],
+      "wallNormal": 44027.5,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/3/3",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        871396.3139499737,
+        871896.3139499737,
+        872796.3139499737,
+        873296.3139499736
+      ],
+      "wallNormal": 44027.5,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/3/4",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        873296.3139499736,
+        873896.2144315271,
+        874996.4069749869
+      ],
+      "wallNormal": 44027.5,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/3/5",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        874996.4069749869,
+        875996.2144315271,
+        876696.4069749869
+      ],
+      "wallNormal": 44027.5,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    },
+    {
+      "key": "3/3/6",
+      "view": 3,
+      "role": "opening",
+      "direction": 0,
+      "stations": [
+        876696.4069749869,
+        877446.30745654,
+        879846.30745654,
+        880596.5
+      ],
+      "wallNormal": 44027.5,
+      "sideSign": 1,
+      "searchRadius": 34400.0
+    }
+  ],
+  "axes": [
+    {
+      "number": "2",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        867547.139659009,
+        71043.00000000019
+      ],
+      "anchor": [
+        867547.139659009,
+        74643.00000000019
+      ]
+    },
+    {
+      "number": "2",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        867547.139659009,
+        93343.00000000032
+      ],
+      "anchor": [
+        867547.139659009,
+        89743.00000000032
+      ]
+    },
+    {
+      "number": "G",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        858047.3257090353,
+        87943.00000000019
+      ],
+      "anchor": [
+        861647.3257090353,
+        87943.00000000019
+      ]
+    },
+    {
+      "number": "G",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        886047.3257090353,
+        87943.00000000019
+      ],
+      "anchor": [
+        882447.3257090353,
+        87943.00000000019
+      ]
+    },
+    {
+      "number": "1",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        863447.3257090353,
+        71043.00000000019
+      ],
+      "anchor": [
+        863447.3257090353,
+        74643.00000000019
+      ]
+    },
+    {
+      "number": "1",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        863447.3257090353,
+        93343.00000000032
+      ],
+      "anchor": [
+        863447.3257090353,
+        89743.00000000032
+      ]
+    },
+    {
+      "number": "B",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        858047.3257090353,
+        79642.67373606171
+      ],
+      "anchor": [
+        861647.3257090353,
+        79642.67373606171
+      ]
+    },
+    {
+      "number": "B",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        886047.3257090353,
+        79642.67373606171
+      ],
+      "anchor": [
+        882447.3257090353,
+        79642.67373606171
+      ]
+    },
+    {
+      "number": "F",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        858047.3257090353,
+        84543.00000000019
+      ],
+      "anchor": [
+        861647.3257090353,
+        84543.00000000019
+      ]
+    },
+    {
+      "number": "F",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        886047.3257090353,
+        84543.00000000019
+      ],
+      "anchor": [
+        882447.3257090353,
+        84543.00000000019
+      ]
+    },
+    {
+      "number": "A",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        858047.3257090353,
+        76443.00000000019
+      ],
+      "anchor": [
+        861647.3257090353,
+        76443.00000000019
+      ]
+    },
+    {
+      "number": "A",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        886047.3257090353,
+        76443.00000000019
+      ],
+      "anchor": [
+        882447.3257090353,
+        76443.00000000019
+      ]
+    },
+    {
+      "number": "7",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        880647.3257090353,
+        71043.00000000019
+      ],
+      "anchor": [
+        880647.3257090353,
+        74643.00000000019
+      ]
+    },
+    {
+      "number": "7",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        880647.3257090353,
+        93343.00000000032
+      ],
+      "anchor": [
+        880647.3257090353,
+        89743.00000000032
+      ]
+    },
+    {
+      "number": "2",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        868034.3139499737,
+        49932.5
+      ],
+      "anchor": [
+        868034.3139499737,
+        53532.5
+      ]
+    },
+    {
+      "number": "2",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        868034.3139499737,
+        72232.50000000013
+      ],
+      "anchor": [
+        868034.3139499737,
+        68632.50000000013
+      ]
+    },
+    {
+      "number": "G",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        858534.5,
+        66832.5
+      ],
+      "anchor": [
+        862134.5,
+        66832.5
+      ]
+    },
+    {
+      "number": "G",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        886534.5,
+        66832.5
+      ],
+      "anchor": [
+        882934.5,
+        66832.5
+      ]
+    },
+    {
+      "number": "1",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        863934.5,
+        49932.5
+      ],
+      "anchor": [
+        863934.5,
+        53532.5
+      ]
+    },
+    {
+      "number": "1",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        863934.5,
+        72232.50000000013
+      ],
+      "anchor": [
+        863934.5,
+        68632.50000000013
+      ]
+    },
+    {
+      "number": "B",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        858534.5,
+        58532.173736061515
+      ],
+      "anchor": [
+        862134.5,
+        58532.173736061515
+      ]
+    },
+    {
+      "number": "B",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        886534.5,
+        58532.173736061515
+      ],
+      "anchor": [
+        882934.5,
+        58532.173736061515
+      ]
+    },
+    {
+      "number": "F",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        858534.5,
+        63432.5
+      ],
+      "anchor": [
+        862134.5,
+        63432.5
+      ]
+    },
+    {
+      "number": "F",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        886534.5,
+        63432.5
+      ],
+      "anchor": [
+        882934.5,
+        63432.5
+      ]
+    },
+    {
+      "number": "A",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        858534.5,
+        55332.5
+      ],
+      "anchor": [
+        862134.5,
+        55332.5
+      ]
+    },
+    {
+      "number": "A",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        886534.5,
+        55332.5
+      ],
+      "anchor": [
+        882934.5,
+        55332.5
+      ]
+    },
+    {
+      "number": "7",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        881134.5,
+        49932.5
+      ],
+      "anchor": [
+        881134.5,
+        53532.5
+      ]
+    },
+    {
+      "number": "7",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        881134.5,
+        72232.50000000013
+      ],
+      "anchor": [
+        881134.5,
+        68632.50000000013
+      ]
+    },
+    {
+      "number": "4",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        873296.3139499737,
+        27127.5
+      ],
+      "anchor": [
+        873296.3139499737,
+        30727.5
+      ]
+    },
+    {
+      "number": "4",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        873296.3139499737,
+        49427.50000000013
+      ],
+      "anchor": [
+        873296.3139499737,
+        45827.50000000013
+      ]
+    },
+    {
+      "number": "E",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        857996.5,
+        40027.5
+      ],
+      "anchor": [
+        861596.5,
+        40027.5
+      ]
+    },
+    {
+      "number": "E",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        885996.5,
+        40027.5
+      ],
+      "anchor": [
+        882396.5,
+        40027.5
+      ]
+    },
+    {
+      "number": "D",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        857996.5,
+        38227.5
+      ],
+      "anchor": [
+        861596.5,
+        38227.5
+      ]
+    },
+    {
+      "number": "D",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        885996.5,
+        38227.5
+      ],
+      "anchor": [
+        882396.5,
+        38227.5
+      ]
+    },
+    {
+      "number": "7",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        880596.5,
+        27127.5
+      ],
+      "anchor": [
+        880596.5,
+        30727.5
+      ]
+    },
+    {
+      "number": "7",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        880596.5,
+        49427.50000000013
+      ],
+      "anchor": [
+        880596.5,
+        45827.50000000013
+      ]
+    },
+    {
+      "number": "A",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        857996.5,
+        32527.5
+      ],
+      "anchor": [
+        861596.5,
+        32527.5
+      ]
+    },
+    {
+      "number": "A",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        885996.5,
+        32527.5
+      ],
+      "anchor": [
+        882396.5,
+        32527.5
+      ]
+    },
+    {
+      "number": "5",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        874996.4069749869,
+        27127.5
+      ],
+      "anchor": [
+        874996.4069749869,
+        30727.5
+      ]
+    },
+    {
+      "number": "5",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        874996.4069749869,
+        49427.50000000013
+      ],
+      "anchor": [
+        874996.4069749869,
+        45827.50000000013
+      ]
+    },
+    {
+      "number": "3",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        871396.3139499737,
+        27127.5
+      ],
+      "anchor": [
+        871396.3139499737,
+        30727.5
+      ]
+    },
+    {
+      "number": "3",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        871396.3139499737,
+        49427.50000000013
+      ],
+      "anchor": [
+        871396.3139499737,
+        45827.50000000013
+      ]
+    },
+    {
+      "number": "2",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        867496.3139499737,
+        27127.5
+      ],
+      "anchor": [
+        867496.3139499737,
+        30727.5
+      ]
+    },
+    {
+      "number": "2",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        867496.3139499737,
+        49427.50000000013
+      ],
+      "anchor": [
+        867496.3139499737,
+        45827.50000000013
+      ]
+    },
+    {
+      "number": "G",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        857996.5,
+        44027.5
+      ],
+      "anchor": [
+        861596.5,
+        44027.5
+      ]
+    },
+    {
+      "number": "G",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        885996.5,
+        44027.5
+      ],
+      "anchor": [
+        882396.5,
+        44027.5
+      ]
+    },
+    {
+      "number": "6",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        876696.4069749869,
+        27127.5
+      ],
+      "anchor": [
+        876696.4069749869,
+        30727.5
+      ]
+    },
+    {
+      "number": "6",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        876696.4069749869,
+        49427.50000000013
+      ],
+      "anchor": [
+        876696.4069749869,
+        45827.50000000013
+      ]
+    },
+    {
+      "number": "B",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        857996.5,
+        35727.173736061515
+      ],
+      "anchor": [
+        861596.5,
+        35727.173736061515
+      ]
+    },
+    {
+      "number": "B",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        885996.5,
+        35727.173736061515
+      ],
+      "anchor": [
+        882396.5,
+        35727.173736061515
+      ]
+    },
+    {
+      "number": "1",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        863396.5,
+        27127.5
+      ],
+      "anchor": [
+        863396.5,
+        30727.5
+      ]
+    },
+    {
+      "number": "1",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        863396.5,
+        49427.50000000013
+      ],
+      "anchor": [
+        863396.5,
+        45827.50000000013
+      ]
+    },
+    {
+      "number": "F",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        857996.5,
+        40627.5
+      ],
+      "anchor": [
+        861596.5,
+        40627.5
+      ]
+    },
+    {
+      "number": "F",
+      "view": 3,
+      "diameter": 800,
+      "centre": [
+        885996.5,
+        40627.5
+      ],
+      "anchor": [
+        882396.5,
+        40627.5
+      ]
+    },
+    {
+      "number": "5",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        875047.2326840186,
+        71043.00000000019
+      ],
+      "anchor": [
+        875047.2326840186,
+        74643.00000000019
+      ]
+    },
+    {
+      "number": "5",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        875047.2326840186,
+        93343.00000000032
+      ],
+      "anchor": [
+        875047.2326840186,
+        89743.00000000032
+      ]
+    },
+    {
+      "number": "C",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        858047.3257090353,
+        82062.99999999478
+      ],
+      "anchor": [
+        861647.3257090353,
+        82062.99999999478
+      ]
+    },
+    {
+      "number": "C",
+      "view": 1,
+      "diameter": 800,
+      "centre": [
+        886047.3257090353,
+        82062.99999999478
+      ],
+      "anchor": [
+        882447.3257090353,
+        82062.99999999478
+      ]
+    },
+    {
+      "number": "5",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        875534.4069749833,
+        49932.5
+      ],
+      "anchor": [
+        875534.4069749833,
+        53532.5
+      ]
+    },
+    {
+      "number": "5",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        875534.4069749833,
+        72232.50000000013
+      ],
+      "anchor": [
+        875534.4069749833,
+        68632.50000000013
+      ]
+    },
+    {
+      "number": "C",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        858534.5,
+        60952.499999994594
+      ],
+      "anchor": [
+        862134.5,
+        60952.499999994594
+      ]
+    },
+    {
+      "number": "C",
+      "view": 2,
+      "diameter": 800,
+      "centre": [
+        886534.5,
+        60952.499999994594
+      ],
+      "anchor": [
+        882934.5,
+        60952.499999994594
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "view": 1,
+      "handle": "30D",
+      "endpoints": [
+        [
+          867547.139659009,
+          86162.49999999725
+        ],
+        [
+          867547.139659009,
+          85262.49999999725
+        ]
+      ],
+      "number": "DK0924",
+      "modelHeight": 300.0,
+      "kind": "opening",
+      "side": 1
+    },
+    {
+      "view": 1,
+      "handle": "30F",
+      "endpoints": [
+        [
+          865497.3257090353,
+          86162.92001116218
+        ],
+        [
+          865497.3257090353,
+          85262.92001116218
+        ]
+      ],
+      "number": "M0924",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 1,
+      "handle": "31F",
+      "endpoints": [
+        [
+          867363.1396590116,
+          86443.50000000019
+        ],
+        [
+          866763.1396590116,
+          86443.50000000019
+        ]
+      ],
+      "number": "M0621",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 1,
+      "handle": "320",
+      "endpoints": [
+        [
+          866380.6396590116,
+          86443.50000000019
+        ],
+        [
+          865780.6396590116,
+          86443.50000000019
+        ]
+      ],
+      "number": "M0621",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 1,
+      "handle": "322",
+      "endpoints": [
+        [
+          864922.3257090353,
+          87943.00000000019
+        ],
+        [
+          864022.3257090353,
+          87943.00000000019
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 1,
+      "handle": "34D",
+      "endpoints": [
+        [
+          867547.139659009,
+          84203.00000000073
+        ],
+        [
+          867547.139659009,
+          83203.00000000073
+        ]
+      ],
+      "number": "M1024",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 1,
+      "handle": "350",
+      "endpoints": [
+        [
+          866972.2326840222,
+          87943.00000000019
+        ],
+        [
+          866072.2326840222,
+          87943.00000000019
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 1,
+      "handle": "36B",
+      "endpoints": [
+        [
+          870346.9936280554,
+          87943.00000000019
+        ],
+        [
+          868546.9936280554,
+          87943.00000000019
+        ]
+      ],
+      "number": "C1818",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 1,
+      "handle": "36C",
+      "endpoints": [
+        [
+          874921.0401405623,
+          87943.00000000019
+        ],
+        [
+          872821.0401405623,
+          87943.00000000019
+        ]
+      ],
+      "number": "M2121",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": 1
+    },
+    {
+      "view": 1,
+      "handle": "388",
+      "endpoints": [
+        [
+          879897.1331655751,
+          87943.00000000019
+        ],
+        [
+          877497.1331655751,
+          87943.00000000019
+        ]
+      ],
+      "number": "C2421",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 1,
+      "handle": "38A",
+      "endpoints": [
+        [
+          866690.3257090353,
+          76443.00000000019
+        ],
+        [
+          864590.3257090353,
+          76443.00000000019
+        ]
+      ],
+      "number": "C2121",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 1,
+      "handle": "38B",
+      "endpoints": [
+        [
+          874247.0401405621,
+          76443.00000000019
+        ],
+        [
+          872147.0401405621,
+          76443.00000000019
+        ]
+      ],
+      "number": "M2121",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1
+    },
+    {
+      "view": 1,
+      "handle": "38C",
+      "endpoints": [
+        [
+          870436.9936280556,
+          76443.00000000019
+        ],
+        [
+          868336.9936280556,
+          76443.00000000019
+        ]
+      ],
+      "number": "M2121",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1
+    },
+    {
+      "view": 1,
+      "handle": "38D",
+      "endpoints": [
+        [
+          879847.1331655756,
+          76443.00000000019
+        ],
+        [
+          877447.1331655756,
+          76443.00000000019
+        ]
+      ],
+      "number": "C2421",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 1,
+      "handle": "D8",
+      "endpoints": [
+        [
+          863447.3257090353,
+          80821.83686803092
+        ],
+        [
+          863447.3257090353,
+          79921.83686803092
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 1,
+      "handle": "D9",
+      "endpoints": [
+        [
+          863447.3257090353,
+          84203.00000000073
+        ],
+        [
+          863447.3257090353,
+          83203.00000000073
+        ]
+      ],
+      "number": "M1024",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1
+    },
+    {
+      "view": 2,
+      "handle": "299",
+      "endpoints": [
+        [
+          875634.4069749869,
+          66832.5
+        ],
+        [
+          873534.4069749869,
+          66832.5
+        ]
+      ],
+      "number": "C2121",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 2,
+      "handle": "29B",
+      "endpoints": [
+        [
+          868034.3139499737,
+          65051.9999999972
+        ],
+        [
+          868034.3139499737,
+          64151.9999999972
+        ]
+      ],
+      "number": "DK0924",
+      "modelHeight": 300.0,
+      "kind": "opening",
+      "side": 1
+    },
+    {
+      "view": 2,
+      "handle": "2AE",
+      "endpoints": [
+        [
+          865409.5,
+          66832.5
+        ],
+        [
+          864509.5,
+          66832.5
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 2,
+      "handle": "2B1",
+      "endpoints": [
+        [
+          865984.5,
+          65052.42001116212
+        ],
+        [
+          865984.5,
+          64152.42001116212
+        ]
+      ],
+      "number": "M0924",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 2,
+      "handle": "303",
+      "endpoints": [
+        [
+          867850.3139499763,
+          65333.00000000013
+        ],
+        [
+          867250.3139499763,
+          65333.00000000013
+        ]
+      ],
+      "number": "M0621",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 2,
+      "handle": "308",
+      "endpoints": [
+        [
+          866867.8139499763,
+          65333.00000000013
+        ],
+        [
+          866267.8139499763,
+          65333.00000000013
+        ]
+      ],
+      "number": "M0621",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 2,
+      "handle": "395",
+      "endpoints": [
+        [
+          867459.4069749868,
+          66832.5
+        ],
+        [
+          866559.4069749868,
+          66832.5
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 2,
+      "handle": "396",
+      "endpoints": [
+        [
+          867177.5,
+          55332.5
+        ],
+        [
+          865077.5,
+          55332.5
+        ]
+      ],
+      "number": "C2121",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 2,
+      "handle": "398",
+      "endpoints": [
+        [
+          874734.2144315268,
+          55332.5
+        ],
+        [
+          872634.2144315268,
+          55332.5
+        ]
+      ],
+      "number": "C2121",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 2,
+      "handle": "3B4",
+      "endpoints": [
+        [
+          870834.1679190204,
+          66832.5
+        ],
+        [
+          869034.1679190204,
+          66832.5
+        ]
+      ],
+      "number": "C1818",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 2,
+      "handle": "3B5",
+      "endpoints": [
+        [
+          870924.1679190203,
+          55332.5
+        ],
+        [
+          868824.1679190203,
+          55332.5
+        ]
+      ],
+      "number": "C2121",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 2,
+      "handle": "3BA",
+      "endpoints": [
+        [
+          868034.3139499737,
+          63092.50000000056
+        ],
+        [
+          868034.3139499737,
+          62092.50000000056
+        ]
+      ],
+      "number": "M1024",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 2,
+      "handle": "3E2",
+      "endpoints": [
+        [
+          880384.30745654,
+          66832.5
+        ],
+        [
+          877984.30745654,
+          66832.5
+        ]
+      ],
+      "number": "C2421",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 2,
+      "handle": "3E4",
+      "endpoints": [
+        [
+          880334.3074565403,
+          55332.5
+        ],
+        [
+          877934.3074565403,
+          55332.5
+        ]
+      ],
+      "number": "C2421",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 2,
+      "handle": "D6",
+      "endpoints": [
+        [
+          863934.5,
+          63093.83686803072
+        ],
+        [
+          863934.5,
+          62193.83686803072
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 2,
+      "handle": "D7",
+      "endpoints": [
+        [
+          863934.5,
+          59711.33686803072
+        ],
+        [
+          863934.5,
+          58811.33686803072
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 3,
+      "handle": "3E9",
+      "endpoints": [
+        [
+          872436.3139499797,
+          41967.50000000136
+        ],
+        [
+          871636.3139499797,
+          41967.50000000136
+        ]
+      ],
+      "number": "M0821",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "3FA",
+      "endpoints": [
+        [
+          867496.3139499737,
+          40207.49999999993
+        ],
+        [
+          867496.3139499737,
+          39207.49999999993
+        ]
+      ],
+      "number": "M1024",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "3FF",
+      "endpoints": [
+        [
+          872476.3139499739,
+          40027.5
+        ],
+        [
+          871576.3139499739,
+          40027.5
+        ]
+      ],
+      "number": "DK0924",
+      "modelHeight": 300.0,
+      "kind": "opening",
+      "side": -1
+    },
+    {
+      "view": 3,
+      "handle": "452",
+      "endpoints": [
+        [
+          872796.3139499737,
+          44027.5
+        ],
+        [
+          871896.3139499737,
+          44027.5
+        ]
+      ],
+      "number": "C0918",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 3,
+      "handle": "594",
+      "endpoints": [
+        [
+          870296.1679190204,
+          44027.5
+        ],
+        [
+          868496.1679190204,
+          44027.5
+        ]
+      ],
+      "number": "C1818",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 3,
+      "handle": "595",
+      "endpoints": [
+        [
+          875996.2144315271,
+          44027.5
+        ],
+        [
+          873896.2144315271,
+          44027.5
+        ]
+      ],
+      "number": "C2121",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 3,
+      "handle": "596",
+      "endpoints": [
+        [
+          879846.30745654,
+          44027.5
+        ],
+        [
+          877446.30745654,
+          44027.5
+        ]
+      ],
+      "number": "C2421",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 3,
+      "handle": "597",
+      "endpoints": [
+        [
+          870536.1679190203,
+          32527.5
+        ],
+        [
+          868136.1679190203,
+          32527.5
+        ]
+      ],
+      "number": "C2421",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 3,
+      "handle": "598",
+      "endpoints": [
+        [
+          874196.2144315268,
+          32527.5
+        ],
+        [
+          872096.2144315268,
+          32527.5
+        ]
+      ],
+      "number": "C2121",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 3,
+      "handle": "599",
+      "endpoints": [
+        [
+          879796.3074565401,
+          32527.5
+        ],
+        [
+          877396.3074565401,
+          32527.5
+        ]
+      ],
+      "number": "C2421",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 3,
+      "handle": "633",
+      "endpoints": [
+        [
+          874546.3139499737,
+          40027.5
+        ],
+        [
+          873646.3139499737,
+          40027.5
+        ]
+      ],
+      "number": "M0924",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "644",
+      "endpoints": [
+        [
+          874756.4069749863,
+          38227.5
+        ],
+        [
+          873856.4069749863,
+          38227.5
+        ]
+      ],
+      "number": "M0924",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": 1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "656",
+      "endpoints": [
+        [
+          878036.4069749869,
+          37347.49999999964
+        ],
+        [
+          878036.4069749869,
+          36547.49999999964
+        ]
+      ],
+      "number": "M0821",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "657",
+      "endpoints": [
+        [
+          879016.4069749893,
+          40087.5
+        ],
+        [
+          878216.4069749893,
+          40087.5
+        ]
+      ],
+      "number": "M0821",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": 1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "65C",
+      "endpoints": [
+        [
+          876756.4069749869,
+          36177.5
+        ],
+        [
+          876756.4069749869,
+          34577.5
+        ]
+      ],
+      "number": "M1621",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": 1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "6BC",
+      "endpoints": [
+        [
+          877846.406974987,
+          38227.5
+        ],
+        [
+          876946.406974987,
+          38227.5
+        ]
+      ],
+      "number": "M0924",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": 1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "6BD",
+      "endpoints": [
+        [
+          877846.4069749869,
+          40027.5
+        ],
+        [
+          876946.4069749869,
+          40027.5
+        ]
+      ],
+      "number": "M0924",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "6D1",
+      "endpoints": [
+        [
+          867496.3139499737,
+          33667.50000000055
+        ],
+        [
+          867496.3139499737,
+          32767.500000000553
+        ]
+      ],
+      "number": "M0924",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": 1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "6E0",
+      "endpoints": [
+        [
+          867496.3139499737,
+          41767.50000000042
+        ],
+        [
+          867496.3139499737,
+          40867.50000000042
+        ]
+      ],
+      "number": "M0924",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "6EA",
+      "endpoints": [
+        [
+          870246.3139499737,
+          41967.5
+        ],
+        [
+          868646.3139499737,
+          41967.5
+        ]
+      ],
+      "number": "M1621",
+      "modelHeight": 300.0,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200.0
+    },
+    {
+      "view": 3,
+      "handle": "8B",
+      "endpoints": [
+        [
+          863396.5,
+          40288.83686803072
+        ],
+        [
+          863396.5,
+          39388.83686803072
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "view": 3,
+      "handle": "C14",
+      "endpoints": [
+        [
+          866646.4069749869,
+          44027.5
+        ],
+        [
+          864246.4069749869,
+          44027.5
+        ]
+      ],
+      "number": "C2421",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "view": 3,
+      "handle": "D5",
+      "endpoints": [
+        [
+          863396.5,
+          36906.33686803072
+        ],
+        [
+          863396.5,
+          36006.33686803072
+        ]
+      ],
+      "number": "C0921",
+      "modelHeight": 300.0,
+      "kind": "window",
+      "side": -1
+    }
+  ],
+  "columns": [],
+  "roofs": [],
+  "pending": [],
+  "layouts": [
+    "平面出图-1",
+    "平面出图-2",
+    "平面出图-3"
+  ],
+  "wallHeights": {
+    "floors": [
+      {
+        "component": 1,
+        "floor": 1,
+        "targetMM": 3800.0,
+        "basis": "confirmed-project-storey-height",
+        "finishedMetres": 0.0,
+        "datumBasis": "explicit-finished-floor",
+        "walls": [
+          {
+            "handle": "38E",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880647.3257090353,
+              76443.00000000019
+            ],
+            "end": [
+              863447.3257090353,
+              76443.00000000019
+            ]
+          },
+          {
+            "handle": "340",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              863447.3257090353,
+              79642.67373606171
+            ],
+            "end": [
+              863447.3257090353,
+              76443.00000000019
+            ]
+          },
+          {
+            "handle": "38F",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880647.3257090353,
+              87943.00000000019
+            ],
+            "end": [
+              880647.3257090353,
+              76443.00000000019
+            ]
+          },
+          {
+            "handle": "34B",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867547.139659014,
+              79642.67373606171
+            ],
+            "end": [
+              863447.3257090403,
+              79642.67373606171
+            ]
+          },
+          {
+            "handle": "34C",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              863447.3257090353,
+              84543.00000000019
+            ],
+            "end": [
+              863447.3257090353,
+              79642.67373606171
+            ]
+          },
+          {
+            "handle": "34E",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867547.139659009,
+              84543.00000000019
+            ],
+            "end": [
+              867547.139659009,
+              79642.67373606171
+            ]
+          },
+          {
+            "handle": "34F",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867547.139659009,
+              84543.00000000019
+            ],
+            "end": [
+              863447.3257090353,
+              84543.00000000019
+            ]
+          },
+          {
+            "handle": "31E",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867547.139659009,
+              86443.50000000019
+            ],
+            "end": [
+              867547.139659009,
+              84543.00000000019
+            ]
+          },
+          {
+            "handle": "390",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              863447.3257090353,
+              87943.00000000019
+            ],
+            "end": [
+              863447.3257090353,
+              84543.00000000019
+            ]
+          },
+          {
+            "handle": "30E",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              865497.3257090353,
+              86443.50000000019
+            ],
+            "end": [
+              865497.3257090353,
+              84663.00000000154
+            ]
+          },
+          {
+            "handle": "321",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              867547.139659009,
+              86443.50000000019
+            ],
+            "end": [
+              865497.3257090353,
+              86443.50000000019
+            ]
+          },
+          {
+            "handle": "324",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              865497.3257090353,
+              87943.00000000019
+            ],
+            "end": [
+              865497.3257090353,
+              86443.50000000019
+            ]
+          },
+          {
+            "handle": "353",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867547.139659009,
+              87943.00000000032
+            ],
+            "end": [
+              867547.139659009,
+              86443.50000000019
+            ]
+          },
+          {
+            "handle": "323",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              865497.3257090353,
+              87943.00000000019
+            ],
+            "end": [
+              863447.3257090353,
+              87943.00000000019
+            ]
+          },
+          {
+            "handle": "351",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867547.139659009,
+              87943.00000000019
+            ],
+            "end": [
+              865497.3257090353,
+              87943.00000000019
+            ]
+          },
+          {
+            "handle": "389",
+            "height": 3800.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880647.3257090353,
+              87943.00000000019
+            ],
+            "end": [
+              867547.139659009,
+              87943.00000000019
+            ]
+          }
+        ]
+      },
+      {
+        "component": 2,
+        "floor": 2,
+        "targetMM": 3600.0,
+        "basis": "confirmed-project-storey-height",
+        "finishedMetres": 3.8,
+        "datumBasis": "explicit-finished-floor",
+        "walls": [
+          {
+            "handle": "3E5",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              881134.5,
+              55332.5
+            ],
+            "end": [
+              863934.5,
+              55332.5
+            ]
+          },
+          {
+            "handle": "3AC",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              863934.5,
+              58532.173736061515
+            ],
+            "end": [
+              863934.5,
+              55332.5
+            ]
+          },
+          {
+            "handle": "3E6",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              881134.5,
+              66832.5
+            ],
+            "end": [
+              881134.5,
+              55332.5
+            ]
+          },
+          {
+            "handle": "3B8",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              868034.3139499787,
+              58532.173736061515
+            ],
+            "end": [
+              863934.500000005,
+              58532.173736061515
+            ]
+          },
+          {
+            "handle": "3B9",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              863934.5,
+              63432.5
+            ],
+            "end": [
+              863934.5,
+              58532.173736061515
+            ]
+          },
+          {
+            "handle": "3BB",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              868034.3139499737,
+              63432.5
+            ],
+            "end": [
+              868034.3139499737,
+              58532.173736061515
+            ]
+          },
+          {
+            "handle": "3BC",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              868034.3139499737,
+              63432.5
+            ],
+            "end": [
+              863934.5,
+              63432.5
+            ]
+          },
+          {
+            "handle": "29C",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              868034.3139499737,
+              65333.00000000013
+            ],
+            "end": [
+              868034.3139499737,
+              63432.5
+            ]
+          },
+          {
+            "handle": "3E7",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              863934.5,
+              66832.5
+            ],
+            "end": [
+              863934.5,
+              63432.5
+            ]
+          },
+          {
+            "handle": "2B0",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              865984.5,
+              65333.00000000013
+            ],
+            "end": [
+              865984.5,
+              63552.500000001484
+            ]
+          },
+          {
+            "handle": "309",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              868034.3139499737,
+              65333.00000000013
+            ],
+            "end": [
+              865984.5,
+              65333.00000000013
+            ]
+          },
+          {
+            "handle": "30A",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              865984.5,
+              66832.50000000013
+            ],
+            "end": [
+              865984.5,
+              65333.00000000013
+            ]
+          },
+          {
+            "handle": "3BF",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              868034.3139499737,
+              66832.50000000013
+            ],
+            "end": [
+              868034.3139499737,
+              65333.00000000013
+            ]
+          },
+          {
+            "handle": "2AD",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              865984.4999999999,
+              66832.5
+            ],
+            "end": [
+              863934.5,
+              66832.5
+            ]
+          },
+          {
+            "handle": "3BD",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              868034.3139499737,
+              66832.5
+            ],
+            "end": [
+              865984.4999999999,
+              66832.5
+            ]
+          },
+          {
+            "handle": "3E3",
+            "height": 3600.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              881134.5,
+              66832.5
+            ],
+            "end": [
+              868034.3139499737,
+              66832.5
+            ]
+          }
+        ]
+      },
+      {
+        "component": 3,
+        "floor": 3,
+        "targetMM": 3300.0,
+        "basis": "confirmed-project-storey-height",
+        "finishedMetres": 7.4,
+        "datumBasis": "explicit-finished-floor",
+        "walls": [
+          {
+            "handle": "C08",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              871396.3139499737,
+              32527.5
+            ],
+            "end": [
+              867496.3139499737,
+              32527.5
+            ]
+          },
+          {
+            "handle": "C3A",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880596.5,
+              32527.5
+            ],
+            "end": [
+              876696.4069749869,
+              32527.5
+            ]
+          },
+          {
+            "handle": "C03",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              876696.4069749869,
+              32527.5
+            ],
+            "end": [
+              874996.406974987,
+              32527.5
+            ]
+          },
+          {
+            "handle": "BF3",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              874996.406974987,
+              32527.5
+            ],
+            "end": [
+              871396.3139499737,
+              32527.5
+            ]
+          },
+          {
+            "handle": "BF1",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880596.5,
+              36427.5
+            ],
+            "end": [
+              880596.5,
+              32527.5
+            ]
+          },
+          {
+            "handle": "BFD",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 0,
+            "start": [
+              876696.4069749869,
+              38227.5
+            ],
+            "end": [
+              876696.4069749869,
+              32527.5
+            ]
+          },
+          {
+            "handle": "BF7",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              871396.3139499737,
+              38227.5
+            ],
+            "end": [
+              871396.3139499737,
+              32527.5
+            ]
+          },
+          {
+            "handle": "BF5",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              874996.4069749869,
+              38227.5
+            ],
+            "end": [
+              874996.4069749869,
+              32527.5
+            ]
+          },
+          {
+            "handle": "C0E",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867496.3139499737,
+              35727.173736061515
+            ],
+            "end": [
+              867496.3139499737,
+              32527.50000000013
+            ]
+          },
+          {
+            "handle": "C0F",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867496.3139499787,
+              35727.173736061515
+            ],
+            "end": [
+              863396.500000005,
+              35727.173736061515
+            ]
+          },
+          {
+            "handle": "C10",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              863396.5,
+              40627.5
+            ],
+            "end": [
+              863396.5,
+              35727.173736061515
+            ]
+          },
+          {
+            "handle": "C11",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867496.3139499737,
+              40627.5
+            ],
+            "end": [
+              867496.3139499737,
+              35727.173736061515
+            ]
+          },
+          {
+            "handle": "BF2",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 0,
+            "start": [
+              880596.5,
+              36427.5
+            ],
+            "end": [
+              878096.4069749868,
+              36427.5
+            ]
+          },
+          {
+            "handle": "6BB",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 0,
+            "right": 120,
+            "start": [
+              878096.4069749869,
+              38227.5
+            ],
+            "end": [
+              878096.4069749869,
+              36427.5
+            ]
+          },
+          {
+            "handle": "BFE",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880596.5,
+              38227.5
+            ],
+            "end": [
+              880596.5,
+              36427.5
+            ]
+          },
+          {
+            "handle": "BFF",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880596.5,
+              38227.5
+            ],
+            "end": [
+              878096.406974987,
+              38227.5
+            ]
+          },
+          {
+            "handle": "6BF",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              878096.406974987,
+              38227.5
+            ],
+            "end": [
+              876696.406974987,
+              38227.5
+            ]
+          },
+          {
+            "handle": "BF9",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              876696.406974987,
+              38227.5
+            ],
+            "end": [
+              874996.4069749869,
+              38227.5
+            ]
+          },
+          {
+            "handle": "BF4",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              874996.4069749869,
+              38227.5
+            ],
+            "end": [
+              871396.3139499737,
+              38227.5
+            ]
+          },
+          {
+            "handle": "BFB",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880596.5,
+              40027.5
+            ],
+            "end": [
+              880596.5,
+              38227.5
+            ]
+          },
+          {
+            "handle": "6C0",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 0,
+            "right": 120,
+            "start": [
+              878096.4069749869,
+              40027.5
+            ],
+            "end": [
+              878096.4069749869,
+              38227.5
+            ]
+          },
+          {
+            "handle": "BFC",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 0,
+            "right": 120,
+            "start": [
+              880596.5,
+              40027.5
+            ],
+            "end": [
+              878096.406974987,
+              40027.5
+            ]
+          },
+          {
+            "handle": "6BE",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              876696.4069749869,
+              40027.5
+            ],
+            "end": [
+              873296.3139499737,
+              40027.5
+            ]
+          },
+          {
+            "handle": "BFA",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              878096.4069749869,
+              40027.5
+            ],
+            "end": [
+              876696.4069749869,
+              40027.5
+            ]
+          },
+          {
+            "handle": "BEE",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              873296.3139499737,
+              40027.5
+            ],
+            "end": [
+              871396.3139499737,
+              40027.5
+            ]
+          },
+          {
+            "handle": "C01",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              871396.3139499737,
+              42027.5
+            ],
+            "end": [
+              871396.3139499737,
+              40027.5
+            ]
+          },
+          {
+            "handle": "400",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              873296.3139499737,
+              42027.50000000136
+            ],
+            "end": [
+              873296.3139499737,
+              40027.5
+            ]
+          },
+          {
+            "handle": "C3B",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880596.5,
+              44027.5
+            ],
+            "end": [
+              880596.5,
+              40027.5
+            ]
+          },
+          {
+            "handle": "C05",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              876696.4069749869,
+              44027.50000000013
+            ],
+            "end": [
+              876696.4069749869,
+              40027.5
+            ]
+          },
+          {
+            "handle": "C12",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867496.3139499737,
+              40627.5
+            ],
+            "end": [
+              863396.5,
+              40627.5
+            ]
+          },
+          {
+            "handle": "C00",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867496.3139499737,
+              42027.5
+            ],
+            "end": [
+              867496.3139499737,
+              40627.5
+            ]
+          },
+          {
+            "handle": "C3C",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              863396.5,
+              44027.5
+            ],
+            "end": [
+              863396.5,
+              40627.5
+            ]
+          },
+          {
+            "handle": "C06",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 0,
+            "start": [
+              871396.3139499737,
+              42027.5
+            ],
+            "end": [
+              867496.3139499737,
+              42027.5
+            ]
+          },
+          {
+            "handle": "C0A",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              871396.3139499737,
+              44027.50000000013
+            ],
+            "end": [
+              871396.3139499737,
+              42027.5
+            ]
+          },
+          {
+            "handle": "C16",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867496.3139499737,
+              44027.50000000013
+            ],
+            "end": [
+              867496.3139499737,
+              42027.5
+            ]
+          },
+          {
+            "handle": "401",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 0,
+            "start": [
+              873296.313949973,
+              42027.50000000136
+            ],
+            "end": [
+              871396.313949973,
+              42027.50000000136
+            ]
+          },
+          {
+            "handle": "C0B",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              873296.3139499737,
+              44027.50000000013
+            ],
+            "end": [
+              873296.3139499737,
+              42027.50000000136
+            ]
+          },
+          {
+            "handle": "C09",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              873296.3139499737,
+              44027.5
+            ],
+            "end": [
+              871396.3139499737,
+              44027.5
+            ]
+          },
+          {
+            "handle": "C04",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              876696.4069749869,
+              44027.5
+            ],
+            "end": [
+              873296.3139499737,
+              44027.5
+            ]
+          },
+          {
+            "handle": "C07",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              871396.3139499737,
+              44027.5
+            ],
+            "end": [
+              867496.3139499737,
+              44027.5
+            ]
+          },
+          {
+            "handle": "C13",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              867496.3139499737,
+              44027.5
+            ],
+            "end": [
+              863396.5,
+              44027.5
+            ]
+          },
+          {
+            "handle": "C39",
+            "height": 3300.0,
+            "base": 0.0,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              880596.5,
+              44027.5
+            ],
+            "end": [
+              876696.4069749869,
+              44027.5
+            ]
+          }
+        ]
+      }
+    ],
+    "excludedWalls": []
+  },
+  "notes": [
+    "本次复核覆盖源图内三层。前序未闭合事项逐项继承。"
+  ]
+}

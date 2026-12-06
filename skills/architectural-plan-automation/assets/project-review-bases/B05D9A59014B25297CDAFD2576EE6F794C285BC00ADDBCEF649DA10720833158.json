@@ -1,0 +1,3395 @@
+{
+  "sourceSHA256": "B05D9A59014B25297CDAFD2576EE6F794C285BC00ADDBCEF649DA10720833158",
+  "dimensions": [
+    {
+      "key": "Stotal",
+      "role": "total",
+      "points": [
+        [
+          1787080.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1807780.2331285554,
+          -517027.8904541465
+        ]
+      ],
+      "baseline": [
+        1787080.2331285554,
+        -519727.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Saxes",
+      "role": "axes",
+      "points": [
+        [
+          1787080.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1790980.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1796980.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1800880.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1803280.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1807780.2331285554,
+          -517027.8904541465
+        ]
+      ],
+      "baseline": [
+        1787080.2331285554,
+        -518927.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Sopening0",
+      "role": "opening",
+      "points": [
+        [
+          1787080.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1787980.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1790080.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1790980.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1791340.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1792540.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1792930.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1795030.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1795420.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1796620.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1796980.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1797760.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1799860.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1800880.2331285554,
+          -517027.8904541465
+        ]
+      ],
+      "baseline": [
+        1787080.2331285554,
+        -518127.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Sopening1",
+      "role": "opening",
+      "points": [
+        [
+          1803280.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1804480.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1806580.2331285554,
+          -517027.8904541465
+        ],
+        [
+          1807780.2331285554,
+          -517027.8904541465
+        ]
+      ],
+      "baseline": [
+        1803280.2331285554,
+        -518127.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Ntotal",
+      "role": "total",
+      "points": [
+        [
+          1787080.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1807780.2331285554,
+          -499627.8904541465
+        ]
+      ],
+      "baseline": [
+        1787080.2331285554,
+        -496927.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Naxes",
+      "role": "axes",
+      "points": [
+        [
+          1787080.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1790980.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1794880.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1798780.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1800880.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1803280.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1806280.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1807780.2331285554,
+          -499627.8904541465
+        ]
+      ],
+      "baseline": [
+        1787080.2331285554,
+        -497727.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Nopening0",
+      "role": "opening",
+      "points": [
+        [
+          1787080.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1787980.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1790080.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1790980.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1791880.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1793980.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1794880.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1795780.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1797880.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1798780.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1799380.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1800280.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1800880.2331285554,
+          -499627.8904541465
+        ]
+      ],
+      "baseline": [
+        1787080.2331285554,
+        -498527.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Nopening1",
+      "role": "opening",
+      "points": [
+        [
+          1803280.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1804360.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1805260.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1806280.2331285554,
+          -499627.8904541465
+        ],
+        [
+          1807780.2331285554,
+          -499627.8904541465
+        ]
+      ],
+      "baseline": [
+        1803280.2331285554,
+        -498527.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Wtotal",
+      "role": "total",
+      "points": [
+        [
+          1785580.2331285554,
+          -515527.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -501127.8904541465
+        ]
+      ],
+      "baseline": [
+        1782880.2331285554,
+        -515527.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Waxes",
+      "role": "axes",
+      "points": [
+        [
+          1785580.2331285554,
+          -515527.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -513327.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -511527.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -506827.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -505027.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -501127.8904541465
+        ]
+      ],
+      "baseline": [
+        1783680.2331285554,
+        -515527.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Wopening0",
+      "role": "opening",
+      "points": [
+        [
+          1785580.2331285554,
+          -511527.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -506827.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -506377.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -505477.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -505027.8904541465
+        ],
+        [
+          1785580.2331285554,
+          -501127.8904541465
+        ]
+      ],
+      "baseline": [
+        1784480.2331285554,
+        -511527.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Etotal",
+      "role": "total",
+      "points": [
+        [
+          1809280.2331285554,
+          -515527.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -501127.8904541465
+        ]
+      ],
+      "baseline": [
+        1811980.2331285554,
+        -515527.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Eaxes",
+      "role": "axes",
+      "points": [
+        [
+          1809280.2331285554,
+          -515527.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -512227.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -508227.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -504227.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -502427.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -501127.8904541465
+        ]
+      ],
+      "baseline": [
+        1811180.2331285554,
+        -515527.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "Eopening0",
+      "role": "opening",
+      "points": [
+        [
+          1809280.2331285554,
+          -515527.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -514987.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -512887.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -512227.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -511277.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -509177.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -508227.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -507277.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -505177.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -504227.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -503738.7504541465
+        ],
+        [
+          1809280.2331285554,
+          -502838.7504541465
+        ],
+        [
+          1809280.2331285554,
+          -502427.8904541465
+        ],
+        [
+          1809280.2331285554,
+          -501127.8904541465
+        ]
+      ],
+      "baseline": [
+        1810380.2331285554,
+        -515527.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "court-3205",
+      "role": "recessed-opening",
+      "points": [
+        [
+          1801000.2331285554,
+          -506827.8904541465
+        ],
+        [
+          1801000.2331285554,
+          -506267.8904541465
+        ],
+        [
+          1801000.2331285554,
+          -505267.8904541465
+        ],
+        [
+          1801000.2331285554,
+          -505027.8904541465
+        ]
+      ],
+      "baseline": [
+        1801580.2331285554,
+        -506827.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "court-31EB",
+      "role": "recessed-opening",
+      "points": [
+        [
+          1803160.2331285554,
+          -504227.8904541465
+        ],
+        [
+          1803160.2331285554,
+          -502577.8684541465
+        ],
+        [
+          1803160.2331285554,
+          -501377.8684541465
+        ],
+        [
+          1803160.2331285554,
+          -501127.8904541465
+        ]
+      ],
+      "baseline": [
+        1802530.2331285554,
+        -504227.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "court-321A",
+      "role": "recessed-opening",
+      "points": [
+        [
+          1803160.2331285554,
+          -508227.8904541465
+        ],
+        [
+          1803160.2331285554,
+          -507277.8904541465
+        ],
+        [
+          1803160.2331285554,
+          -505177.8904541465
+        ],
+        [
+          1803160.2331285554,
+          -504227.8904541465
+        ]
+      ],
+      "baseline": [
+        1802530.2331285554,
+        -508227.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "court-3223",
+      "role": "recessed-opening",
+      "points": [
+        [
+          1803160.2331285554,
+          -512227.8904541465
+        ],
+        [
+          1803160.2331285554,
+          -510637.16445414646
+        ],
+        [
+          1803160.2331285554,
+          -509437.16445414646
+        ],
+        [
+          1803160.2331285554,
+          -508227.8904541465
+        ]
+      ],
+      "baseline": [
+        1802530.2331285554,
+        -512227.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "31F10",
+      "role": "column-width",
+      "points": [
+        [
+          1790680.2331285554,
+          -513627.8904541465
+        ],
+        [
+          1791280.2331285554,
+          -513627.8904541465
+        ]
+      ],
+      "baseline": [
+        1790680.2331285554,
+        -514127.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "31F11",
+      "role": "column-depth",
+      "points": [
+        [
+          1791280.2331285554,
+          -513627.8904541465
+        ],
+        [
+          1791280.2331285554,
+          -513027.8904541465
+        ]
+      ],
+      "baseline": [
+        1791830.2331285554,
+        -513627.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "31F20",
+      "role": "column-width",
+      "points": [
+        [
+          1796680.2331285554,
+          -513627.8904541465
+        ],
+        [
+          1797280.2331285554,
+          -513627.8904541465
+        ]
+      ],
+      "baseline": [
+        1796680.2331285554,
+        -514127.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "31F21",
+      "role": "column-depth",
+      "points": [
+        [
+          1797280.2331285554,
+          -513627.8904541465
+        ],
+        [
+          1797280.2331285554,
+          -513027.8904541465
+        ]
+      ],
+      "baseline": [
+        1797830.2331285554,
+        -513627.8904541465
+      ],
+      "view": "一层"
+    },
+    {
+      "key": "porch-clear",
+      "role": "local",
+      "points": [
+        [
+          1790680.2331285665,
+          -513027.8904541465
+        ],
+        [
+          1790680.2331285665,
+          -511647.89045414486
+        ]
+      ],
+      "baseline": [
+        1790324.8334560706,
+        -513027.8904541465
+      ],
+      "view": "一层"
+    }
+  ],
+  "axes": [
+    {
+      "number": "1",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1787080.2331285554,
+        -520927.8904541465
+      ],
+      "anchor": [
+        1787080.2331285554,
+        -517327.8904541465
+      ]
+    },
+    {
+      "number": "2",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1790980.2331285554,
+        -520927.8904541465
+      ],
+      "anchor": [
+        1790980.2331285554,
+        -517327.8904541465
+      ]
+    },
+    {
+      "number": "4",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1796980.2331285554,
+        -520927.8904541465
+      ],
+      "anchor": [
+        1796980.2331285554,
+        -517327.8904541465
+      ]
+    },
+    {
+      "number": "6",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1800880.2331285554,
+        -520927.8904541465
+      ],
+      "anchor": [
+        1800880.2331285554,
+        -517327.8904541465
+      ]
+    },
+    {
+      "number": "7",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1803280.2331285554,
+        -520927.8904541465
+      ],
+      "anchor": [
+        1803280.2331285554,
+        -517327.8904541465
+      ]
+    },
+    {
+      "number": "9",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1807780.2331285554,
+        -520927.8904541465
+      ],
+      "anchor": [
+        1807780.2331285554,
+        -517327.8904541465
+      ]
+    },
+    {
+      "number": "1",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1787080.2331285554,
+        -495727.8904541465
+      ],
+      "anchor": [
+        1787080.2331285554,
+        -499327.8904541465
+      ]
+    },
+    {
+      "number": "2",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1790980.2331285554,
+        -495727.8904541465
+      ],
+      "anchor": [
+        1790980.2331285554,
+        -499327.8904541465
+      ]
+    },
+    {
+      "number": "3",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1794880.2331285554,
+        -495727.8904541465
+      ],
+      "anchor": [
+        1794880.2331285554,
+        -499327.8904541465
+      ]
+    },
+    {
+      "number": "5",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1798780.2331285554,
+        -495727.8904541465
+      ],
+      "anchor": [
+        1798780.2331285554,
+        -499327.8904541465
+      ]
+    },
+    {
+      "number": "6",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1800880.2331285554,
+        -495727.8904541465
+      ],
+      "anchor": [
+        1800880.2331285554,
+        -499327.8904541465
+      ]
+    },
+    {
+      "number": "7",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1803280.2331285554,
+        -495727.8904541465
+      ],
+      "anchor": [
+        1803280.2331285554,
+        -499327.8904541465
+      ]
+    },
+    {
+      "number": "8",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1806280.2331285554,
+        -495727.8904541465
+      ],
+      "anchor": [
+        1806280.2331285554,
+        -499327.8904541465
+      ]
+    },
+    {
+      "number": "9",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1807780.2331285554,
+        -495727.8904541465
+      ],
+      "anchor": [
+        1807780.2331285554,
+        -499327.8904541465
+      ]
+    },
+    {
+      "number": "A",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1781680.2331285554,
+        -515527.8904541465
+      ],
+      "anchor": [
+        1785280.2331285554,
+        -515527.8904541465
+      ]
+    },
+    {
+      "number": "B",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1781680.2331285554,
+        -513327.8904541465
+      ],
+      "anchor": [
+        1785280.2331285554,
+        -513327.8904541465
+      ]
+    },
+    {
+      "number": "D",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1781680.2331285554,
+        -511527.8904541465
+      ],
+      "anchor": [
+        1785280.2331285554,
+        -511527.8904541465
+      ]
+    },
+    {
+      "number": "F",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1781680.2331285554,
+        -506827.8904541465
+      ],
+      "anchor": [
+        1785280.2331285554,
+        -506827.8904541465
+      ]
+    },
+    {
+      "number": "G",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1781680.2331285554,
+        -505027.8904541465
+      ],
+      "anchor": [
+        1785280.2331285554,
+        -505027.8904541465
+      ]
+    },
+    {
+      "number": "K",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1781680.2331285554,
+        -501127.8904541465
+      ],
+      "anchor": [
+        1785280.2331285554,
+        -501127.8904541465
+      ]
+    },
+    {
+      "number": "A",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1813180.2331285554,
+        -515527.8904541465
+      ],
+      "anchor": [
+        1809580.2331285554,
+        -515527.8904541465
+      ]
+    },
+    {
+      "number": "C",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1813180.2331285554,
+        -512227.8904541465
+      ],
+      "anchor": [
+        1809580.2331285554,
+        -512227.8904541465
+      ]
+    },
+    {
+      "number": "E",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1813180.2331285554,
+        -508227.8904541465
+      ],
+      "anchor": [
+        1809580.2331285554,
+        -508227.8904541465
+      ]
+    },
+    {
+      "number": "H",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1813180.2331285554,
+        -504227.8904541465
+      ],
+      "anchor": [
+        1809580.2331285554,
+        -504227.8904541465
+      ]
+    },
+    {
+      "number": "J",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1813180.2331285554,
+        -502427.8904541465
+      ],
+      "anchor": [
+        1809580.2331285554,
+        -502427.8904541465
+      ]
+    },
+    {
+      "number": "K",
+      "view": "一层",
+      "diameter": 800,
+      "centre": [
+        1813180.2331285554,
+        -501127.8904541465
+      ],
+      "anchor": [
+        1809580.2331285554,
+        -501127.8904541465
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "handle": "31CD",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31CE",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31CF",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D0",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D1",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D2",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D3",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D4",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D5",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D6",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D7",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D8",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31D9",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31DA",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31DB",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31DC",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31DD",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31DE",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31DF",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31E0",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31E1",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31E2",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31E3",
+      "type": "AcDbLine",
+      "layer": "A-DOTE",
+      "view": "一层"
+    },
+    {
+      "handle": "31E4",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31E5",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31E6",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31E7",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31E8",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31E9",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31EA",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31EB",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31EC",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31ED",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31EE",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31EF",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31F1",
+      "type": "TDbColumn",
+      "layer": "A-COLUMN",
+      "view": "一层"
+    },
+    {
+      "handle": "31F2",
+      "type": "TDbColumn",
+      "layer": "A-COLUMN",
+      "view": "一层"
+    },
+    {
+      "handle": "31F6",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31F7",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31F8",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31F9",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31FA",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31FB",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31FC",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31FD",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "31FE",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "31FF",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3200",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3201",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3202",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3203",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3204",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3205",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3206",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3207",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3208",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3209",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "320A",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "320B",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "320C",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "320D",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "320E",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "320F",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3210",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3211",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3212",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3213",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3214",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3215",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3216",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3217",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3218",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3219",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "321A",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "321B",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "321C",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "321D",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "321E",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "321F",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3220",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3221",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3222",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3223",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3224",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3225",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3226",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3227",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3228",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3229",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "322A",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "322B",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "322C",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "322D",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "322E",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "323C",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "324F",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3250",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3251",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3252",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3265",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3266",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3267",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3268",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "327B",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "327C",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "327D",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "327E",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "327F",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3280",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3281",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3282",
+      "type": "AcDbPolyline",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3283",
+      "type": "AcDbCircle",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3284",
+      "type": "AcDbPolyline",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3285",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3286",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3287",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3288",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3289",
+      "type": "AcDbPolyline",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "328A",
+      "type": "TDbBlockInsert",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "328B",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "328C",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "329B",
+      "type": "AcDbPolyline",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "329C",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "329D",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "329E",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "329F",
+      "type": "AcDbPolyline",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A0",
+      "type": "AcDbPolyline",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A1",
+      "type": "TDbBlockInsert",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A2",
+      "type": "TDbBlockInsert",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A3",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A4",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A5",
+      "type": "AcDbLine",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A6",
+      "type": "AcDbLine",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A7",
+      "type": "AcDbLine",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32A8",
+      "type": "AcDbLine",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "32EF",
+      "type": "TDbText",
+      "layer": "A-房间名称",
+      "view": "一层"
+    },
+    {
+      "handle": "32F0",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "32F1",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "32F2",
+      "type": "AcDbPolyline",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "32F3",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "32FF",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3300",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3301",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3302",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3303",
+      "type": "AcDbBlockReference",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3304",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3305",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3306",
+      "type": "TDbOpening",
+      "layer": "A-WINDOW",
+      "view": "一层"
+    },
+    {
+      "handle": "3307",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3308",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "3309",
+      "type": "TDbWall",
+      "layer": "A-WALL",
+      "view": "一层"
+    },
+    {
+      "handle": "330A",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "330B",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "330C",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3320",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3321",
+      "type": "AcDbLine",
+      "layer": "A-洁具、厨具",
+      "view": "一层"
+    },
+    {
+      "handle": "3324",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3337",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3338",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "3339",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "333A",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "334D",
+      "type": "AcDbBlockReference",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "334E",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    },
+    {
+      "handle": "334F",
+      "type": "AcDbCircle",
+      "layer": "A-家具",
+      "view": "一层"
+    }
+  ],
+  "captions": [
+    {
+      "handle": "31E6",
+      "number": "C2123",
+      "view": "一层",
+      "endpoints": [
+        [
+          1787980.233128563,
+          -511527.8904541463
+        ],
+        [
+          1790080.233128563,
+          -511527.89045414596
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "handle": "31E9",
+      "number": "C0915",
+      "view": "一层",
+      "endpoints": [
+        [
+          1800280.2331285605,
+          -501127.89045414625
+        ],
+        [
+          1799380.2331285605,
+          -501127.8904541459
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "handle": "31EB",
+      "number": "M1224",
+      "view": "一层",
+      "endpoints": [
+        [
+          1803280.2331285672,
+          -501377.86798506527
+        ],
+        [
+          1803280.23312857,
+          -502577.86798506527
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": 1
+    },
+    {
+      "handle": "31ED",
+      "number": "C2116",
+      "view": "一层",
+      "endpoints": [
+        [
+          1804480.233128569,
+          -515527.8904541465
+        ],
+        [
+          1806580.233128569,
+          -515527.8904541465
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "handle": "31EF",
+      "number": "C0915",
+      "view": "一层",
+      "endpoints": [
+        [
+          1805260.233128582,
+          -501127.8904541465
+        ],
+        [
+          1804360.233128582,
+          -501127.8904541465
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "handle": "31F9",
+      "number": "M2129",
+      "view": "一层",
+      "endpoints": [
+        [
+          1792930.2331285647,
+          -511527.89045414835
+        ],
+        [
+          1795030.2331285647,
+          -511527.890454151
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1
+    },
+    {
+      "handle": "31FA",
+      "number": "C1223",
+      "view": "一层",
+      "endpoints": [
+        [
+          1791340.233128566,
+          -511527.89045414625
+        ],
+        [
+          1792540.233128566,
+          -511527.89045414777
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "handle": "31FB",
+      "number": "C1223",
+      "view": "一层",
+      "endpoints": [
+        [
+          1795420.2331285477,
+          -511527.89045415155
+        ],
+        [
+          1796620.2331285477,
+          -511527.89045415306
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "handle": "31FE",
+      "number": "M0924",
+      "view": "一层",
+      "endpoints": [
+        [
+          1798120.2331285735,
+          -506827.8904541465
+        ],
+        [
+          1797220.2331285735,
+          -506827.8904541465
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": 1,
+      "clearance": 200
+    },
+    {
+      "handle": "3200",
+      "number": "C2123",
+      "view": "一层",
+      "endpoints": [
+        [
+          1797760.2331285572,
+          -511527.89045415213
+        ],
+        [
+          1799860.2331285572,
+          -511527.8904541483
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "handle": "3203",
+      "number": "C0915",
+      "view": "一层",
+      "endpoints": [
+        [
+          1787080.2331285577,
+          -505477.890454146
+        ],
+        [
+          1787080.2331285623,
+          -506377.890454146
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "handle": "3205",
+      "number": "M1024",
+      "view": "一层",
+      "endpoints": [
+        [
+          1800880.2331285656,
+          -506267.89045412885
+        ],
+        [
+          1800880.2331285675,
+          -505267.89045412885
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1
+    },
+    {
+      "handle": "3208",
+      "number": "C2120",
+      "view": "一层",
+      "endpoints": [
+        [
+          1797880.233128556,
+          -501127.8904541462
+        ],
+        [
+          1795780.233128556,
+          -501127.89045414724
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "handle": "320A",
+      "number": "M0924",
+      "view": "一层",
+      "endpoints": [
+        [
+          1797640.23312851,
+          -505027.8904541481
+        ],
+        [
+          1798540.23312851,
+          -505027.89045414625
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200
+    },
+    {
+      "handle": "320C",
+      "number": "C2120",
+      "view": "一层",
+      "endpoints": [
+        [
+          1793980.2331285693,
+          -501127.89045414736
+        ],
+        [
+          1791880.2331285693,
+          -501127.8904541468
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "handle": "320F",
+      "number": "M0924",
+      "view": "一层",
+      "endpoints": [
+        [
+          1791220.2331285614,
+          -505027.89045415405
+        ],
+        [
+          1792120.2331285614,
+          -505027.89045415405
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200
+    },
+    {
+      "handle": "3211",
+      "number": "C2120",
+      "view": "一层",
+      "endpoints": [
+        [
+          1790080.2331285733,
+          -501127.8904541465
+        ],
+        [
+          1787980.2331285733,
+          -501127.8904541465
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "handle": "3214",
+      "number": "M0924",
+      "view": "一层",
+      "endpoints": [
+        [
+          1789840.2331285656,
+          -506827.89045415475
+        ],
+        [
+          1790740.2331285656,
+          -506827.89045414823
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": 1,
+      "clearance": 200,
+      "newNumber": true
+    },
+    {
+      "handle": "3216",
+      "number": "M0924",
+      "view": "一层",
+      "endpoints": [
+        [
+          1789840.2331285633,
+          -505027.89045414847
+        ],
+        [
+          1790740.2331285633,
+          -505027.8904541529
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200,
+      "approvedAlong": {
+        "modelUnits": 400,
+        "other": "3218",
+        "reason": "业主同意西侧卫生间外北侧卧室 M0924 沿原墙向右错开约 400 mm，保留 200 mm 净距和原洞口。"
+      }
+    },
+    {
+      "handle": "3218",
+      "number": "M0823",
+      "view": "一层",
+      "endpoints": [
+        [
+          1789680.2331285668,
+          -505207.8904541468
+        ],
+        [
+          1789680.2331285668,
+          -506007.8904541468
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": 1,
+      "clearance": 200
+    },
+    {
+      "handle": "321A",
+      "number": "C2116",
+      "view": "一层",
+      "endpoints": [
+        [
+          1803280.2331285733,
+          -505177.8904541256
+        ],
+        [
+          1803280.2331285719,
+          -507277.8904541256
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": -1
+    },
+    {
+      "handle": "321C",
+      "number": "C0915",
+      "view": "一层",
+      "endpoints": [
+        [
+          1807780.2331285689,
+          -503738.7499887012
+        ],
+        [
+          1807780.2331285763,
+          -502838.7499887012
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "handle": "321F",
+      "number": "C2116",
+      "view": "一层",
+      "endpoints": [
+        [
+          1807780.2331285668,
+          -514987.89045415074
+        ],
+        [
+          1807780.2331285682,
+          -512887.89045415074
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "handle": "3221",
+      "number": "M1824",
+      "view": "一层",
+      "endpoints": [
+        [
+          1803500.2331285547,
+          -512227.8904541465
+        ],
+        [
+          1805300.2331285547,
+          -512227.89045414625
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200
+    },
+    {
+      "handle": "3223",
+      "number": "M1224",
+      "view": "一层",
+      "endpoints": [
+        [
+          1803280.2331285705,
+          -509437.1648768135
+        ],
+        [
+          1803280.2331285696,
+          -510637.1648768135
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": 1
+    },
+    {
+      "handle": "3225",
+      "number": "C2116",
+      "view": "一层",
+      "endpoints": [
+        [
+          1807780.2331285698,
+          -507277.89045412873
+        ],
+        [
+          1807780.2331285665,
+          -505177.89045412873
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    },
+    {
+      "handle": "3227",
+      "number": "M0924",
+      "view": "一层",
+      "endpoints": [
+        [
+          1803460.233128559,
+          -508227.89045414655
+        ],
+        [
+          1804360.233128559,
+          -508227.89045414655
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200
+    },
+    {
+      "handle": "322C",
+      "number": "M0823",
+      "view": "一层",
+      "endpoints": [
+        [
+          1799033.2086290703,
+          -503278.0107242025
+        ],
+        [
+          1799833.2086290703,
+          -503278.0107242025
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200
+    },
+    {
+      "handle": "322E",
+      "number": "M0823",
+      "view": "一层",
+      "endpoints": [
+        [
+          1806800.233128564,
+          -504227.8904541348
+        ],
+        [
+          1807600.233128564,
+          -504227.89045414433
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "door",
+      "side": -1,
+      "clearance": 200
+    },
+    {
+      "handle": "3306",
+      "number": "C2116",
+      "view": "一层",
+      "endpoints": [
+        [
+          1807780.2331285693,
+          -511277.89045414026
+        ],
+        [
+          1807780.2331285707,
+          -509177.89045414026
+        ]
+      ],
+      "modelHeight": 300,
+      "kind": "window",
+      "side": 1
+    }
+  ],
+  "columns": [],
+  "roofs": [],
+  "layouts": [
+    "一层建筑平面"
+  ],
+  "wallHeights": {
+    "excludedWalls": [],
+    "floors": [
+      {
+        "component": 1,
+        "floor": 1,
+        "finishedMetres": 0,
+        "targetMM": 3300,
+        "basis": "confirmed-project-storey-height",
+        "datumBasis": "confirmed-project-floor-datum",
+        "walls": [
+          {
+            "handle": "31FF",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1796980.233128548,
+              -511527.89045415353
+            ],
+            "end": [
+              1800880.2331285665,
+              -511527.8904541465
+            ]
+          },
+          {
+            "handle": "31F8",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1790980.233128567,
+              -511527.8904541458
+            ],
+            "end": [
+              1796980.233128548,
+              -511527.89045415353
+            ]
+          },
+          {
+            "handle": "31E5",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1787080.2331285665,
+              -511527.8904541465
+            ],
+            "end": [
+              1790980.233128567,
+              -511527.8904541458
+            ]
+          },
+          {
+            "handle": "31F6",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1787080.2331285647,
+              -506827.8904541559
+            ],
+            "end": [
+              1787080.2331285665,
+              -511527.8904541465
+            ]
+          },
+          {
+            "handle": "31FC",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1790980.2331285663,
+              -506827.89045414655
+            ],
+            "end": [
+              1790980.2331285665,
+              -511527.8904541465
+            ]
+          },
+          {
+            "handle": "3201",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1796980.2331285665,
+              -506827.8904541465
+            ],
+            "end": [
+              1796980.2331285665,
+              -511527.8904541465
+            ]
+          },
+          {
+            "handle": "31E7",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1800880.2331285665,
+              -511527.8904541465
+            ],
+            "end": [
+              1800880.2331285644,
+              -506827.89045413287
+            ]
+          },
+          {
+            "handle": "3213",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1789680.2331285973,
+              -506827.8904541559
+            ],
+            "end": [
+              1790980.2331285663,
+              -506827.89045414655
+            ]
+          },
+          {
+            "handle": "31F7",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1787080.2331285665,
+              -506827.8904541465
+            ],
+            "end": [
+              1789680.2331285973,
+              -506827.8904541559
+            ]
+          },
+          {
+            "handle": "3202",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1787080.2331285554,
+              -505027.8904541458
+            ],
+            "end": [
+              1787080.2331285647,
+              -506827.8904541559
+            ]
+          },
+          {
+            "handle": "3217",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1789680.2331285668,
+              -505027.8904541465
+            ],
+            "end": [
+              1789680.2331285665,
+              -506827.89045414655
+            ]
+          },
+          {
+            "handle": "31FD",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1800880.2331285665,
+              -506827.8904541465
+            ],
+            "end": [
+              1796980.2331285665,
+              -506827.8904541465
+            ]
+          },
+          {
+            "handle": "3204",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1800880.2331285644,
+              -506827.89045413287
+            ],
+            "end": [
+              1800880.233128568,
+              -505027.8904541016
+            ]
+          },
+          {
+            "handle": "320E",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1790980.2331285635,
+              -505027.89045415405
+            ],
+            "end": [
+              1794880.233128575,
+              -505027.89045415405
+            ]
+          },
+          {
+            "handle": "3215",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1789680.2331285975,
+              -505027.8904541477
+            ],
+            "end": [
+              1790980.2331285635,
+              -505027.89045415405
+            ]
+          },
+          {
+            "handle": "3209",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1794880.233128575,
+              -505027.89045415405
+            ],
+            "end": [
+              1798780.2331285796,
+              -505027.89045414573
+            ]
+          },
+          {
+            "handle": "3212",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1790980.2331285665,
+              -501127.8904541465
+            ],
+            "end": [
+              1790980.233128563,
+              -505027.89045415027
+            ]
+          },
+          {
+            "handle": "3206",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1787080.2331285665,
+              -505027.8904541465
+            ],
+            "end": [
+              1789680.2331285975,
+              -505027.8904541477
+            ]
+          },
+          {
+            "handle": "3228",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1800880.2331285665,
+              -505027.89045414655
+            ],
+            "end": [
+              1800080.2331285665,
+              -505027.89045414655
+            ]
+          },
+          {
+            "handle": "3229",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1798780.2331285665,
+              -505027.8904541465
+            ],
+            "end": [
+              1798780.2331285665,
+              -503278.01072420256
+            ]
+          },
+          {
+            "handle": "320D",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1794880.2331285665,
+              -501127.8904541465
+            ],
+            "end": [
+              1794880.233128567,
+              -505027.89045414596
+            ]
+          },
+          {
+            "handle": "31E4",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1787080.2331285665,
+              -501127.8904541465
+            ],
+            "end": [
+              1787080.2331285554,
+              -505027.8904541458
+            ]
+          },
+          {
+            "handle": "322A",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1800880.233128568,
+              -505027.8904541016
+            ],
+            "end": [
+              1800880.2331285672,
+              -503278.0107242025
+            ]
+          },
+          {
+            "handle": "32FF",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1798780.2331285665,
+              -503278.01072420256
+            ],
+            "end": [
+              1798780.2331285665,
+              -501127.8904541465
+            ]
+          },
+          {
+            "handle": "322B",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              1798793.208629075,
+              -503278.0107242025
+            ],
+            "end": [
+              1800893.208629075,
+              -503278.0107242025
+            ]
+          },
+          {
+            "handle": "3300",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1800880.2331285672,
+              -503278.0107242025
+            ],
+            "end": [
+              1800880.2331285665,
+              -501127.8904541465
+            ]
+          },
+          {
+            "handle": "320B",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1794880.2331285744,
+              -501127.89045414765
+            ],
+            "end": [
+              1790980.233128567,
+              -501127.8904541465
+            ]
+          },
+          {
+            "handle": "3207",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1798780.2331285796,
+              -501127.89045414573
+            ],
+            "end": [
+              1794880.2331285744,
+              -501127.89045414765
+            ]
+          },
+          {
+            "handle": "3210",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1790980.233128567,
+              -501127.8904541465
+            ],
+            "end": [
+              1787080.2331285665,
+              -501127.8904541465
+            ]
+          },
+          {
+            "handle": "31E8",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1800880.2331285665,
+              -501127.8904541465
+            ],
+            "end": [
+              1798780.2331285796,
+              -501127.89045414573
+            ]
+          }
+        ]
+      },
+      {
+        "component": 2,
+        "floor": 1,
+        "finishedMetres": 0,
+        "targetMM": 3300,
+        "basis": "confirmed-project-storey-height",
+        "datumBasis": "confirmed-project-floor-datum",
+        "walls": [
+          {
+            "handle": "31EC",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1803280.2331285665,
+              -515527.8904541465
+            ],
+            "end": [
+              1807780.2331285665,
+              -515527.8904541465
+            ]
+          },
+          {
+            "handle": "3304",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1803280.2331285684,
+              -512227.8904541465
+            ],
+            "end": [
+              1803280.2331285665,
+              -515527.8904541465
+            ]
+          },
+          {
+            "handle": "321E",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1807780.2331285665,
+              -515527.8904541465
+            ],
+            "end": [
+              1807780.2331285686,
+              -512227.8904541459
+            ]
+          },
+          {
+            "handle": "3220",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1803280.2331285665,
+              -512227.8904541465
+            ],
+            "end": [
+              1807780.233128566,
+              -512227.8904541459
+            ]
+          },
+          {
+            "handle": "3222",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1803280.2331285712,
+              -508227.89045413473
+            ],
+            "end": [
+              1803280.2331285684,
+              -512227.8904541465
+            ]
+          },
+          {
+            "handle": "3305",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1807780.2331285686,
+              -512227.8904541459
+            ],
+            "end": [
+              1807780.2331285714,
+              -508227.8904541348
+            ]
+          },
+          {
+            "handle": "3226",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1803280.2331285665,
+              -508227.89045414655
+            ],
+            "end": [
+              1807780.2331285665,
+              -508227.8904541465
+            ]
+          },
+          {
+            "handle": "3224",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1807780.2331285714,
+              -508227.8904541348
+            ],
+            "end": [
+              1807780.233128565,
+              -504227.8904541287
+            ]
+          },
+          {
+            "handle": "3219",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1803280.233128574,
+              -504227.8904541287
+            ],
+            "end": [
+              1803280.2331285712,
+              -508227.89045413473
+            ]
+          },
+          {
+            "handle": "321D",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1803280.2331285665,
+              -504227.8904541465
+            ],
+            "end": [
+              1806280.23312856,
+              -504227.8904541286
+            ]
+          },
+          {
+            "handle": "322D",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1806280.23312856,
+              -504227.8904541286
+            ],
+            "end": [
+              1807780.2331285665,
+              -504227.8904541465
+            ]
+          },
+          {
+            "handle": "3308",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              1806280.233128531,
+              -502427.8904541049
+            ],
+            "end": [
+              1806280.2331285665,
+              -504227.8904541465
+            ]
+          },
+          {
+            "handle": "321B",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1807780.233128565,
+              -504227.8904541287
+            ],
+            "end": [
+              1807780.2331285796,
+              -502427.890454105
+            ]
+          },
+          {
+            "handle": "31EA",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1803280.2331285665,
+              -501127.8904541465
+            ],
+            "end": [
+              1803280.233128574,
+              -504227.8904541287
+            ]
+          },
+          {
+            "handle": "3309",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 60,
+            "right": 60,
+            "start": [
+              1806280.2331285663,
+              -502427.8904541465
+            ],
+            "end": [
+              1807780.2331285665,
+              -502427.8904541465
+            ]
+          },
+          {
+            "handle": "3307",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1807780.2331285796,
+              -502427.890454105
+            ],
+            "end": [
+              1807780.2331285665,
+              -501127.8904541465
+            ]
+          },
+          {
+            "handle": "31EE",
+            "base": 0,
+            "height": 3000,
+            "nativeLowWall": false,
+            "left": 120,
+            "right": 120,
+            "start": [
+              1807780.2331285665,
+              -501127.8904541465
+            ],
+            "end": [
+              1803280.2331285665,
+              -501127.8904541465
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": [
+    "首层完成面 ±0.000，设计层高 3.300 m。",
+    "西侧 A—B 2200 mm；西侧 A—K 14400 mm。",
+    "30 樘原生门窗逐樘复测。西侧卫生间外北侧卧室的 M0924 保留 200 mm 净距，按业主确认沿墙向右移 400 mm。",
+    "两根门廊柱原生截面各 600 × 600 mm。五间卧室在内的 13 处房间名称对应原图。",
+    "原图只有一层平面。西区东北角卫生间横墙的两端与相交墙轴约差 13 mm，保留原位，待设计核定。图外题注的原方案建筑面积 231.85 m² 未作为本次计算成果。"
+  ]
+}

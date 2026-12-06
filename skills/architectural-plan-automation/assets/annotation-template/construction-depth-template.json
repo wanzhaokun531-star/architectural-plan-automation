@@ -1,0 +1,301 @@
+{
+  "contract": "plan.construction-depth-template.v1",
+  "referenceTemplate": {
+    "name": "平面标注.dwg",
+    "path": "assets/annotation-template/平面标注.dwg",
+    "sha256": "F7897469B5A33B5895AD709AECC38A334E1D7A38763438A8AB206902702645D7",
+    "horizontalStripBlock": "fg54455445",
+    "horizontalStripHandle": "1648",
+    "verticalStripBlock": "gf454543",
+    "verticalStripHandle": "17E3",
+    "titleblockSampleBlock": "vbtyuuo",
+    "titleblockSampleHandles": [
+      "DFF",
+      "E05"
+    ],
+    "legacyBottomStripBlock": "A$C908d61bb"
+  },
+  "bottomStrip": {
+    "visibilityMode": "model-and-paper-independent",
+    "requireModelVisibility": true,
+    "requireModelTitleblock": true,
+    "requirePerSheetModelVisibility": true,
+    "requireSeparateFromTitleblock": true,
+    "forbidCombinedFrameStripBlock": true,
+    "singleSourceRequired": false,
+    "gridLayer": "A-表格",
+    "gridACI": 50,
+    "orientations": {
+      "horizontal": {
+        "block": "fg54455445",
+        "handle": "1648",
+        "widthMM": 34757.2,
+        "heightMM": 4250.3
+      },
+      "vertical": {
+        "block": "gf454543",
+        "handle": "17E3",
+        "widthMM": 4200.0,
+        "heightMM": 28700.0
+      }
+    },
+    "fixedDimColorACI": 25,
+    "elasticDimColorACI": 6,
+    "legendModifiable": false,
+    "elevationTableModifiableColumn": "结构标高",
+    "notesModifiableColorACI": 3,
+    "requiredSections": [
+      "平面图例",
+      "房间楼面标高表",
+      "图纸说明"
+    ],
+    "modifiableNoteKeys": [
+      "doorJamb",
+      "exteriorWallThickness"
+    ],
+    "requireLegendForRainwaterAndSlope": true
+  },
+  "requireTemplateNativeSymbols": true,
+  "minPaperClearanceMM": 1.0,
+  "templateNativeEntityTypes": {
+    "kitchenBathHoles": [
+      "TDbSymbComposing",
+      "TDbSymbMultiLeader"
+    ],
+    "acHoles": [
+      "TDbSymbComposing",
+      "TDbSymbMultiLeader"
+    ],
+    "stairsAndSlopes": [
+      "TDbSymbArrow"
+    ],
+    "outdoorStepsAndPipes": [
+      "TDbSymbMultiLeader"
+    ],
+    "drawingTitle": [
+      "TDbDrawingName"
+    ],
+    "indoorStairs": [
+      "TDbRectStair",
+      "TDbMultiStair"
+    ]
+  },
+  "titleAndArea": {
+    "titleHeightMM": 5.0,
+    "scaleHeightMM": 3.5,
+    "areaHeightMM": 3.5,
+    "areaFont": "黑体",
+    "areaUnitSuperscript": "㎡",
+    "requireTitleblockNameMatch": true,
+    "forbidInteriorRoomArea": true,
+    "roofHasNoArea": true
+  },
+  "acHoles": {
+    "KD1": {
+      "kind": "挂",
+      "rooms": [
+        "卧室",
+        "书房",
+        "茶室",
+        "麻将",
+        "台球",
+        "客房",
+        "老人房",
+        "儿童房",
+        "棋牌室",
+        "影音室",
+        "健身房"
+      ],
+      "diameterMM": 80,
+      "heightMM": 2600,
+      "heightDatum": "floor",
+      "wallEdgeOffsetMM": 200
+    },
+    "KD2": {
+      "kind": "柜",
+      "rooms": [
+        "客厅",
+        "会客厅",
+        "餐厅",
+        "客餐厅"
+      ],
+      "diameterMM": 120,
+      "heightMM": 200,
+      "heightDatum": "floor",
+      "wallEdgeOffsetMM": 200
+    },
+    "KD3": {
+      "kind": "挂",
+      "rooms": [
+        "板底受限挂机房"
+      ],
+      "diameterMM": 80,
+      "topBelowSlabMM": 100,
+      "wallEdgeOffsetMM": 200
+    },
+    "excludedRooms": [
+      "起居室"
+    ],
+    "confirmIfSoleLivingHall": [
+      "起居厅"
+    ]
+  },
+  "kitchenBathHoles": {
+    "PD1": {
+      "usage": "卫生间排气孔",
+      "diameterMM": 120,
+      "verticalDatum": "孔顶平梁底",
+      "horizontalDatum": "统一居中置于卫生间外窗上",
+      "placementRule": "window-center"
+    },
+    "PD2": {
+      "usage": "燃气热水器排气孔",
+      "diameterMM": 80,
+      "verticalDatum": "孔中心距顶棚350",
+      "requiresIntakeConfirmation": false,
+      "syncWithWaterHeater": true
+    },
+    "PD3": {
+      "usage": "抽油烟机预留洞孔",
+      "diameterMM": 160,
+      "verticalDatum": "孔中心距顶棚350",
+      "horizontalDatum": "对应燃气灶中心"
+    }
+  },
+  "elevationTableDefaults": {
+    "datum": "结构标高",
+    "rows": [
+      {
+        "room": "厨房、厅、房",
+        "offset": "H"
+      },
+      {
+        "room": "阳台、露台",
+        "offset": "H-0.050"
+      },
+      {
+        "room": "公卫、主卫、洗衣房",
+        "offset": "H-0.400"
+      }
+    ]
+  },
+  "outdoorSteps": {
+    "templateNote": "砖砌踏步，{n_cn}等分高",
+    "minRisersForNote": 2,
+    "singleRiserLabel": "上",
+    "forbidSingleRiserNote": "一等分高",
+    "treadLinesFormula": "risers - 1",
+    "requireNativeStepSymbols": true,
+    "nativeStepSymbolsAsset": "assets/native-step-symbols.dwg",
+    "localDimScale": 75,
+    "localDimFixedExtLenMM": 500,
+    "outdoorStepLocalDims": [
+      "widthMM",
+      "treadWidthMM",
+      "landingDepthMM"
+    ]
+  },
+  "columnLocalDims": {
+    "scale": 75,
+    "fixedExtLenMM": 500
+  },
+  "cabinetAC": {
+    "cornerAngledDefaultDeg": 45
+  },
+  "exteriorThirdTier": {
+    "continuousAcrossOpeningBays": true
+  },
+  "outdoorElevation": {
+    "preferBlankAreaClearOfTextAndDims": true
+  },
+  "entryDoorCodePrefix": "FMD",
+  "section2Symbols": {
+    "layers": {
+      "ac": {
+        "name": "J-空调机位",
+        "aci": 120
+      },
+      "kitchenBath": {
+        "name": "J-PM-厨卫",
+        "aci": 33
+      },
+      "waterHeater": {
+        "name": "A-电气专业设备",
+        "aci": 33
+      }
+    },
+    "acUnits": {
+      "cabinet": {
+        "block": "空调柜机",
+        "handle": "1AEC"
+      },
+      "wallMount": {
+        "block": "空调挂机",
+        "handle": "1AB0"
+      },
+      "outdoorLowSingle": {
+        "block": "低位空调机",
+        "handle": "1AB1"
+      },
+      "outdoorSingle": {
+        "block": "高位空调机",
+        "handle": "1AB2"
+      },
+      "outdoorDouble": {
+        "block": "FGGG",
+        "handle": "1AB7"
+      }
+    },
+    "acHoles": {
+      "sleeveBlock": "LH-A-留洞-常规模型-空调孔 - KT2-778785-A-CT-F03-三层平面图_XX_",
+      "sleeveHandle": "1AB8",
+      "callouts": {
+        "KD1": "1AB9",
+        "KD2": "1AD3",
+        "KD3": "1AD8"
+      }
+    },
+    "kitchenBathHoles": {
+      "sleeveBlock": "A$C17957AA0",
+      "sleeveHandle": "1ABA",
+      "callouts": {
+        "PD1": "1ABC",
+        "PD2": "1ABD",
+        "PD3": "1ACC"
+      }
+    },
+    "waterHeater": {
+      "handle": "1AD6",
+      "textDonor": "1AD5",
+      "layer": "A-电气专业设备",
+      "textLayer": "J-PM-厨卫",
+      "aci": 33,
+      "placementRule": "kitchen-stove-side-corner"
+    },
+    "nativeStepSymbols": {
+      "asset": "assets/native-step-symbols.dwg",
+      "stepArrow": "C720F",
+      "stepLeaderRight": "C720E",
+      "stepLeaderLeft": "C7263",
+      "slopeArrow": "EA55B"
+    }
+  },
+  "roofSuOverlayRequiredCategories": [
+    "主屋面",
+    "偏屋低屋面",
+    "栏顶/女儿墙",
+    "下层可见投影"
+  ],
+  "drainage": {
+    "defaultSlopes": {
+      "terrace": "2%",
+      "balcony": "1%",
+      "gutter": "1%",
+      "pitchedRoof": "1:2"
+    },
+    "rainwaterPipePrefix": "Y",
+    "requireContiguousNumbering": true,
+    "crossFloorAlignmentTolMM": 20.0,
+    "requirePaperCollisionCheck": true
+  }
+}
