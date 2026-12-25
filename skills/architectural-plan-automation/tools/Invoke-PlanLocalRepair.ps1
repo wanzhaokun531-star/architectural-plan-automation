@@ -22,10 +22,12 @@ $skill = Split-Path -Parent $PSScriptRoot
 if (!$WorkspaceRoot) { $WorkspaceRoot = $skill }
 $machine = Join-Path $WorkspaceRoot 'host/machine.json'
 $py = (Get-Content -LiteralPath $machine -Raw -Encoding utf8 | ConvertFrom-Json).python
+& $py -B -X utf8 (Join-Path $skill 'native/plan_release_admission.py') protect-candidate $Output $WorkDirectory
+if ($LASTEXITCODE -ne 0) { throw '候选修正输出与工作目录不得指向正式交付目录。' }
 $dir = New-Item -ItemType Directory -Force -Path $WorkDirectory
 $lock = Join-Path $dir.FullName ('release-' + [guid]::NewGuid().ToString('N') + '.json')
 $identity = Join-Path $skill 'native/plan_runtime_identity.py'
-$beginArgs = @('-B', '-X', 'utf8', $identity, 'begin', '--root', $skill, '--source', $Source, '--lock', $lock, '--mode', 'audit', '--machine', $machine, '--actual-input', 'repairSpec', $RepairSpec)
+$beginArgs = @('-B', '-X', 'utf8', $identity, 'begin', '--root', $skill, '--source', $Source, '--lock', $lock, '--mode', 'audit', '--machine', $machine, '--actual-input', 'repairSpec', $RepairSpec, '--actual-input', 'drawing', $Drawing)
 if ($Basis) { $beginArgs += @('--actual-input', 'reviewBasis', $Basis) }
 & $py @beginArgs
 if ($LASTEXITCODE -ne 0) { throw '局部修正作业版本预检失败' }
@@ -44,7 +46,8 @@ try {
         '--workspace', $WorkspaceRoot
     )
     if ($Basis) { $argsList += @('--basis', $Basis) }
-    foreach ($layout in $Layouts) { $argsList += @('--layout', $layout) }
+    $expandedLayouts = @($Layouts | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    foreach ($layout in $expandedLayouts) { $argsList += @('--layout', $layout) }
     if ($PlotCheck) { $argsList += '--plot-check' }
     & $py @argsList
     $rc = $LASTEXITCODE

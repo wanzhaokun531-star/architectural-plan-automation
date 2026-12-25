@@ -29,5 +29,41 @@
   "oldLayerCannotExclude": true,
   "seatingAndOpenDeskTopology": true,
   "instanceGeometryEvidence": true,
-  "reviewDecisionSeparateFromRecognition": true
+  "reviewDecisionSeparateFromRecognition": true,
+  "acHeight": {
+    "tall": [
+      "衣柜",
+      "衣橱",
+      "书柜",
+      "储物柜"
+    ],
+    "low": [
+      "矮书柜",
+      "矮衣柜",
+      "矮储物柜",
+      "床头柜",
+      "床",
+      "沙发",
+      "茶几",
+      "书桌",
+      "餐桌",
+      "电视柜",
+      "低柜"
+    ],
+    "exclude": [
+      "空调",
+      "洁具",
+      "厨具",
+      "洗手盆",
+      "坐便",
+      "图框",
+      "轴号",
+      "门窗",
+      "雨水",
+      "尺寸"
+    ],
+    "minDepthMM": 500,
+    "maxDepthMM": 700,
+    "wallSearchMM": 350
+  }
 }

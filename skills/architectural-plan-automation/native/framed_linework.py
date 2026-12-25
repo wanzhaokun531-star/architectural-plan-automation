@@ -9,7 +9,7 @@ import unicodedata
 from itertools import combinations
 from pathlib import Path
 
-from owned_plan_host import file_hash
+from owned_plan_host import cad_serial_guard, file_hash
 
 
 def plan_title_identity(text):
@@ -307,6 +307,7 @@ def inspect(source, dxf, unit_basis=None):
                 hingedOpenings=doors,radialStairs=radial_stairs(model,roster),nativeConstructionVerified=False)
 
 
+@cad_serial_guard()
 def export_original(source, directory, machine):
     from plan_skill_scope import require_plan_inputs
     require_plan_inputs(source, directory)

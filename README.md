@@ -1,6 +1,6 @@
 # 平面自动化 Skill
 
-当前平面技能为 `v2026.12.04.5`。安装、出图入口与发行文件见[技能包说明](skills/architectural-plan-automation/README.md)及[发行信息](skills/architectural-plan-automation/PACKAGE-INFO.json)。
+2026.12.25.52 正式版。由 .51-RC.2bb37d00 晋级，执行程序和通用规则保持一致。软件通过五个项目的同版回归，工程签发须另核设计依据、原图、原生重开和实打回执。见[安装与使用说明](skills/architectural-plan-automation/README.md)。
 
 ## 2026 年 11 月仓库合并与旧发行记录
 

@@ -14,7 +14,8 @@
     [switch]$InspectFramedLinework,
     [string]$LineworkUnitBasis,
     [string]$LineworkDoorHeightBasis,
-    [string]$AcModel
+    [string]$AcModel,
+    [ValidateSet('publish','candidate')][string]$Stage='publish'
 )
 $ErrorActionPreference = 'Stop'
 function Get-PlanFileSha256([string]$Path) {
@@ -38,7 +39,9 @@ if (!$PlanSpec -and $Mode -eq 'generate' -and !$InspectFramedLinework -and
     $property = $routes.PSObject.Properties[$sourceHash]
     if ($null -ne $property) {
         $route = $property.Value
-        $target = Join-Path $route.runtime 'tools/Invoke-PlanDraw.ps1'
+        $binding = Get-Content -LiteralPath $env:PLAN_DRAW_RELEASE_LOCK -Raw -Encoding utf8 | ConvertFrom-Json
+        $selected = $binding.selected
+        $target = Join-Path $selected 'tools/Invoke-PlanDraw.ps1'
         if ((Get-PlanFileSha256 $target) -ne $route.entrySHA256) {
             throw '本机已核验的整图生成入口发生变化，请重新核对登记。'
         }
@@ -48,12 +51,24 @@ if (!$PlanSpec -and $Mode -eq 'generate' -and !$InspectFramedLinework -and
         if (!$AxisAdoption -and $route.adoption) { $parameters.AxisAdoption = $route.adoption }
         if (!$PlotStyle -and $route.plotStyle) { $parameters.PlotStyle = $route.plotStyle }
         if (!$RequiredRules -and $route.requiredRules) { $parameters.RequiredRules = $route.requiredRules }
-        & $target @parameters
+        $routeMachine = Join-Path $selected 'host/machine.json'
+        $routePy = (Get-Content -LiteralPath $routeMachine -Raw -Encoding utf8 | ConvertFrom-Json).python
+        $preflight = Join-Path $PSScriptRoot '../native/runtime_preflight.py'
+        $preflightArgs = @('--mode','generate','--source',$Source,'--workspace-root',$selected)
+        if ($binding.inputs.reviewBasis) { $preflightArgs += @('--review-basis',$binding.inputs.reviewBasis.path) }
+        & $routePy -B -X utf8 $preflight @preflightArgs
+        if ($LASTEXITCODE -ne 0) { throw '历史写图所选宿主预检未通过' }
+        $identity = Join-Path $PSScriptRoot '../native/plan_runtime_identity.py'
+        $historicalArgs = @()
+        $parameters.Remove('WorkspaceRoot')
+        $parameters.Remove('BasisDirectory')
+        foreach ($key in $parameters.Keys) { $historicalArgs += @("-$key",[string]$parameters[$key]) }
+        & $routePy -B -X utf8 $identity run-historical $env:PLAN_DRAW_RELEASE_LOCK (Get-Process -Id $PID).Path @historicalArgs
         exit $LASTEXITCODE
     }
 }
 $machine = Join-Path $PSScriptRoot '../host/machine.json'
-if ($InspectFramedLinework -and $WorkspaceRoot) {
+if ($WorkspaceRoot) {
     $machine = Join-Path $WorkspaceRoot 'host/machine.json'
 }
 $python = 'python'
@@ -73,6 +88,7 @@ if ($PlanSpec) {
     if (!$basisPath) { throw '使用 -PlanSpec 必须提供 -ReviewBasis。' }
     $workDir = if ($WorkDirectory) { $WorkDirectory } else { Join-Path $env:LOCALAPPDATA 'PlanSkill' }
     $drawArgs = @('-B', '-X', 'utf8', (Join-Path $PSScriptRoot '../native/source_bound_draw.py'), '--source', $Source, '--plan', $PlanSpec, '--basis', $basisPath, '--output', $Output, '--work', $workDir)
+    if ($RequiredRules) { $drawArgs += @('--required-rules', $RequiredRules) }
     if ($AcModel) { $drawArgs += @('--ac-model', $AcModel) }
     if ($BasisDirectory) { $drawArgs += @('--basis-directory', $BasisDirectory) }
     & $python @drawArgs

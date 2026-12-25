@@ -6,7 +6,7 @@ import math
 import os
 import tempfile
 
-CONTRACT = 'plan.final-wall-heights.v1'
+CONTRACT = 'plan.final-wall-heights.v2'
 TOLERANCE_MM = 0.02
 
 
@@ -55,15 +55,26 @@ def _same_measurement(a, b, tol=0.01):
     return _finite(a) and _finite(b) and abs(a - b) <= tol
 
 
+def wall_height_target(floor, wall):
+    if wall.get('nativeLowWall') is True:
+        return wall.get('height'), 'frozen-low-wall'
+    if 'component' not in floor and 'targetMM' not in floor:
+        # Older project manifests freeze an explicit target for each handle.
+        # An unresolved target in a storey manifest must stay unresolved.
+        return wall.get('height'), 'frozen-per-wall'
+    return floor.get('targetMM'), 'storey-target'
+
+
 def compare_walls(expected, actual):
     """Verify identity, ownership, native height, base and thickness, including skips."""
     def index(data):
         rows = {}
         for floor in data['floors']:
             for wall in floor['walls']:
-                if wall['handle'] in rows:
+                handle = str(wall['handle']).upper()
+                if handle in rows:
                     raise ValueError('同一面墙出现多个楼层归属')
-                rows[wall['handle']] = (floor, wall)
+                rows[handle] = (floor, wall)
         return rows
 
     before, after = index(expected), index(actual)
@@ -72,26 +83,32 @@ def compare_walls(expected, actual):
         reason = ''
         protection = {}
         target = None
+        target_basis = None
         if handle not in before or handle not in after:
             reason = '最终逐墙覆盖与原应有清单不一致'
         else:
             floor, wall = before[handle]
             current_floor, current = after[handle]
-            target = wall['height'] if wall.get('nativeLowWall') else floor['targetMM']
+            target, target_basis = wall_height_target(floor, wall)
+            reversed_axis = (
+                not _same_measurement(wall.get('start'), current.get('start'))
+                and _same_measurement(wall.get('start'), current.get('end'))
+                and _same_measurement(wall.get('end'), current.get('start'))
+            )
+            reversed_keys = {'left': 'right', 'right': 'left', 'start': 'end', 'end': 'start'}
             for key in ('base', 'left', 'right', 'start', 'end'):
-                original, saved = wall.get(key), current.get(key)
+                saved_key = reversed_keys.get(key, key) if reversed_axis else key
+                original, saved = wall.get(key), current.get(saved_key)
                 if not _readable(key, original) or not _readable(key, saved):
                     protection[key] = 'unreadable'
-                elif key in ('start', 'end'):
-                    match = _same_measurement(original, saved)
-                    if not match and _readable('start', wall.get('start')) and _readable('end', wall.get('end')) and _readable('start', current.get('start')) and _readable('end', current.get('end')):
-                        alt_saved = current['end'] if key == 'start' else current['start']
-                        match = _same_measurement(original, alt_saved)
-                    protection[key] = 'verified' if match else 'changed'
                 else:
                     protection[key] = 'verified' if _same_measurement(original, saved) else 'changed'
-            if (floor['component'], floor['floor']) != (current_floor['component'], current_floor['floor']):
+            if floor.get('floor') in (None, '') or (
+                floor.get('component'), floor.get('floor')
+            ) != (current_floor.get('component'), current_floor.get('floor')):
                 reason = '最终墙体楼层归属发生变化'
+            elif type(wall.get('nativeLowWall')) is not bool or type(current.get('nativeLowWall')) is not bool:
+                reason = '冻结墙体或重开墙体缺少可辨认的用途属性'
             elif bool(wall.get('nativeLowWall')) != bool(current.get('nativeLowWall')):
                 reason = '普通墙与矮墙用途发生变化'
             elif target is None and not wall.get('nativeLowWall'):
@@ -102,15 +119,16 @@ def compare_walls(expected, actual):
                 reason = '墙体保护字段未通过：' + ', '.join(k + '=' + v for k, v in protection.items() if v != 'verified')
             elif abs(current['height'] - target) > 0.01:
                 reason = '独立重开实际墙高与目标不符'
-        row = {'object': handle, 'targetHeight': target, 'issue': reason, 'protectedFields': protection}
+        row = {'object': handle, 'targetHeight': target, 'heightBasis': target_basis,
+               'issue': reason, 'protectedFields': protection}
         if handle in after:
             f, w = after[handle]
             row.update(
-                panel=f['component'],
-                floor=f['floor'],
+                panel=f.get('component'),
+                floor=f.get('floor'),
                 actualHeight=w.get('height'),
                 actualBase=w.get('base'),
-                nativeLowWall=bool(w.get('nativeLowWall')),
+                nativeLowWall=w.get('nativeLowWall'),
             )
         walls.append(row)
         if reason:
@@ -142,7 +160,7 @@ def _wall_from_model_row(row, expected_wall=None):
     if _finite(wh) and wh > 0:
         height = float(wh)
         if _finite(eh) and eh > TOLERANCE_MM and abs(wh - eh) > TOLERANCE_MM:
-            height = float('nan')
+            height = None
     elif _finite(eh) and eh > TOLERANCE_MM:
         height = float(eh)
     else:
@@ -212,7 +230,7 @@ def _wall_from_model_row(row, expected_wall=None):
     if usage_texts:
         low_wall = any('矮墙' in t or 'lowwall' in t.lower() for t in usage_texts)
     else:
-        low_wall = bool(expected_wall.get('nativeLowWall')) if expected_wall else False
+        low_wall = None
 
     out = {
         'handle': row['handle'],
@@ -248,14 +266,17 @@ def reconcile_wall_heights_from_model(capture_dir, drawing, expected, output_dir
             continue
         row = json.loads(line)
         if row.get('type') == 'TDbWall':
-            model_walls[row['handle']] = row
+            handle = str(row['handle']).upper()
+            if handle in model_walls:
+                raise ValueError(f'独立重开重复枚举墙 {handle}')
+            model_walls[handle] = row
 
     actual_floors = []
     seen_handles = set()
     for floor in expected.get('floors', []):
         actual_walls = []
         for wall in floor.get('walls', []):
-            h = wall['handle']
+            h = str(wall['handle']).upper()
             if h not in model_walls:
                 continue
             seen_handles.add(h)
@@ -264,7 +285,7 @@ def reconcile_wall_heights_from_model(capture_dir, drawing, expected, output_dir
 
     actual_excluded = []
     for item in expected.get('excludedWalls', []):
-        h = item['handle']
+        h = str(item['handle']).upper()
         if h in model_walls:
             seen_handles.add(h)
             actual_excluded.append(item)
@@ -276,20 +297,8 @@ def reconcile_wall_heights_from_model(capture_dir, drawing, expected, output_dir
             'reason': '重开成图新增未登记墙体，未进入逐墙清单',
         })
 
-    # Fill missing optional expected geometry keys ONLY where basis omitted them (keep explicit baseline keys strict).
-    normalized_expected = json.loads(json.dumps(expected, ensure_ascii=False))
-    actual_by_handle = {w['handle']: w for f in actual_floors for w in f['walls']}
-    for floor in normalized_expected.get('floors', []):
-        for wall in floor.get('walls', []):
-            act = actual_by_handle.get(wall['handle'])
-            if not act:
-                continue
-            for key in ('base', 'left', 'right', 'start', 'end'):
-                if key not in wall and _readable(key, act.get(key)):
-                    wall[key] = act[key]
-
     actual_spec = {'floors': actual_floors, 'excludedWalls': actual_excluded}
-    walls, issues = compare_walls(normalized_expected, actual_spec)
+    walls, issues = compare_walls(expected, actual_spec)
 
     # Extra explicit height consistency guard (COM Height vs GeometricExtents Z)
     for w_row in walls:
@@ -305,9 +314,9 @@ def reconcile_wall_heights_from_model(capture_dir, drawing, expected, output_dir
         'contract': CONTRACT,
         'savedReopened': True,
         'reader': 'PlanDrawingReview.dll',
-        'sourceSHA256': source_sha or drawing_hash,
+        'sourceSHA256': source_sha,
         'outputSHA256': drawing_hash,
-        'expected': normalized_expected,
+        'expected': expected,
         'walls': walls,
         'unresolved': issues,
         'repairs': [],

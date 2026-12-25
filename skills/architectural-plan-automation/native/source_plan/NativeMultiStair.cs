@@ -16,6 +16,7 @@ public class NativeStairInput
 {
     public string key { get; set; }
     public int floorMode { get; set; }
+    public string baselineSide { get; set; }
     public int count { get; set; }
     public double height { get; set; }
     public double width { get; set; }
@@ -172,7 +173,13 @@ public partial class SourcePlan
                     var floor = GetDlgItem(panel, 5066 + s.floorMode);
                     if (SendMessage(floor, 0xf0, IntPtr.Zero, IntPtr.Zero).ToInt32() != 1)
                         SendMessage(floor, 0xf5, IntPtr.Zero, IntPtr.Zero);
-                    StairHeight(panel, s.height);
+                    if(!String.IsNullOrEmpty(s.baselineSide)){
+            if(s.baselineSide!="left" && s.baselineSide!="right")throw new InvalidDataException("Unknown stair baseline side");
+            var sideButton=GetDlgItem(panel,s.baselineSide=="right"?5115:5114);
+            if(sideButton==IntPtr.Zero || SendMessage(sideButton,0xF0,IntPtr.Zero,IntPtr.Zero).ToInt32()!=1)
+                throw new InvalidDataException("Stair baseline side not confirmed");
+        }
+        StairHeight(panel, s.height);
                     WriteControl(GetDlgItem(panel, 5030), s.count.ToString(CultureInfo.InvariantCulture));
                     var rise = GetDlgItem(panel, 5029);
                     if (Math.Abs(double.Parse(WText(rise), CultureInfo.InvariantCulture) - s.height / s.count) > .55)
@@ -252,12 +259,18 @@ public partial class SourcePlan
         if (radio == IntPtr.Zero || !IsWindowEnabled(radio)) throw new InvalidDataException("Stair display mode unavailable");
         SendMessage(radio, 0xF5, IntPtr.Zero, IntPtr.Zero);
         foreach (var c in Children(panel).Where(x => IsWindowVisible(x) && IsWindowEnabled(x) && WClass(x) == "Button" &&
-            (WText(x).Contains("基线在左") || WText(x).Contains("路径匹配"))))
+            (WText(x).Contains(s.baselineSide=="right"?"基线在右":"基线在左") || WText(x).Contains("路径匹配"))))
             SendMessage(c, 0xF5, IntPtr.Zero, IntPtr.Zero);
         foreach (var c in Children(panel).Where(x => IsWindowVisible(x) && IsWindowEnabled(x) && WClass(x) == "Button" &&
             (WText(x).Contains("作为坡道") || WText(x).Contains("有左边梁") || WText(x).Contains("有右边梁"))))
             if (SendMessage(c, 0xF0, IntPtr.Zero, IntPtr.Zero).ToInt32() == 1)
                 SendMessage(c, 0xF5, IntPtr.Zero, IntPtr.Zero);
+        if(!String.IsNullOrEmpty(s.baselineSide)){
+            if(s.baselineSide!="left" && s.baselineSide!="right")throw new InvalidDataException("Unknown stair baseline side");
+            var sideButton=GetDlgItem(panel,s.baselineSide=="right"?5115:5114);
+            if(sideButton==IntPtr.Zero || SendMessage(sideButton,0xF0,IntPtr.Zero,IntPtr.Zero).ToInt32()!=1)
+                throw new InvalidDataException("Stair baseline side not confirmed");
+        }
         StairHeight(panel, s.height);
         WriteControl(width, s.width.ToString("0.##", CultureInfo.InvariantCulture));
         WriteControl(pitch, s.pitch.ToString("0.##", CultureInfo.InvariantCulture));
@@ -382,7 +395,13 @@ public partial class SourcePlan
                     currentStair = null;
                 }
                 var result = Whole(db).Except(before).ToArray();
-                if (result.Length != 1) throw new InvalidDataException("Unexpected number of stair objects " + result.Length);
+                if (result.Length != 1) {
+                    using(var check=db.TransactionManager.StartTransaction()){
+                        var info = result.Select(id=>{var entity=Ent(check,id,false);var ext=entity.GeometricExtents;
+                          return id.Handle.ToString()+"/"+id.ObjectClass.Name+"/"+entity.Layer+"/"+ext.MinPoint.ToString()+"/"+ext.MaxPoint.ToString();});
+                        throw new InvalidDataException("Unexpected number of stair objects "+result.Length+" "+string.Join(",",info));
+                    }
+                }
                 using (var tx = db.TransactionManager.StartTransaction())
                 {
                     var stair = Ent(tx, result[0], false);
@@ -426,12 +445,18 @@ public partial class SourcePlan
                     foreach (var id in Whole(db).Except(before)) Ent(tx, id, true).Erase();
                     tx.Commit();
                 }
+                var panelErr = OwnDialog(n => n == "多跑楼梯");
+                if (panelErr != IntPtr.Zero) SendMessage(panelErr, 0x10, IntPtr.Zero, IntPtr.Zero);
+                proof.Add(new { key = s.key, handle, bounds, height = s.height, count = s.count, checkedInputs = fieldsSet, issue = message });
+                File.WriteAllText(Path.Combine(Folder(), "stairs.json"), Json().Serialize(proof));
+                throw new InvalidDataException("Native multi-stair build failed for " + s.key + ": " + e.Message, e);
             }
             finally
             {
                 var panel = OwnDialog(n => n == "多跑楼梯");
                 if (panel != IntPtr.Zero) SendMessage(panel, 0x10, IntPtr.Zero, IntPtr.Zero);
-                proof.Add(new { key = s.key, handle, bounds, height = s.height, count = s.count, checkedInputs = fieldsSet, issue = message });
+                if (message == null)
+                    proof.Add(new { key = s.key, handle, bounds, height = s.height, count = s.count, checkedInputs = fieldsSet, issue = message });
             }
         }
         File.WriteAllText(Path.Combine(Folder(), "stairs.json"), Json().Serialize(proof));

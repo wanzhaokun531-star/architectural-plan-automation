@@ -4,15 +4,15 @@
 
 ## 入口能力与迁移检查
 
-`assets/runtime-capabilities.json` 按 ARX 指纹登记各模式、实测源图、输出及各幅试印指纹。`native/runtime_preflight.py` 核验模块、宿主和依赖。正式出图另核原生回执和 P04 整套实打。旧模块的整图和通用修订继续关闭。 整图和通用修订交付时读取最终目录的 `plan-current-rules-final.json`，按最终 DWG 指纹和实际句柄核对 D23、S01、Y09 与 NC17。准备图的 `plan-rule-ledger.json` 记录通用目录在该阶段的动作状态，跨版本的 `scope-policy-pending-runtime` 条目以最终阶段的逐对象回执确定本次覆盖范围。
+本版通过 native/runtime_preflight.py 检查指定模式的发行文件、实际解释器、隔离宿主及其依赖。--list-modes 与单模式使用同一准入条件。
 
 将技能根目录记为绝对路径 `$planSkill`，从项目目录调用：
 
 ```powershell
-python -B -X utf8 "$planSkill/native/runtime_preflight.py" --mode audit --workspace-root "<实际宿主工作区>"
+python -B -X utf8 "$planSkill/native/runtime_preflight.py" --mode review --workspace-root "<实际宿主工作区>"
 ```
 
-宿主优先采用显式 `--workspace-root` 或 `PLAN_DRAW_WORKSPACE`。自动定位先找本技能或项目目录及其上级中的发行包宿主，再用本机 `host/location.json` 登记的宿主，最后才查找旧工作区。显式路径无效时直接报告该位置。当前电脑已登记初始化过的同版发行包宿主。换机时在目标电脑使用完整发行包的 `tools/Install-PlanDraw.ps1` 初始化，并将其根目录传给入口。只读依赖核查可先用该安装工具的 `-CheckOnly`。机器配置随本机维护。旧宿主须将 `legacyWorkspaceRoot` 和 `legacyWorkerConfig` 成对登记，终核还需可用的 `profileRegistry`。预检会列出具体缺项。
+日常入口默认读取本技能 host/machine.json。显式 -WorkspaceRoot 指定通用写图、专项和独立终核的宿主。用 --source 核对历史路径；已登记原图配合 -PlanSpec 走当前发行，预检对应 --direct。历史写手读取所选冻结发行的 host/machine.json。用 -WorkspaceRoot 调试该路线时，提供与对应历史发行锁逐项一致的完整副本及其测试宿主配置。局修预检加 --plot-check 可核该分支的 PDF 和像素依赖。
 
 ## 现行出图范围与旧入口
 
@@ -25,26 +25,20 @@ python -B -X utf8 "$planSkill/native/runtime_preflight.py" --mode audit --worksp
 3. 旧入口可能保留原轴、写入面积或使旧第三道换样后回流。通用原生入口的自动清理待验证。已调用旧入口时，所产 DWG 作为内部底稿；核清其新增与继承对象，在任务副本用已验证原生工具清理、重建后执行模板终核。逐对象迁移错层文字。专项数据 `ROOMDOMAIN`、`PLANROOMS1` 只用于内部定位，旧模式可能落面积字，须在内部底稿退出。
 4. 按 P04 独立重开复核旧面积、旧轴线、孤立引线为零，轴号与轴位唯一对应且逐侧无同用途重链。任何已确认的残留、错号、重链或错层先修复再做同版试印。
 
-## 不规范源图只读查漏
+## 原图体检和线稿清点
 
-原生入口因墙体不可读退出，或模型存在错层线文、普通双线墙、旋转或镜像嵌套块时，先用 `tools/source_preflight.py` 查漏。以只读报告补现有源清单，在已核实图幅内核实候选；可正常读取原生构件的项目按原出图路径处理。
-
-本机需 Python 的 `ezdxf`。读取 DWG 时指定 AutoCAD 2020 的 `accoreconsole.exe` 和独立作业目录。工具只打开副本，导出供分析的 DXF，并检查原件和副本指纹。可以直接分析已有 DXF；单位未定义时须按图纸实测传入每绘图单位对应的毫米，例如毫米图传 `--unit-mm 1`。选新的输出路径。
+原生 DWG 先用 `Invoke-PlanIntake.ps1` 导出读回和冻结依据草稿。普通 CAD 线稿的只读清点使用 AutoCAD 2020 的 accoreconsole 与所选 Python 的 ezdxf。工作目录和输出采用项目的新路径。
 
 ```powershell
-python -X utf8 .\tools\source_preflight.py 'D:\项目\方案.dwg' --cad-console 'D:\CAD2020\AutoCAD 2020\accoreconsole.exe' --job 'D:\项目\识读作业' --output 'D:\项目\源图识读.json' --unit-mm 1
+& "$planSkill/tools/Invoke-PlanIntake.ps1" -Source $source -WorkDirectory $intake
+& "$planSkill/tools/Invoke-PlanDraw.ps1" -InspectFramedLinework -Source $source -Output $inventory -WorkDirectory $linework -WorkspaceRoot $hostRoot
 ```
-
-- `objects` 记录布局、实例路径、图层和识读状态。直线和轻量多段线的直段在模型空间按实例变换组合。纸空间可见对象也登记，图框线不参与墙体测量。缺外参、代理和不可展开的块逐项定位；天正属性继续从原生宿主读。
-- `wallCandidates` 给出常用墙厚双线的中线、实测厚度及源线。结合交接、门窗宿主和当前图幅确认用途；家具、栏杆、台阶及其他平行线可能同样符合几何条件。
-- `dimensionCandidates` 给出数字、界线、尺寸线和实测投影距离。候选可跨图层和块路径。遇到多组候选或文字与图面值冲突，列具体对象和两种数值。测值一致时还需核两个真实构件测点、旧线用途和图幅归属。
-- 此报告只读。新找到的墙、洞口或旧标注由现有原生流程核实后，在独立副本按模板和原规则深化；无法确认的部位按 P06 列明并继续可执行部分。此入口尚未接通自动重建纯线墙、门窗、跨外参或自动退旧线，最终 DWG 仍按现行规则重开复验。
 
 ## 模板原生终核
 
 终核按 Y07、Y08 保留每幅四道模型空间 Defpoints 辅助框。无人值守入口传入底图各侧已核排布基准；合格的同位框原位复用，缺框时按基准补齐。独立重开查 defpoints-frame-readback.json 的图幅、道次、句柄及四边坐标，并核模型可见和该层不打印。单独修复已有成图可用 control-frames 模式和绑定源指纹的 frameDatums；各 PANEL 行依次给出图幅序号及基准 xmin、ymin、xmax、ymax。
 
-整图生成用 `tools/Invoke-PlanDraw.ps1 -Mode generate -Source <方案DWG> -Output <正式DWG>`。通用修订用 `-Mode revise` 传入已成图 DWG，由入口读取实际布局并试印。仅做模板终核时传 `-TemplateSheets <分幅TSV>`。分幅首行为 `PLANJOINT1 <源DWG的SHA256>`，其后每幅一行 `SHEET <序号> "<布局名>"`，末行 `END`。工作目录和宿主可用 `-WorkDirectory`、`-WorkspaceRoot` 指定。
+新项目用 tools/Invoke-PlanDraw.ps1 -Source <方案DWG> -PlanSpec <plan.json> -ReviewBasis <basis.json> -Output <新DWG>。已登记的历史项目使用同一入口，省略 -PlanSpec，由原图 SHA-256 选择冻结写手。已有图纸修订使用 tools/Invoke-PlanLocalRepair.ps1。
 
 - 实际模板克隆依赖采用模板覆盖同名定义；尺寸按真实测站拉伸，缺少同段数样件时用模板单段经公开 `TMergeDim` 合链。尺寸核对支持模板两种公开夹点结构。轴号从模板克隆，模板未列出的项目号用公开 `TReAxisNo` 修改克隆件，必须读回实际文字、轴位、圈位和字体。
 - 共享图框逐实例隔离后按实际插入比例设置文字。普通文字、面积及上标、图名和比例、门窗自身号分别复核，不把样式名当实际字体证据。无法安全独立修改的关联引注进入同版清单。
@@ -56,7 +50,7 @@ python -X utf8 .\tools\source_preflight.py 'D:\项目\方案.dwg' --cad-console 
 
 ## 字体统一与全图终核
 
-已成图或局部修订的最终候选用 `tools/Invoke-PlanTypography.ps1 -Source <DWG> -Sheets <图幅TSV> -WorkDirectory <独立过程目录>`。可用 `-WorkspaceRoot` 指定自有隔离宿主，字体未在 CAD 支持路径中时用 `-FontDirectory` 指定本机已授权字体目录。图幅文件沿用 `PLANJOINT1 <源DWG大写SHA256>`、`SHEET <序号> "<实际布局名称>"` 和 `END` 的格式，不借用其他项目的楼层或坐标。
+已有成图的字体、纸面字高与逐墙最终复核使用 tools/Invoke-PlanReview.ps1 -Source <原图> -Drawing <候选DWG> -Basis <冻结依据> -WorkDirectory <新过程目录> -Final。要求自动返修时加 -Repair。冻结依据曾被移动时，以 -BasisDirectory 指定原始依据目录。
 
 所有成图和尺寸修订均执行Y10。发现_TCH_DIM_T3等旧文字引用时，在工作副本内恢复为_TCH_DIM并逐段核2.8／宽0.7，未能可靠处理的逐项列同版清单。
 
@@ -66,9 +60,11 @@ python -X utf8 .\tools\source_preflight.py 'D:\项目\方案.dwg' --cad-console 
 
 迁移时复制整个 Skill 目录及实际需要的外部隔离宿主发行包；重新定位宿主并通过上节只读检查，不能仅凭Skill文件复制完成宣称可运行。目标机使用 Windows x64、AutoCAD 2020 R23.1 和兼容天正组件。AutoCAD 的字体查找路径须能找到字体清单中的字体。字体文件使用目标机合法安装的 CAD、天正及系统资源。样式图保留字体名和图层、字高、字宽等定义。
 
-BCP 可按需生成底图。随包 `PlanNative.arx` 在无 BCP 的环境下调用 AutoCAD 和已验证的天正功能。已有底图可用 `PLAN_DRAW` 深化应有名称，并从已核轴位重建轴网。原图的《02》专项生成仍有独立项目配置和验收口径，整图通用模式的输出按各项目实测确认。
+当前随包二进制入口为 [SourcePlan.dll](../tools/SourcePlan.dll) + [SourcePlanLevel.arx](../tools/SourcePlanLevel.arx) + [PlanDrawingReview.dll](../tools/PlanDrawingReview.dll) + [OwnedHostHelpers.dll](../host/controller/OwnedHostHelpers.dll)。（下节提及的历史 `PlanNative.arx` / `BCP` / `New-PlanJob.ps1` 为 `[已退役历史接口，禁止调用]`，仅作历史溯源参考。）整图通用模式的输出按各项目实测确认。
 
-## 统一平面入口
+## 历史原生实现与迁移资料
+
+本节及以下各节保留旧 ARX、开发仓辅助脚本及已验证项目的实现记录。其中的工具名对应各自历史环境。使用当前发行时，整图生成、局修、空调与独立终核分别走本文前部的 PowerShell 入口，历史写手由源图 SHA-256 分流选择。
 
 整图模式在改动工作副本前写 `plan-source-inventory.json`，按源图幅、对象句柄或边侧登记应有项。源图暂不可读和暂不能归属的项目也要列出。已支持安全隔离的轴圈及外围尺寸新链失败会撤回该处失败的新对象，可靠原表达和其他可确定项继续处理。
 
@@ -84,8 +80,10 @@ BCP 可按需生成底图。随包 `PlanNative.arx` 在无 BCP 的环境下调�
 
 生成保存并独立重开后，程序比对实际发布路径的 DWG 与已核候选的 SHA-256，写 `plan-delivery-reconciliation.json`。用该文件确认每条源项的成果对象、核验状态和未决原因。规则台账的 `sourceExpected`、`sourceUnresolved` 和 `sourceFailed` 是已接入的源项数量，逐条结合 `reason` 及专项证据阅读。后续另存或外部改动的 DWG 需要重新复核并绑定新指纹。
 
-1. 在兼容天正的 CAD 中打开作业副本。在按本机安全策略配置的可信目录加载 `tools/PlanNative.arx`。
-2. 用 `tools/New-PlanJob.ps1 -Mode Generate -Source <源DWG> -Output <新DWG> -ReportDirectory <新目录> -Scale 100 -UnitMM 1` 生成 UTF-16 作业 INI。运行 `PLAN_DRAW` 选择该文件。`Generate` 按 1:100 毫米图生成主体，需在 CAD 打开同一已保存源图。`Generate` 和 `Revise` 都接受 `-ConfirmedRooms` 与 `-NewDimensions`。普通 `Revise` 用于深化已有底图。补齐源绑定资料后可用正式修订入口对整图重新验收。`Audit` 读取源图对象清单及规则目录，省略 `-Output`，用于后续逐项核查。
+> 以下各条涉及 `tools/PlanNative.arx`、`tools/New-PlanJob.ps1`、`tools/Invoke-PlanJointRepair.ps1`、`tools/verify_cross_project_release.py`、`tools/verify_perimeter_inventory.py`、`tools/check_floor_roofs.py`、`tools/verify_cross_floor_axes.py`、`native/verify_plan_postcheck_replay.py` 的段落均为 `[已退役历史接口，禁止调用]`（其中 `native/sync_plan_policy.py --check` 为随包规则一致性自检工具，扩展发布仓写入为 `[维护仓外置脚本]`）。现行作业请统一使用 `Invoke-PlanIntake.ps1`、`Invoke-PlanDraw.ps1`、`Invoke-PlanLocalRepair.ps1`、`Invoke-PlanIndoorAC.ps1`、`Invoke-PlanReview.ps1` 或对应 MCP 工具。
+
+1. （`[已退役历史接口，禁止调用]`）旧版 CAD 中加载 `tools/PlanNative.arx`。
+2. （`[已退役历史接口，禁止调用]`）旧版 `tools/New-PlanJob.ps1 -Mode Generate` 作业格式。
 3. 读取 `plan-rule-ledger.json`。它记录源图、成果、主汇编、规则目录和实际原生模块的指纹。按模式读取整图生成记录或 `plan-native-result.json`、`axis-retention.json`、`平面名称文字终核.json`、逐幅房间报告。图幅序号供定位，实际楼层按源图核定。`drawing-evidence-recorded` 表示已有实图证据，该条的项目覆盖仍需逐项核完。`drawing-evidence-with-open-items` 表示同条还有对象或条件待处理。`needs-rule-mapping`、`unsupported-action` 和 `awaiting-drawing-evidence` 均为待复核。
 
 同一 DWG 含多版方案时，可用 `-PanelScope` 明确本次出图范围。ASCII 文件首行写 `PLANPANELS1` 与源图大写 SHA-256，每幅写一行 `WALL <原图墙句柄>`，末行 `END`。程序按真实墙体所属图幅定位，保留其他方案的源对象。范围确认后沿用同一份未裁 DWG。
@@ -98,7 +96,7 @@ BCP 可按需生成底图。随包 `PlanNative.arx` 在无 BCP 的环境下调�
 
 `New-PlanJob.ps1 -Mode Generate -Formal` 保存并独立重开，再从实际纸空间布局逐幅输出验证 PDF。用 `-SheetChecks` 指定源绑定的图幅资料，用 `-PlotStyle` 选择核定的打印样式。`formal-layout-print-review.json` 逐幅记录布局、纸面比例、视口比例、PDF 和相同 DWG 的指纹。以这组 PDF 逐幅查看图签、图号、字形及裁切，放大核对靠墙编号和相邻短尺寸。记录核对的 PDF 指纹及实际发现。`plan-delivery-review.json` 的 `formalReady` 记录严格规则验收。`architectural-plan` 的正式交付按 P06 判断，结合回执 `formalDelivery`、`finalDocumentOpened`、`outputSHA256` 与同版打印证据核对。实际打印发现错漏时先修订、重开并复验，局部仍有问题时按遗留清单定位源图幅及对象。
 
-实际核图后可用 `tools/verify_cross_project_release.py <生成记录目录> --require-visual-review` 对照 DWG、逐页 PDF 与 `plan-visual-review.json`。核图文件记录 `outputSHA256`、`outcome` 和 `pages`，每页含 `panel`、`sha256`、`checked` 和 `blockingFindings`。全部实图通过才写 `outcome: accepted`，并保持阻断发现为空。
+（`[已退役历史接口，禁止调用]`：历史 `verify_cross_project_release.py` 对照流程；现行请直接核验 `review.json`、`p0-independent.json` 与 `plan-printed-ink.json`。）
 
 获授权使用天正公开文字转换时，可在隔离作业中加 `-RoomTextConversion`。它只处理原生房名样式重绑和同名原型替换均失败的对象。转换后核原文、原锚点、原生类型及实际 FY_HZ，再以重开报告确认。隔离宿主按其进程和私有桌面身份核定。
 
@@ -106,7 +104,7 @@ BCP 可按需生成底图。随包 `PlanNative.arx` 在无 BCP 的环境下调�
 
 归档图签可用 `ARCHIVESHEET <图幅序号> <归档图签块句柄> <当前图名句柄> <归档图名文字句柄> "<归档DWG相对路径>" <归档SHA256>` 核当前和归档图名、图签属性及归档打印样式。该行只登记资料，成图图签仍按 `SHEET`、详图对应按 `INDEX` 验收。
 
-新增规则或修改参数时，以主汇编 JSON 为准。在本项目工作区用 `New-PlanJob.ps1` 建立作业时，脚本自动核主汇编指纹并按需同步本机 Skill。也可传入 `-WorkspaceRoot`，或在外部源码仓维护环境运行 `python -B -X utf8 插件/tools/sync_plan_policy.py --sync-skills`（外部源码仓维护命令，非随包 Skill 文件）。迁移到只有 Skill 的电脑时，随包目录按已同步版本执行。`execution.replaces` 指向明确废止的整条旧规。部分范围覆盖应先修订条文。`execution.state` 可设 `paused` 或 `retired`。新编号自动进入下次作业，已接入参数按新值执行。新动作、适用条件变化和纯文字条款需要对应执行与验收能力。目录与主汇编指纹不一致时，入口提示同步。旧 `PLAN_NATIVE` 保留为兼容命令，已有 BCP 和专项旧版能力保留至替代路径回归通过。
+新增规则或修改参数时，以主汇编 JSON 为准；随包自检可运行 `python -B -X utf8 native/sync_plan_policy.py --check`（外部源码仓同步 `[维护仓外置脚本]` 见源码仓 `sync_plan_policy.py --sync-skills`；历史 `New-PlanJob.ps1` 为 `[已退役历史接口，禁止调用]`）。迁移到只有 Skill 的电脑时，随包目录按已同步版本执行。
 
 正式平面作业清理项目参数中旧的室内尺寸新建请求，禁止用 -NewDimensions 恢复已取消的室内尺寸。外围和室外应标测段按 D30 办理。
 
@@ -188,7 +186,7 @@ BCP 可按需生成底图。随包 `PlanNative.arx` 在无 BCP 的环境下调�
 
 从保存独立重开的 DWG 枚举和分类全部可见外围链，并核退出的旧链。读回 JSON 的 `dimensions` 每条提供 `view`、`side`、`row`、实际 `stations` 三维坐标与 `values` 分段值。统一两份清单的图幅坐标系和单位。应有清单须独立于生成后的标注对象。 按 D24 可填 `thirdAxisBounds`，逐项提供开间起止 `from`、`to`。软件核两端均属本侧有效轴，且位于同一条唯一第三道链。逐点证据另随验收保存，包括源墙柱、洞口或轴的标识、真实坐标、取点用途和排除拼接点依据。
 
-`python -X utf8 tools/verify_perimeter_inventory.py 应有清单.json 重开实测.json`
+`[已退役历史接口，禁止调用]` 历史离线外围校验命令 `tools/verify_perimeter_inventory.py`（现行统一由 `native/plan_outer_dims_deriver.py` 在 `Invoke-PlanReview.ps1 -Final` 中执行）。
 
 工具校验每幅四侧的前两道首末、轴间逐站覆盖、测值、第三道漏项及多余链。实际轴位依据、图面重叠和局部檐口定位仍需源图及原生图面核对。项目已有等效的独立逐侧验证时可复用其证据。
 
@@ -202,17 +200,13 @@ BCP 可按需生成底图。随包 `PlanNative.arx` 在无 BCP 的环境下调�
 
 仅供配准与投影参考的图幅可填 `referenceOnly`，该图幅仍参与其他楼层的上下层检查。各幅 `axes` 填 `vertical`、`station`、`label` 和已确认需保留的 `requiredLabel`。独立屋面可填 `roofOnly`。工具按相邻下层覆盖判定候选，另与上一层之前的一层复核有交集的轴位及编号，输出待核或可隐藏项。轴号显隐与有效测站须分别核定。把确认结果写入外围应有清单，再对保存重开的 DWG 执行逐侧对账。
 
-用装有 Shapely 的 Python 运行 `python -X utf8 tools/check_floor_roofs.py 上下层源几何.json --output 屋面与轴位核验.json`。工具读取几何及已核证据并输出 JSON。报告中的待核区、轮廓和引线关系仍需与原生图面逐项核对。
+`[已退役历史接口，禁止调用]` 历史屋面离线脚本 `tools/check_floor_roofs.py`（现行由 `native/plan_construction_depth.py` 与 `Invoke-PlanReview.ps1` 执行）。
 
 ### 出图前逐层复核轴网
 
 以源 DWG 和已确认的构件对应关系编全楼应有轴表，再和独立重开的成图对账。逐层核相邻平面及屋面，按 A32 对应实际构件，核同号同位，也核本应共轴的构件有没有被分成不同号码。按 A30 从源图核共同柱并判定共轴或分轴。按 A28 核真实轴位接合点，直引线取实际内端，折引线取回接真实轴位的一端。成图轴位相对确认轴位的允许偏差为 0.01 mm，工具读取实际直引线或已保存的折引线端点及归属，独立线的实际轴位和接合另行核对。分侧显隐、局部轴或仅单层存在的构件按本图幅实际服务关系登记。
 
-`verify_cross_floor_axes.py` 使用上下层屋面检查工具的配准函数，需 Python 和 Shapely。输入根字段 `unitMM` 为每绘图单位折合毫米，`views` 按楼层由低到高排列，每项含 `view`、源图公共点的 `ties`，相邻图幅至少三个非共线共同点，配准最大残差允许 1 mm。旋转或镜像先按经证实的变换统一方向。两个容差均按实际毫米除以 `unitMM` 换算为绘图单位。根字段 `axes` 为由源图构件确定的全楼轴表，各轴含 `label`、`vertical`、以首幅 WCS 表示的测量坐标 `station`、`members`。每个成员含 `view`、`sides`（0 西、1 东、2 南、3 北），整幅省略时填空数组及 `omittedReason`。覆盖全部应显示的轴号端。
-
-独立重开的原生读回文件根字段 `objects` 中，可见轴号对象每项含 `handle`、`view`、`visible`、`grips` 和 `text`。每个轴号端使用四个公开夹点，前两个为引线内端和圆心。分数轴按原生读回的分子、分母顺序填写文字。重复记录同一对象时只计一次。
-
-`python -X utf8 tools/verify_cross_floor_axes.py 全楼应有轴表.json 逐层轴网读回.json --layout 外围间距核验.json`
+`[已退役历史接口，禁止调用]` 历史跨层轴网脚本 `tools/verify_cross_floor_axes.py`（现行统一由 `native/p0_axes.py` 执行）。
 
 核验报告逐幅逐侧列缺项、多余轴号、重复、实际轴位偏差和圆心偏离同侧排布线。按 A14 另量实际圈外缘净空、沿排布线侧移及引线冲突。轴圈让位时从独立重开图读取实际引线的轴位端、圈外唯一折点和斜段终点，从原生圈读回圈心与半径。按 A28 核约 45° 斜段直接接圆周、延长方向指向圆心、终点以外无续接直段。旧版原生读回只核接合关系时，另行量取图面几何，不把旧核验当成新折法已通过。逐侧核净空与侧移，独立核折引线接回本轴及有效测站。同步执行外围逐侧对账，复查折引线、轴线服务范围、错号及对应构件。以独立重开结果记录严格规则状态，交付按 P06。
 
@@ -226,7 +220,7 @@ BCP 可按需生成底图。随包 `PlanNative.arx` 在无 BCP 的环境下调�
 
 默认开启后段局部返修。独立查漏核对应有项、原图旧标注去向及最终可见标注。炸开的旧尺寸按数值、尺寸线、两端界线和实际构件测站识别，图层只作辅助。已核测点、测值和字体的原生尺寸可试调字符位置；识别为室内的旧链按 D23 退出。原图独立文字须能核实原句柄、所属空间和实际冲突，才在原空间内试移。保存重开确认原文、已核样式、测站、净空及其他对象。候选新增缺项或冲突即回到上一份有效版本，继续处理其他对象。
 
-实打总轮次按首轮未解决的短尺寸及相邻数字数量设为 8、12 或 16，包含首轮和局部重排的各次实打。在 `plan-printed-ink.json` 核上限、实际轮次及采纳次数。带遗留清单的正式版也必须有独立重开和同一 DWG 的全幅打印记录。比较模式 `-PostcheckMode audit` 保留此前的成图和试印方式，只增加独立只读查漏。在具备该开发工具的工作区中，可用其 `native/verify_plan_postcheck_replay.py` 对照基线与新增阶段；该脚本不随本Skill发布。只有Skill时按同版重开、原生对象和实打回执逐项对照，不猜测不存在的入口。
+实打总轮次按首轮未解决的短尺寸及相邻数字数量设为 8、12 或 16，包含首轮和局部重排的各次实打。在 `plan-printed-ink.json` 核上限、实际轮次及采纳次数。带遗留清单的正式版也必须有独立重开和同一 DWG 的全幅打印记录。（历史对照参数 `-PostcheckMode audit` 及开发仓脚本 `native/verify_plan_postcheck_replay.py` 为 `[已退役历史接口，禁止调用]`。）只有 Skill 时按同版重开、原生对象和实打回执逐项对照，不猜测不存在的入口。
 
 有明确分幅资料时，从重开 DWG 的图窗和实际对象范围核尺寸、名称和门窗归属。确认整件在所有交付图窗外的原对象保留，记录有据省标。入图且属于应标用途的斜向原生尺寸按实际共线测站、投影和测值核等价重建。斜向主要墙有直线中线证据时可核出独立定位轴，需要额外轴圈或编号的另核。房间用途明确的名称先核实际字体和字高，净面积仍按可证明的净域处理。
 
@@ -240,22 +234,22 @@ BCP 可按需生成底图。随包 `PlanNative.arx` 在无 BCP 的环境下调�
 
 局部找位先把实际纸面线迹对应到本链及邻链的原生测站。实心测站斜划按其填充轮廓识别，与基线共同移动；界线按实际线宽和可见端点预测，不能在旧位置留下斜划，也不能用较细的预测线代替实打线。无法唯一归属的线迹继续作为障碍。数字在同侧不同排位错开时，分别核原测段对应和字框净空，不以数字中心必须严格排序排除有效候选；同一排位仍保留顺序。室外短链的已验证端部字位保留，必要时在本链附近扩大局部找位；仅对适用室外测段核同侧对应关系。搜索范围是内部试排参数，最终仍以原有规则、原生读回和整套实打决定采用。
 
-已经交付的 DWG 可用 `tools/Invoke-PlanJointRepair.ps1` 执行局部联合修订。传入 `-Source`、上一版原生作业报告目录 `-PriorReport`、实际图面确认的联合候选 `-Request`，以及独立的 `-Output` 和 `-WorkDirectory`。候选文件首行是 `PLANJOINT1 <原正式版 SHA-256>`，末行为 `END`。按原图逐一写 `SHEET 图幅 "布局名称"` 和 `VIEWPORT 图幅 原锁定视口句柄`。优先按纸面线迹和重开几何筛出相撞的对象。将基线、界线、测站斜划和相邻数字一并纳入局部试排，狭窄处可沿实际墨线边缘找落字位置。每个局部原生链用 `CHAIN 图幅 句柄 基线在法向坐标上的毫米平移`，同一行关联的各个文字锚点用 `TEXT 图幅 句柄 从零起算的分段 原生新锚点X 新锚点Y`。集中提交相撞的邻链和原图文字。各段保持原测点、数值、有效样式及同侧。
+现行局部修订请统一使用 `tools/Invoke-PlanLocalRepair.ps1`（或 MCP `cad_plan_local_repair`）；原历史草稿入口 `tools/Invoke-PlanJointRepair.ps1` 为 `[已退役历史接口，禁止调用]`。
 
 原图文字用 `NOTE 图幅 句柄 X平移 Y平移 同属范围最小X 最小Y 最大X 最大Y`。房名按所属空间就近平移；旧房间面积及上标按 S01 删除。普通说明确需移到邻近空处时，可用 `LEADER 图幅 原文字句柄 指回原部位X Y 接近文字端X Y`，实打检查文字及引线归属和净空。SHX 文字成图为矢量笔画时，对照重开 DWG 的原文、样式和锚点，再核同层纸面字形平移及净空。以真实纸空间打印复验所有原有测段，出现新的尺寸冲突或受保护对象改变时退回候选。发布后只有正式文件和与该版本相符的遗留清单。
 
-验收采用 `architectural-plan`。保留源方案中的露台、北檐等设计表达，按 P04 逐层核必要定位、轴号、门窗编号、尺寸及标高。原图文字与规则标注碰撞时按 L06 就近试移，重开后核文字原文、关联及实际净空。原生打印后以实际 PDF 的文字和线迹验短尺寸及相邻数字。返修前后核测点、测值、界线可见性、文字同侧及测段对应，并独立重开和打印。候选修正造成原已通过的标注新增冲突时退回该候选，继续试排其他独立尺寸。验收报告、实打核验与交付 DWG 指纹须一致。局部重复失败按 P06 记录并继续其余工作。交付路径写正式 DWG，存在未关闭事项时附同版遗留清单。
+验收采用 `architectural-plan`。保留源方案中的露台、北檐等设计表达，按 P04 逐层核必要定位、轴号、门窗编号、尺寸及标高。原图文字与规则标注发生碰撞时先按 L06 依据实际比例和同版实打分级，仅对需处理的位置就近试移，重开后核文字原文、关联及实际净空。原生打印后以实际 PDF 的文字和线迹验短尺寸及相邻数字。返修前后核测点、测值、界线可见性、文字同侧及测段对应，并独立重开和打印。候选修正造成原已通过的标注新增冲突时退回该候选，继续试排其他独立尺寸。验收报告、实打核验与交付 DWG 指纹须一致。局部重复失败按 P06 记录并继续其余工作。交付路径写正式 DWG，存在未关闭事项时附同版遗留清单。
 
 
 ## 终核规则保护与逐幅对账
 
 无人值守模板终核的作业身份绑定当前规则目录、规则汇编资源及模板，规则变动后重新建立对应作业。模板复核自动将输入 SHEET 应有清单与最终布局和实打输入逐项核对，检查重复、漏幅及串层，逐幅核四道 Defpoints 实体框。文字通过项须有独立重开后的实际字形样式、字体、宽度和有效高度证据；未通过项进入同版清单。分层与合图时按A32登记和读回实际变换，终核后有任何改写均须更新受影响的读回和实打证据。
 
-三套字体恢复按最新N06、L08、Y10执行。所有项目模板内存副本先规范化尺寸文字，再复制拉伸原生链。门窗自身编号以最终实际字形3.0为准，原生文字高度字段按其内部换算设置，独立重开核有效高度。终核后逐对象记录样式、字体、大字体、宽度和有效字高。
+三套字体恢复按最新N06、L08、Y10执行。所有项目模板内存副本先规范化尺寸文字，再复制拉伸原生链。门窗自身编号以最终实际字形2.5为准，原生文字高度字段按其内部换算设置，独立重开核有效高度。终核后逐对象记录样式、字体、大字体、宽度和有效字高。
 
 样式宽度和天正内部展开字形宽度分别记录。原生门窗编号按实际引用样式的xScale=0.65验收，展开AcDbText的宽高包含天正内部换算，不将其数值直接替代样式宽度。普通单行及嵌套文字同时核对象宽度覆盖。
 
-2026-11-19现行补充按O09、D31、QA11执行，门窗自身号纸面3.0、宽0.65，SU及文件资料逐樘联动平面宽高与编号。主体外围排布排除围墙影响，围墙长度独立标注，围墙门须编号。
+2026-11-19现行补充按O09、D31、QA11执行，门窗自身号纸面2.5、宽0.65，SU及文件资料逐樘联动平面宽高与编号。主体外围排布排除围墙影响，围墙长度独立标注，围墙门须编号。
 
 墙高专用读写不沿用定轴、尺寸取点的非零基线门槛。原生普通墙基线退化，但真实包围范围和高度、底标高、厚度可读时，仅以包围范围中心判定可靠楼层，写入后核原曲线、夹点、平面位置、墙厚及关联门窗保持。`heightOnlyDegenerate` 标明此类对象；该定位点不用于任何轴线或尺寸测点。原高度为零等有限值仍按已知正层高尝试原生改高，只有实际写入或保护复验失败才列同版清单。
 

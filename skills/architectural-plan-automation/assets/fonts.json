@@ -27,7 +27,7 @@
     "nominalPaperTextHeightMM": 2.8,
     "widthFactor": 0.7
   },
-  "fontSource": "目标机经授权安装的天正、AutoCAD 和 Windows 字体，按实际 DWG 的定义与字体支持路径核对。",
+  "fontSource": "随包 assets/fonts/ 已内置并锁定 simplex.shx、gbcbig.shx、hztxt.shx、tssdeng.shx 基线字体，Install-PlanDraw.ps1 会部署至 host/local-fonts/；Windows 字体（新宋体/宋体/黑体）及 AutoCAD 内置字体按目标机实际支持路径核对。",
   "openingNumber": {
     "style": "_TCH_WINDOW",
     "font": "simplex.shx",

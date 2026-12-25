@@ -1,6 +1,6 @@
 # 明确质量修复范围的发布门禁
 
-`tools/Invoke-PlanDraw.ps1` 传入 `-RequireQualityClosure`（底层对应 `native/controlled_plan.py prepare --require-quality-closure`）作为发布质量闭合开关；用户要求本轮查出问题全部修清并验收后交付时启用。`-QualityClosureReport`（`--quality-closure-report`）可指定尚未产生的最终报告绝对路径，缺省为作业目录内 quality-closure.json。准备时冻结要求和路径，不能在续跑中取消。内部候选可供检查，正式 publish 重新核证后才复制到外部。
+正式出图与候选阶段解耦：生成候选阶段使用 `tools/Invoke-PlanDraw.ps1 -Stage candidate`（或 MCP `cad_plan_draw_and_publish` 传 `stage: "candidate"`）；纸面局修与单会话实打使用 `tools/Invoke-PlanLocalRepair.ps1 -PlotCheck`（或 MCP `cad_plan_local_repair`）；正式终核签发使用 `tools/Invoke-PlanReview.ps1 -Final -PublishDirectory <新批次>`（或 MCP `cad_plan_review_final`）。（注：历史参数 `-RequireQualityClosure`、`-QualityClosureReport` 及 `native/controlled_plan.py` 为 `[已退役历史接口，禁止调用]`，禁止向 `Invoke-PlanDraw.ps1` 传入。）内部候选可供检查，正式 `publish` 由三态门禁重新核证后原子推广。
 
 项目要求对照原图实际几何时，在准备任务中用 `source_geometry_proof` 冻结写入前的独立原图读回。质量门禁对照该哈希和最终实际读回，逐幅逐跑核楼梯、逐幅逐框核原图框及图签关联。适用项目的空清单或缺失原生替代保持待处理。
 
@@ -23,7 +23,7 @@ proofs 必须恰有 source-review、independent-readback、printed-review、nati
 
 最终字体恢复后重新核编号实际墨迹；不能沿用改字体前的文字夹点作为120 mm边到字边净距证明。门窗物理夹点和原生类型另与改字前冻结值逐樘核对。门号换侧只按现行碰撞例外，不改门扇或洞口。楼面标高须分别核实际值、尖点归属和字形与文字、轴线、墙柱及家具的净空。房名在这些后段改动之后仍须重新核原房间归属及净空。
 
-门窗号另由 `tools/verify_plan_caption_ink.py` 从同版PDF对应实际SHX字符轮廓，允许一个字符具有多条PDF路径，核完整字符数、唯一位置及全部图幅。采用实际字形和笔宽对其他可打印墨迹验收；原生文字包围框可能小于实际绘制范围，不能单独作为纸面无接触依据。对应失败或纸面净空失败均进入终核未决项，不自动改变原生门号的居中规则。
+门窗号由随包 [caption_clearance_audit.py](../native/caption_clearance_audit.py) 与 [plan_pdf_ink.py](../native/plan_pdf_ink.py) 从同版 PDF 对应实际 SHX 字符轮廓与字形笔宽核完整字符数、唯一位置、120 mm 可见边净距及全部图幅（历史独立脚本 `tools/verify_plan_caption_ink.py` 为 `[已退役历史接口，禁止调用]`）；原生文字包围框可能小于实际绘制范围，不能单独作为纸面无接触依据。对应失败或纸面净空失败均进入终核未决项，不自动改变原生门号的居中规则。
 
 纸面比例、图名和图框文字从 standard.json 的 textProfiles 按用途独立核对；三套强制文字样式仍以 finalTypographyPolicy 为准。受控终核将专用用途失败纳入P04未决，不能只记录到本地计算变量。保持比例，备用版式也先试A3横向再按实际范围升级；选纸成功不代表逐幅实打净空通过。
 

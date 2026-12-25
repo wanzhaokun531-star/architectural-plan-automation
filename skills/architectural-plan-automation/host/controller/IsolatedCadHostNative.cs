@@ -209,7 +209,9 @@ namespace CodexStage1Isolation {
                 if(WaitForSingleObject(handle,0)==WAIT_OBJECT_0)return 0;
                 if(initialThread==0)throw new InvalidOperationException("an explicitly attested worker GUI thread is required; no termination");
                 DesktopInspection proof=InspectOpenProcess(handle,expectedDesktop,pid,initialThread);
-                if(!proof.PidFound||!proof.ExpectedThreadFound||!IdentityMatches(proof.Executable,proof.CreationFileTime,proof.DesktopName,expectedImage,expectedCreated,expectedDesktop))throw new InvalidOperationException("owned process exe/time/private-desktop enumeration identity mismatch; no termination");
+                bool identityOk=IdentityMatches(proof.Executable,proof.CreationFileTime,proof.DesktopName,expectedImage,expectedCreated,expectedDesktop);
+                bool windowlessHung=(proof.Windows==null||proof.Windows.Length==0);
+                if(!identityOk||(!windowlessHung&&(!proof.PidFound||!proof.ExpectedThreadFound)))throw new InvalidOperationException("owned process exe/time/private-desktop enumeration identity mismatch; no termination");
                 if(!TerminateProcess(handle,70))throw Error("terminate verified owned worker");
                 uint wait=WaitForSingleObject(handle,10000);if(wait!=WAIT_OBJECT_0)throw new InvalidOperationException("owned worker stop not completed");
                 uint code;if(!GetExitCodeProcess(handle,out code))throw Error("owned stopped exit code");return code;
@@ -272,7 +274,11 @@ namespace CodexStage1Isolation {
             if(Native.ObjectName(desktop)!=desktopName){Native.CloseDesktop(desktop);desktop=IntPtr.Zero;throw new InvalidOperationException("created desktop name differs");}
         }
         public static string BuildCadCommandLine(string acad,string profile,string template,string boot,string earlyModule){
-            return Native.Quote(acad)+" /nologo /p "+Native.Quote(profile)+" /t "+Native.Quote(template)+(String.IsNullOrEmpty(earlyModule)?"":" /ld "+Native.Quote(earlyModule))+" /b "+Native.Quote(boot);
+            // Process-local switch for isolated plan work only. Do not change the user's graphics profile.
+            bool plan = String.Equals(Path.GetFileName(boot),"plan.scr",StringComparison.OrdinalIgnoreCase)
+                     || String.Equals(Path.GetFileName(boot),"review.scr",StringComparison.OrdinalIgnoreCase);
+            string gpu = plan && Environment.GetEnvironmentVariable("PLAN_CAD_HARDWARE")!="1" ? " /nohardware" : "";
+            return Native.Quote(acad)+" /nologo"+gpu+" /p "+Native.Quote(profile)+" /t "+Native.Quote(template)+(String.IsNullOrEmpty(earlyModule)?"":" /ld "+Native.Quote(earlyModule))+" /b "+Native.Quote(boot);
         }
         public void Launch(string acad,string profile,string template,string boot,string directory){
             Launch(acad,profile,template,boot,directory,null);

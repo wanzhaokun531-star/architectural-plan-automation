@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -28,9 +28,7 @@ public partial class SourcePlan
     }
     static Point3d[] Gr(Entity entity)
     {
-        var p = new Point3dCollection();
-        entity.GetGripPoints(p, new IntegerCollection(), new IntegerCollection());
-        return p.Cast<Point3d>().ToArray();
+        return PlanTextProperties.ReadGrips(entity);
     }
     static Point3d Pt(double[] v) { return new Point3d(v[0],v[1],0); }
     static double[] XYZ(Point3d p) { return new[] {p.X,p.Y,p.Z}; }
@@ -41,24 +39,26 @@ public partial class SourcePlan
         var m=e as MText;
         return m==null ? "" : m.Text;
     }
-    static object Part(Entity e,int depth)
+    static object Part(Entity e,int depth,Transaction tx,bool parentVisible)
     {
         var r=new Dictionary<string,object>{{"type",e.GetRXClass().Name},{"value",Glyph(e)}};
+        var id=e.LayerId;
+        var layer=id.IsNull?null:tx.GetObject(id,OpenMode.ForRead) as LayerTableRecord;
+        bool visible=parentVisible && e.Visible && (layer==null || (!layer.IsOff && !layer.IsFrozen && layer.IsPlottable));
+        r["visibleForPlot"]=visible;
         var dim=e as Dimension;
         if(dim!=null){
-            var db=e.Database??Autodesk.AutoCAD.DatabaseServices.HostApplicationServices.WorkingDatabase;
-            using(var d=dim.GetDimstyleData())using(var tr=db.TransactionManager.StartTransaction()){
-                var style=(TextStyleTableRecord)tr.GetObject(d.Dimtxsty,OpenMode.ForRead);
-                r["dimensionFont"]=new{style=style.Name,font=style.FileName,big=style.BigFontFileName,height=d.Dimtxt*d.Dimscale,width=style.XScale};
+            using(var d=dim.GetDimstyleData()){
+                if(!d.Dimtxsty.IsNull){
+                    var style=(TextStyleTableRecord)tx.GetObject(d.Dimtxsty,OpenMode.ForRead);
+                    r["dimensionFont"]=new{style=style.Name,font=style.FileName,big=style.BigFontFileName,height=d.Dimtxt*d.Dimscale,width=style.XScale};
+                }
             }
             return r;
         }
         var line=e as Line;
         if(line!=null){r["a"]=XYZ(line.StartPoint);r["b"]=XYZ(line.EndPoint);}
-        var pl=e as Polyline;
-        if(pl!=null){r["vertices"]=Enumerable.Range(0,pl.NumberOfVertices).Select(i=>XYZ(pl.GetPoint3dAt(i))).ToArray();r["closed"]=pl.Closed;}
-        var circ=e as Circle;
-        if(circ!=null) r["center"]=XYZ(circ.Center);
+        PhysicalCurves.Read(e,r);
         var t=e as DBText;
         if(t!=null){r["height"]=t.Height;r["width"]=t.WidthFactor;r["position"]=XYZ(t.Position);r["style"]=t.TextStyleName;}
         var mt=e as MText;
@@ -81,11 +81,12 @@ public partial class SourcePlan
                 r["dynamicProperties"]=dyn;
             }
         }
-        if(depth<2 && (e.GetRXClass().Name=="TDbDimension2" || !(e is Curve || e is Hatch || e is Solid || e is Face || e is DBText || e is MText))){
+        if(depth>=8 && (br!=null || e.GetRXClass().Name=="TDbColumn"))r["incomplete"]=true;
+        if((depth<2 || (depth<8 && (br!=null || e.GetRXClass().Name=="TDbColumn"))) && (e.GetRXClass().Name=="TDbDimension2" || !(e is Curve || e is Hatch || e is Solid || e is Face || e is DBText || e is MText))){
             using(var kids=new DBObjectCollection()){
                 try{e.Explode(kids);}catch(Autodesk.AutoCAD.Runtime.Exception ex){r["explodeStatus"]=ex.ErrorStatus.ToString();return r;}
                 var p=new List<object>();
-                foreach(DBObject ob in kids)using(ob){if(ob is Entity)p.Add(Part((Entity)ob,depth+1));}
+                foreach(DBObject ob in kids)using(ob){if(ob is Entity)p.Add(Part((Entity)ob,depth+1,tx,visible));}
                 r["children"]=p;
             }
         }
@@ -99,7 +100,31 @@ public partial class SourcePlan
                 var e=Ent(tx,id,false);var type=e.GetRXClass().Name;
                 if(!handles.Contains(e.Handle.ToString()) && !(all && type=="TDbSymbElevation"))continue;
                 var lr=(LayerTableRecord)tx.GetObject(e.LayerId,OpenMode.ForRead);
-                var row=new Dictionary<string,object>{{"layer",e.Layer},{"layerACI",lr.Color.ColorIndex},{"aci",e.ColorIndex},{"handle",e.Handle.ToString()},{"type",type},{"geometry",Part(e,0)}};
+                var row=new Dictionary<string,object>{{"layer",e.Layer},{"layerACI",lr.Color.ColorIndex},{"aci",e.ColorIndex},{"handle",e.Handle.ToString()},{"type",type},{"geometry",Part(e,0,tx,true)}};
+                if(type=="TDbWall"){
+                    try{
+                        var wall=e.AcadObject;
+                        double wh,wb,wl,wr,wt;
+                        string wUsage,wEnUsage,wEntName,wStyle;
+                        if(PlanTextProperties.TryGetNumber(wall,"Height",out wh))row["wallHeight"]=wh;
+                        if(PlanTextProperties.TryGetNumber(wall,"Elevation",out wb))row["wallBase"]=wb;
+                        if(PlanTextProperties.TryGetNumber(wall,"LeftWidth",out wl))row["wallLeft"]=wl;
+                        if(PlanTextProperties.TryGetNumber(wall,"RightWidth",out wr))row["wallRight"]=wr;
+                        if(PlanTextProperties.TryGetNumber(wall,"TotalWidth",out wt))row["wallTotalWidth"]=wt;
+                        if(PlanTextProperties.TryGetString(wall,"Usage",out wUsage))row["wallUsage"]=wUsage;
+                        if(PlanTextProperties.TryGetString(wall,"EnUsage",out wEnUsage))row["wallEnUsage"]=wEnUsage;
+                        if(PlanTextProperties.TryGetString(wall,"EntityName",out wEntName))row["wallEntityName"]=wEntName;
+                        if(PlanTextProperties.TryGetString(wall,"Style",out wStyle))row["wallStyle"]=wStyle;
+                    }catch(System.Exception){}
+                    var wallCurve=e as Curve;
+                    if(wallCurve!=null){
+                        try{
+                            var ws=wallCurve.StartPoint; var we=wallCurve.EndPoint;
+                            row["wallStart"]=new[]{ws.X,ws.Y};
+                            row["wallEnd"]=new[]{we.X,we.Y};
+                        }catch(Autodesk.AutoCAD.Runtime.Exception){}
+                    }
+                }
                 var br=e as BlockReference;
                 if(br!=null){
                     row["blockName"]=br.Name;
@@ -152,21 +177,36 @@ public partial class SourcePlan
         var stairs = new Dictionary<string, object>();
         foreach (var h in handles)
         {
-            bool businessObject = false, stair = false, multi = false;
+            bool businessObject = false, stair = false, multi = false, rxNameArc=false;
             using (var tx = doc.Database.TransactionManager.StartTransaction())
             {
                 var e = Ent(tx, Id(doc.Database, h), false);
                 var rxName = e.GetRXClass().Name;
-                businessObject = rxName == "TDbOpening" || rxName == "TDbRectStair" || rxName == "TDbMultiStair" || (!all && rxName == "TDbDimension2");
+                rxNameArc=rxName=="TDbArcStair";
+                businessObject = rxNameArc || PlanTextProperties.IsOpening(rxName) || rxName == "TDbRectStair" || rxName == "TDbMultiStair" || (!all && rxName == "TDbDimension2");
                 stair = rxName == "TDbRectStair";
                 multi = rxName == "TDbMultiStair";
             }
             if (businessObject) ListProperties(doc, Id(doc.Database, h), Path.Combine(dir, "list-" + h + ".txt"));
-            if (stair)
+            if (stair || rxNameArc)
             {
+                // Inspect on the disposable work document. Never persist a precision change.
+                var db = doc.Database;
+                var originalPrecision = db.Luprec;
+                try {
+                    db.Luprec = 8;
+                    if (db.Luprec == 8)
+                        ListProperties(doc,Id(db,h),Path.Combine(dir,"list-precise-"+h+".txt"));
+                } finally {
+                    db.Luprec = originalPrecision;
+                }
+                if(rxNameArc)continue;
                 Dictionary<string, string> fields;
-                T20DoubleFlight.ReadOrApply(doc, Id(doc.Database, h), false, 0, 0, 0, 0, 0, 0, 0, "", "", out fields);
+                T20DoubleFlight.ReadOrApply(doc, Id(doc.Database, h), false, 0, 0, 0, 0, 0, 0, 0, "", "", out fields,
+                    panel => File.WriteAllText(Path.Combine(dir,"stair-controls-"+h+".json"), Json().Serialize(ControlReport(panel))));
                 stairs[h] = fields;
+                fields["sourcePrecision"] = originalPrecision.ToString();
+                fields["restoredPrecision"] = db.Luprec.ToString();
             }
             if (multi) stairs[h] = ReadOnlyStairForm(doc, Id(doc.Database, h));
         }

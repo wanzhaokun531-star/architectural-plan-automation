@@ -23,10 +23,12 @@
 
 ## 二、图名与建筑面积标注（与 `S01` 严守分界）
 
+项目编号未核定且现用图签缺少该栏时，在 `constructionDepth.titleAndArea.sheets[]` 的对应布局填写 `pendingProjectCodeCell`，其中 `value` 为“待核”，`blankBox` 为经原图核实的纸空间空白范围 `[左, 下, 右, 上]`（mm）。写入后复核新栏及原有设计号、图号。登记“待核”的图纸按遗留项签发规则处理。
+
 1. **严守 `S01`**：房间内部依然禁止出现任何房间面积文字及混排面积段。
 2. **图名与 `S06` 建筑面积**：
-   - 四幅（或各层）图名使用天正图名对象（图名字高 `5.0 mm`、比例 `3.5 mm`，自带下划线）；
-   - 图名下方按需要采用黑体 `3.5 mm` 天正文字 + 上标 `㎡` 标注本层、主体、附属及总建筑面积（屋顶平面仅标图名与比例）。
+   - 四幅（或各层）图名使用天正国标图名对象（图名及比例均用 -宋体、间距系数 0.60，图名字高 `5.0 mm`、比例 `3.5 mm`，自带下划线）；
+   - 图名下方按需要按 P05 采用 FY_HZ 纸面 4.0 mm、宽 0.7 的天正文字 + 上标 `㎡` 标注本层、主体、附属及总建筑面积（屋顶平面仅标图名与比例）。
 3. **图名与图签「图纸名称」同名强校**：
    - 每张图纸图面图名（如`一层建筑平面图`或`一层平面图`）与右侧图签栏「图纸名称」**必须字面 100% 一致**，终核直接拦截一字之差（如`一层平面图` vs `一层建筑平面图`）。
 
@@ -61,7 +63,7 @@
    - 室外台阶方向箭头（`上`）与 **`N ≥ 2` 级踢面引注 “砖砌踏步，×等分高”** 必须采用随包 [native-step-symbols.dwg](../assets/native-step-symbols.dwg) 的**天正原生对象（`TDbSymbArrow` + `TDbSymbMultiLeader`，归 `DIM_SYMB` ACI 3）**，禁止使用普通多段线与单行文字替身；依据规则 `C03`，上平台承接最后一级，平台外踏面数 `treadLines = N - 1`；
    - **局部细部尺寸比例与定长界线**：室外台阶局部尺寸（台阶宽 `widthMM`、踏面宽 `treadWidthMM`、平台进深 `landingDepthMM`）与门廊柱截面尺寸（`column-width` / `column-depth`）统一采用 **比例 `1:75`、定长尺寸界线 `500 mm`**（`scale: 75, fixedExtLen: 500`）；
    - **室外地坪标高（如 `-0.450`）**：优先放置于建筑外轮廓近旁无文字、无尺寸、无踏步干扰的开阔留白区，以图面美观整洁为主；
-   - **外围第三道洞口尺寸**：有门窗开间的第三道洞口标注合并为**连续不断开的单一 `TDbDimension2` 整链**，不得在中间轴线断开（无门窗开间不拉第三道）；
+   - **外围第三道洞口尺寸**：有门窗开间的第三道洞口标注合并为**连续不断开的单一 `TDbDimension2` 整链**，按 D24 在承担定位的有效共用轴增加分段测站，保持同一可编辑整链（无门窗开间不拉第三道）；
    - **`N = 1` 单级踏步**：仅标原生 `TDbSymbArrow` **“上”**，禁止写“一等分高”；
    - **坡道**：单独以坡道符号与“上”表达，不套用砖砌踏步文字；非砖砌构造按项目资料覆盖。
 
@@ -78,13 +80,13 @@
    - 同根立管跨层对齐容差 `≤ 20 mm`（转折错位须另附依据），且严禁与门窗洞、柱或入口冲突。
 3. **SU 屋顶正投影四类全核与待决项闭环**：
    - 终审强制要求明确 `roofSuOverlay.hasSuModel`（`true`/`false`，禁止留 `null`）；存在 SU 模型（`hasSuModel = true`）时，屋顶平面必须完成顶视正投影叠合核对并登记 **主屋面、偏屋低屋面、栏顶/女儿墙、下层可见投影** 四类全覆盖（缺项触发 `roof-su-overlay-incomplete`）；
-   - [plan_construction_depth.py](../native/plan_construction_depth.py) 结合同版 PDF 与视口参数检查所有新增标注（`Y1~Yn`、`1:2`/`1%`/`2%`、`PD1~PD3`、`KD1~KD3`、外机框、踏步引注、楼面标高与门窗编号），按最小纸面净距（默认 `minClearanceMM = 1.0 mm`）拦截压线、压字或紧贴冲突；所有 `pendingItems`（如檐沟纵坡、雨水口、三层墙顶衔接、未定 `PD2`）由终审自动导出 `construction-depth-pending.csv` 并写入 `同版核对单.txt`。
+   - [plan_construction_depth.py](../native/plan_construction_depth.py) 结合同版 PDF 与视口参数检查所有新增标注（`Y1~Yn`、`1:2`/`1%`/`2%`、`PD1~PD3`、`KD1~KD3`、外机框、踏步引注、楼面标高与门窗编号），按最小纸面净距（默认 `minClearanceMM = 1.0 mm`）记录压线、压字或紧贴报警。按[实际出图可读性分级](acceptance.md)判断处置。自动检查与实际分级分别保存，保留未放行状态；所有 `pendingItems`（如檐沟纵坡、雨水口、三层墙顶衔接、未定 `PD2`）由终审自动导出 `construction-depth-pending.csv` 并写入 `同版核对单.txt`。
 
 ---
 
 ## 六、`review-basis.json` 中 `constructionDepth` 机读配置与自动出图闭合
 
-`plan-intake` 生成的 `review-basis-draft.json` 已内置以下结构骨架，请在集中确认后补全具体条目。`Invoke-PlanDraw.ps1` 会通过 `plan_construction_depth.build_plan_fragment` 在写图前执行快速校验（拦截反坡、断号 `Y#`、`C03` 踏面数错误、门垛/外墙厚缺失及图名/图签不一致），并经 [NativeConstructionDepth.cs](../native/source_plan/NativeConstructionDepth.cs) 在模型空间生成 `PD1~PD3`、楼梯上下行、砖砌踏步、坡向箭头与 `Y1..Yn` 立管，按模型与布局双可见要求生成三栏底栏（与图框图签独立可选取）、`A-表格` (ACI 50)、原公司图签及 `3.5 mm` 黑体面积指标；`Invoke-PlanReview.ps1 -Final` 默认严格执行 `constructionDepth` 全项复核与图面交叉检查（仅已登记分流项目或显式 `allowLegacyNoConstructionDepth=true` 的旧测试可豁免）：
+`plan-intake` 生成的 `review-basis-draft.json` 已内置以下结构骨架，请在集中确认后补全具体条目。`Invoke-PlanDraw.ps1` 会通过 `plan_construction_depth.build_plan_fragment` 在写图前执行快速校验（拦截反坡、断号 `Y#`、`C03` 踏面数错误、门垛/外墙厚缺失及图名/图签不一致），并经 [NativeConstructionDepth.cs](../native/source_plan/NativeConstructionDepth.cs) 在模型空间生成 `PD1~PD3`、楼梯上下行、砖砌踏步、坡向箭头与 `Y1..Yn` 立管，按模型与布局双可见要求生成三栏底栏（与图框图签独立可选取）、`A-表格` (ACI 50)、原公司图签及 `3.5 mm` 黑体面积指标；`Invoke-PlanReview.ps1 -Final` 默认严格执行 `constructionDepth` 全项复核与图面交叉检查（只有与本次发行锁、已登记历史运行树和冻结依据一致的历史复现可豁免；使用当前引擎直接生成时须逐项核实）：
 
 ```json
 "constructionDepth": {

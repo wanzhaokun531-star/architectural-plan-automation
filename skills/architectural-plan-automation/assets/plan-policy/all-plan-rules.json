@@ -1,6 +1,6 @@
 {
   "schema": "bcp.plan-consolidated-rules.v1",
-  "effectiveDate": "2026-11-29",
+  "effectiveDate": "2026-12-24",
   "title": "建筑施工图平面自动化通用规则",
   "scope": "仅建筑施工图平面自动化规则、图纸修订与插件验收；本插件不包含立面或剖面功能。",
   "authority": "用户要求将前面所有提出的问题写入规则；按最新明确确认覆盖冲突旧条款。",
@@ -276,7 +276,10 @@
       "rule": "原生墙柱、块和普通轮廓均按可验证构件关系判读。普通闭合多段线须结合真实截面、原轴、相接构件或项目确认方可纳入柱；图层名只作线索。相邻外墙轴不能承担定位的柱保留独立轴。逐根记录原轴对应的新逻辑轴、降为无号定位或退出的依据。定位不明时逐轴列所缺依据，可靠原表达留在原件及源台账。深化副本中的旧对象按 A26 退出。",
       "execution": {
         "action": "axis-source-service-readback",
-        "reviewedTextSHA256": "F09B0808E6FD3AFB0135E354BFE43A5EF197A6DC0CC1F956634355D575F9018C"
+        "reviewedTextSHA256": "F09B0808E6FD3AFB0135E354BFE43A5EF197A6DC0CC1F956634355D575F9018C",
+        "skillAudit": "columns",
+        "skillTextSHA256": "A0FFEF74BD510EB0E5092C2A4E8E8317FD14CACC3A06296AB773AA1211AB0DF4",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -321,7 +324,10 @@
       "execution": {
         "action": "template-rule-pending-runtime",
         "reviewedTextSHA256": "A9DD8942FA52261F48C630B43E2B5E3FBB79613436F2F183F29B01A00EB2282F",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "axis",
+        "skillTextSHA256": "50F4218C1D09EAEFB8972CAA444433AF74DC30B29CAD00C3A202DEF623329A8D",
+        "skillCheckScope": "evidence-only"
       },
       "section": "02 轴网选取与编号",
       "rule": "轴号只能从确认的平面标注.dwg复制真实TDbAxisLabelSet及依赖定义，再按本项目真实轴位拉伸原生夹点、定位并写入业务编号。保持原生圈内适配、字体和内部颜色，不能按书面统一字高覆盖实际样件。先登记原轴位、编号及各侧关系，在工作副本删除已确认旧轴号、散线圆字及专用引线。整图深化按 A26 删除全部已识别源轴实体并依据有效测站重建；仅作局部轴号修订时保留有效独立轴线与测站。相关旧样式先恢复天正默认初始化，再导入模板完整定义。项目同名样式不得覆盖模板。底侧存在应显示1号轴时照常补号；不能用普通圆字、块或组冒充，保存重开核实际来源、关联及可编辑性。"
@@ -339,7 +345,10 @@
       "id": "A09",
       "execution": {
         "action": "axis-line-readback",
-        "reviewedTextSHA256": "5EAE55E5B249DA56F685224919B0A4F07DA6A2A4402AA044C5AF9B4EB1D3B262"
+        "reviewedTextSHA256": "5EAE55E5B249DA56F685224919B0A4F07DA6A2A4402AA044C5AF9B4EB1D3B262",
+        "skillAudit": "axis",
+        "skillTextSHA256": "67BB2737933182E72E3DF3BC04F2486FD9C767B6BE3F943E95AD064724617497",
+        "skillCheckScope": "evidence-only"
       },
       "section": "03 轴线表达与外围排布距离",
       "rule": "逐轴先确定服务构件、角色和有效表达起止范围，区分主轴、主体墙轴、门廊或阳台柱轴、局部定位轴。主轴在自身已确认范围内连续，不因门洞、局部无墙、家具或轴圈隐藏产生内部缺段；有轴号或已设轴不等于必须按整栋包围框贯通。门廊柱轴和局部轴按各自定位范围表达。缺少新增主梁资料不截断既定有效主轴，连续绘轴也不认定或生成主梁；单根范围不明时在原图和台账保留可靠依据，列该轴待核对，不默认全图拉满或全部截短。"
@@ -446,7 +455,10 @@
       "rule": "先按原 DWG 的实际构件及已核实的层间配准，判断上下层是否为同一组对应柱。同组对应柱共用一条逻辑轴。两层均有承担该组定位的有效墙且墙中线错开时，取同组柱有有效定位墙的最下层墙中线。首层与二层均有有效定位墙时取首层实际墙中线，二层及其他适用图幅沿用同一实际轴位和统一轴号。仅一层有有效定位墙时取该墙实际中线。各层墙柱保持原位和截面，墙的必要局部偏距按共用轴至实际墙中线量取，柱的必要局部定位按 D28 取点。经核实无跨层共同柱、两根柱各自独立定位且轴位不同时，分别按各自实际定位依据设轴并编号，按各自服务范围表达。对证实属于该组的旧柱轴及附加号建立新共轴对应关系；源实体按 A26 退出。共轴与分轴均逐层逐侧核有效测站，复核外围前两道首末一致和分段闭合。对应关系、配准或定位基准不明时，在源台账保留可靠原表达并逐组列待确认。",
       "execution": {
         "action": "source-bound-axis-details",
-        "reviewedTextSHA256": "00C364BAAF1B1EA403081DDB87C07AD661FA35D0BCEA0F36454AC66F28676E63"
+        "reviewedTextSHA256": "00C364BAAF1B1EA403081DDB87C07AD661FA35D0BCEA0F36454AC66F28676E63",
+        "skillAudit": "columns",
+        "skillTextSHA256": "83E3C0A8327DE1F914F5CE8AA8BB5348768EC06DE615C0644A1B242C39B6B99F",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -455,7 +467,10 @@
       "rule": "逐轴复核旧轴号及曾降为无号定位线的轴。按本项目原图、用户确认、实际墙柱截面及层间配准确定服务对象、轴位和各侧范围。柱须查模型空间和已核实构件块中的可见子对象，按块变换还原实际柱截面与柱心。仍服务独立柱、主要墙体或其他有效定位构件的轴恢复正式轴线及轴号，并将实际测站纳入适用侧尺寸链。主体柱和仅单层存在的门廊柱明确各自独立定位时，按各自实际柱中线分别设轴和编号，门廊柱轴只在有定位用途的图幅表达。确属局部辅助定位的可保留无号，记录具体用途及测站。屋面按 A29 核实实际檐边、相关构件及层间投影后，逐幅逐侧判定原轴的定位用途。本幅或本侧仍有定位用途时，保留有效服务线段和尺寸测站，并按 A20、A21 等处理轴圈及专用引线。本幅有效轴若符合 A21 的 J 型，退空侧可保留同号参考圈，线段和测站按实际定位用途独立核定。确认本幅无定位用途，或该侧同时无定位及参考表达用途时，撤出该处轴圈、专用引线、无效轴线段和尺寸测站，按 D27 用剩余有效轴重算外围前两道。逐条核与退出轴相关的局部檐口尺寸，有可靠替代轴时按新测点实测，依据不足时列待确认。其他图幅有效的轴线、测站及编号照常保留，旧号释放按 A26 核全楼有效引用。旧号与现有轴冲突时按全楼逻辑轴表统一编号，并复核各幅对应关系。构件截面、边段归属或服务关系不明时，逐轴记录图幅、侧别、实际轴位、所缺依据和受影响尺寸，在源台账保留有依据的原表达，继续处理可独立确认项；深化副本的旧轴线及专用标注按 A26 退出。",
       "execution": {
         "action": "axis-source-service-readback",
-        "reviewedTextSHA256": "447EEFBA2CC9CBB2CCD3831E914834068F41555C8BB891DA8E43365F959AE81A"
+        "reviewedTextSHA256": "447EEFBA2CC9CBB2CCD3831E914834068F41555C8BB891DA8E43365F959AE81A",
+        "skillAudit": "axis",
+        "skillTextSHA256": "C76A4420C1062D5A9B1A1F02B158032035A294D1ABE5061C42940D243FF14F01",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -510,7 +525,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "7667CF27E1D8B2EB49B687F78770A488FA59A8FAA418A4999095F5E04C4338C2",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "perimeter",
+        "skillTextSHA256": "7667CF27E1D8B2EB49B687F78770A488FA59A8FAA418A4999095F5E04C4338C2",
+        "skillCheckScope": "evidence-only"
       },
       "section": "04 外围尺寸内容与端点",
       "rule": "外围第三道连续标实际门窗洞口宽及必要墙段定位，取消轴至外墙外边的补充端腿。按实际洞口、应标门垛净宽及必要定位取点。室内门窗定位尺寸按 D23 取消。省标按构件用途和实测关系判断，数值相同或尺寸较短不能单独作为依据。"
@@ -577,7 +595,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "724A54E559F30D3B0A83D5C3FAE790210F2D37773E07CC47258BDE8BD8223E61",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "indoor",
+        "skillTextSHA256": "724A54E559F30D3B0A83D5C3FAE790210F2D37773E07CC47258BDE8BD8223E61",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -587,7 +608,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "D12C63AE7093F30121FF996A5DFEE1B18ECD1388B074CA1FEE0CB887344447DA",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "indoor",
+        "skillTextSHA256": "D12C63AE7093F30121FF996A5DFEE1B18ECD1388B074CA1FEE0CB887344447DA",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -606,7 +630,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "CF58E18828C59985AB672DEB0528C149AF651E10DF6BF27C55E91812DAED515A",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "indoor",
+        "skillTextSHA256": "CF58E18828C59985AB672DEB0528C149AF651E10DF6BF27C55E91812DAED515A",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -616,7 +643,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "2F0464EEC9ADF9A4869716E95DE0158BDC33ECA9648E9F84CF6FDCE3345A9BBF",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "indoor",
+        "skillTextSHA256": "2F0464EEC9ADF9A4869716E95DE0158BDC33ECA9648E9F84CF6FDCE3345A9BBF",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -624,7 +654,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "B20472706EF54CA82108B69E41CD17F16BB446AF1E42F9C312A178E611ACEDBE",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "B20472706EF54CA82108B69E41CD17F16BB446AF1E42F9C312A178E611ACEDBE",
+        "skillCheckScope": "evidence-only"
       },
       "section": "05 内部尺寸与避让",
       "rule": "平面尺寸文字不使用引导线；同一尺寸链文字统一在同侧，水平尺寸默认在线上方、竖向尺寸默认在线左侧，短尺寸不得为避让自动翻到相反侧。可在同侧沿线调整或错开文字；室外局部链必要时优先调整基线和界线可见长度，避开门窗编号、墙线、开启弧、房名及其他文字。外围仍保持既定排布间距，测站与真实测值不因避让改变。尺寸界线允许正常交叉；普通说明的必要引线不受本条禁止。外围短段先从有效字框及本道、相邻道尺寸界线的实际可见线段求可用位置。优先试排单段，位置不足时将相邻短段数字作为一组在同侧错开。核文字与原测段对应、无引线、原测点、实测值及既定基线间距。"
@@ -654,7 +687,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "C7B60B3706BE8DB86388CAB8ED7EDF3C8AB44D1D2F4987E3734C853159CEE0F2",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "stairs",
+        "skillTextSHA256": "C7B60B3706BE8DB86388CAB8ED7EDF3C8AB44D1D2F4987E3734C853159CEE0F2",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -664,7 +700,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "BD3FB25FFDE350F5E85C25EF5986BD8748106694BAE526DEA6D38ADA4392ACD7",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "indoor",
+        "skillTextSHA256": "BD3FB25FFDE350F5E85C25EF5986BD8748106694BAE526DEA6D38ADA4392ACD7",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -674,7 +713,10 @@
       "execution": {
         "action": "template-rule-pending-runtime",
         "reviewedTextSHA256": "F6AFFE7C2A4FBF6B3E7F52CBF8895236D53C73B27B578C11D35049BC29140A5D",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "F6AFFE7C2A4FBF6B3E7F52CBF8895236D53C73B27B578C11D35049BC29140A5D",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -695,7 +737,9 @@
       "id": "D24",
       "execution": {
         "action": "opening-stations",
-        "reviewedTextSHA256": "357B964B7AE9DB9CAE677B2636B909BAD140F194FE2258713FA2AA41248FC036"
+        "reviewedTextSHA256": "D95BEAF2190CDD51F73302DF8874BB4F1207FC615A4200CD0A9F64731A75C8C7",
+        "skillAudit": "perimeter",
+        "skillTextSHA256": "D95BEAF2190CDD51F73302DF8874BB4F1207FC615A4200CD0A9F64731A75C8C7"
       },
       "section": "04 外围尺寸内容与端点",
       "rule": "含洞口的局部第三道连续链须补齐至相邻第二道的有效轴线测站，以洞口及必要墙段完成定位闭合；这里指测站边界，不是把尺寸基线物理接到第二道基线上。无洞口完整墙段仍可省无必要细分，不将第三道机械延长贯穿整幅，也不恢复轴至墙外边的补充端腿。 含洞口的跨开间连续链，应在承担洞口定位的有效共用轴处分段。取点先核实际墙体连续性、真实洞口边和构造交接。等厚共线墙的 CAD 对象拼接点缺少实际定位用途时不得入链。真实洞口边和必要的构造转折即使紧邻轴线也应保留，严禁按距离吸附。内退墙或屋面局部链就近标注并按实际服务轴分段，无法建立对应时逐处列出所缺依据。按图幅、侧别、用途和实际测站对账源尺寸、局部链及新链；即使旧链只覆盖一部分立边、不同基线、方向相反或已换样式，重叠测段的同用途第三道只保留一次。有独立定位用途的台阶、平台和构件尺寸另列用途及测点。套模板前清理被替代的链和专用描线，独立重开再逐侧查重。"
@@ -707,7 +751,10 @@
       "execution": {
         "action": "template-rule-pending-runtime",
         "reviewedTextSHA256": "87B98F1DE542965782CD644AFB27D73F82DD5B8110D87FC9C16C0ACF6E236337",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "perimeter",
+        "skillTextSHA256": "F20E66CB26C0BED26A627352C1A81B159EC1D591016CE89B5B1C3E65A4974B91",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -715,7 +762,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "1F0E967E699E822067931BC4BF3AAFD9045BA1E5EF621316ECB91AE43D58A69E",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "indoor",
+        "skillTextSHA256": "1F0E967E699E822067931BC4BF3AAFD9045BA1E5EF621316ECB91AE43D58A69E",
+        "skillCheckScope": "evidence-only"
       },
       "section": "05 内部尺寸与避让",
       "rule": "返修前先按 D23 判定尺寸用途。已确认的室内尺寸直接退出，跳过模板替换、联合排版、短段返修和补标。外围及室外应标链按 D17 核净空。混合表达按测段用途对账，保留应标测站。"
@@ -725,7 +775,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "3F7113911ABB267CAB35306D8B544CA3019479AAC068B62168CE44D5A38CCAE0",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "3F7113911ABB267CAB35306D8B544CA3019479AAC068B62168CE44D5A38CCAE0",
+        "skillCheckScope": "evidence-only"
       },
       "section": "05 内部尺寸与避让",
       "rule": "先按 D23 分清用途。应标的普通旋转或斜投影尺寸按 D30 以原测点、投影方向和实测值重建并核对原生链。已识别室内投影尺寸直接退出。无法可靠归类或替换的逐项按 P06 记录。"
@@ -735,9 +788,11 @@
       "section": "05 内部尺寸与避让",
       "rule": "先按 D23 核测量用途，室内尺寸退出并登记有据省标，只有应标尺寸进入模板复制流程。成图尺寸只允许从确认的平面标注.dwg复制真实TDbDimension2，再通过原生夹点或公开原生接口拉伸到当前项目真实测点；不从零造样式、不复用原项目尺寸、不用散线文字或普通块替代。逐项登记源图模型、布局、块、嵌套块和炸开线文尺寸的测点、测值及用途，然后在工作副本删除已识别旧尺寸及专用描线，清理旧尺寸样式引用，相关定义先恢复天正默认初始化，再导入模板全部依赖定义。共享定义先分离，保护其他用途对象。复制时模板定义优先，禁止目标同名即忽略模板，后续源构件导入及返修也不得覆盖。连续分段只用经验证的原生节点编辑保持整体链，不能改显示文字伪造实测值。模板中的位置、长度和测站数量不是项目常数。独立重开逐段核模板来源、实际定义、原测点、实测值和旧对象退出；无法可靠替换的逐项记缺项及原因，按P06继续独立项，不回退旧样式。原尺寸先按用途和测站与新建清单对账；旧第三道不以整侧跨度作为识别条件。重叠的同用途测站先归并，再输出模板原生链。",
       "execution": {
-        "action": "scope-policy-pending-runtime",
+        "action": "template-dimension-clone",
         "reviewedTextSHA256": "AE4EAA246E7E4EEFCE554DB730970215F7E0981BA7CBFF5EC4629F60770416B5",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "AE4EAA246E7E4EEFCE554DB730970215F7E0981BA7CBFF5EC4629F60770416B5"
       }
     },
     {
@@ -747,7 +802,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "EC7650B99BDCD91408073AA26BE3740D45ABCEFAF4B4F840EBC66D69D8F16A51",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "columns",
+        "skillTextSHA256": "EC7650B99BDCD91408073AA26BE3740D45ABCEFAF4B4F840EBC66D69D8F16A51",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -811,7 +869,10 @@
       "execution": {
         "action": "opening-caption-readback",
         "reviewedTextSHA256": "0904DD08A7E5F803DB9DCF4B6BA52CEE31CA2CE08AA8592906765AFA5561E610",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "openings",
+        "skillTextSHA256": "BD7B97F7119A7414322E0CFD1213F6FBFCE6FECABD67A10CA382A9492F460571",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -848,7 +909,10 @@
       "execution": {
         "action": "opening-caption-readback",
         "reviewedTextSHA256": "C4F68450E726BB1552C58F77EB1C1CB0F4685488ADADF5CB49187A7083938942",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "openings",
+        "skillTextSHA256": "0480DAC17EB77C3CF50D019B0A3C6FA03171BB718C2B340D9826F0C7388E18AC",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -926,10 +990,13 @@
     {
       "id": "L06",
       "section": "08 门窗编号位置与文字排布",
-      "rule": "深化标注先按现行规则落实尺寸链、轴圈及门窗自身编号的有效样式、字体、字高、数量、道次、测站和图层。原图已有文字与上述标注发生实际碰撞时，优先在原属房间、构件、边段或图幅的附近移原字，保留原文、语义、关联关系和适用的文字样式。房名保持与原空间对应，图名与下方说明作为同组排版。已绑定的文字按原生对象的允许方式调整，逐项核文字与原对象或位置仍可回溯。可靠文字无碰撞时保持原位。按实际字框及可见线迹复验。安全调整仍无法避让的逐处按 P06 记录。",
+      "rule": "纸面碰撞分级适用于所有建筑平面项目的新生成、修订、局部返修、复核及签发前核图。按实际出图比例逐幅核对同版实打的可读性和对应关系。字框相交、最小净距提示或报警数量只用于定位，不单独判定必须返修，不以碰撞清零为目标。第1级必须修正。文字互相遮挡、数字难辨或标注产生歧义。优先消除误读，保留原意和真实测点，修后独立重开并复验同版实打。第2级建议优化。粗墙线、家具轮廓等明显干扰文字，但仍可准确辨读且无歧义。在不损害定位、关联和周边可读性的前提下就近优化。第3级允许保留。绿化、陈设、建筑细线等背景图元与文字轻微交叉，同版实打仍清晰可读且无歧义。可保持原位，记录图幅、对象、实打依据和保留理由。以最严重的实际影响定级，不按图层名称直接放行。缺少同版实打或不能确认时列待核。不为清零随意移动门窗编号、设备或删除原线。保留原始报警，区分同一位置的重复记录与实际需改项。分级不替代其他强制规则、验收和签发授权。深化标注先按现行规则落实尺寸链、轴圈及门窗自身编号的有效样式、字体、字高、数量、道次、测站和图层。经分级需调整原图已有文字时，优先在原属房间、构件、边段或图幅的附近移原字，保留原文、语义、关联关系和适用的文字样式。房名保持与原空间对应，图名与下方说明作为同组排版。已绑定的文字按原生对象的允许方式调整，逐项核文字与原对象或位置仍可回溯。可靠文字无碰撞时保持原位。按实际字框及可见线迹复验。需修正而安全调整仍无法解决的逐处按 P06 记录。相邻三樘门号联合试排，中心限制在各自洞口范围，保持开启方向和可见边净距。三号之间按纸面至少 1 mm 核实，逐对复查，不能仅按文字未相交放行。门窗编号与轴线的模型、实打和规则摘要按图幅、视口、对象、字框及笔画归并。仅限已核同版纸面单一细竖轴线，逐字符矢量轮廓齐全、位置匹配，扣除两侧半线宽后与各字符净距均超过0.10 mm时可记录三级保留。缺证、墨迹接触或其他冲突继续核查，保存原记录和净距，不免除其他独立错误。",
       "execution": {
         "action": "plan-names",
-        "reviewedTextSHA256": "76E7819CE9A23256CCB146D6DFDC94DF90A50095F40B521B59D404DBDFD02F94"
+        "reviewedTextSHA256": "596910B1B5F662E460A7CE3E1CE194D13BA6682D7B6D79822C171A853E00540B",
+        "skillAudit": "collision",
+        "skillTextSHA256": "596910B1B5F662E460A7CE3E1CE194D13BA6682D7B6D79822C171A853E00540B",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -944,14 +1011,14 @@
     {
       "id": "L08",
       "section": "08 门窗编号位置与文字排布",
-      "rule": "门窗自身编号在所有项目按通用强制要求执行，编号文字样式统一为 _TCH_WINDOW，纸面名义字高统一为 3.0 mm。主字体simplex.shx，大字体gbcbig.shx并启用，宽度因子0.65，天正对象特性文字高度3.0、样式固定高度3.0、倾角0、非注释性，无倒置反向垂直。恢复原图被改动的同名定义，覆盖旧TCH_WINDOW、tssdeng加hztxt、住宅2.8、2026-11-18统一4.0及旧宽度要求。按当前单位、比例和原生对象内部换算设置实际字高，1:100毫米模型读回有效字高300，天正对象特性 TextHeight 必须为 3.0；独立重开分别核特性与展开字高，在对应视口实打 PDF 的编号位置量取 3.0 mm 笔画。保留原生自身编号、洞口关联、编号内容、方向和L04至L07位置规则。保存独立重开逐樘核实际字体、字高、宽度及覆盖，重新核字形调整后的碰撞并局部避让。无法安全改写的按P06单列继续。",
+      "rule": "门窗自身编号在所有项目按通用强制要求执行，编号文字样式统一为 _TCH_WINDOW，纸面名义字高统一为 2.5 mm。主字体simplex.shx，大字体gbcbig.shx并启用，宽度因子0.65，天正对象特性文字高度2.5、样式固定高度2.5、倾角0、非注释性，无倒置反向垂直。恢复原图被改动的同名定义，覆盖旧TCH_WINDOW、tssdeng加hztxt、住宅2.8、2026-11-18统一4.0及旧宽度要求。按当前单位、比例和原生对象内部换算设置实际字高，1:100毫米模型读回有效字高250，天正对象特性 TextHeight 必须为 2.5；独立重开分别核特性与展开字高，在对应视口实打 PDF 的编号位置量取 2.5 mm 笔画。保留原生自身编号、洞口关联、编号内容、方向和L04至L07位置规则。保存独立重开逐樘核实际字体、字高、宽度及覆盖，重新核字形调整后的碰撞并局部避让。无法安全改写的按P06单列继续。",
       "execution": {
         "action": "current-plan-final-readback",
-        "reviewedTextSHA256": "E9CFF74C6D6D1515FB7EAC7EBF4B190EA34B39AF8BAFEBF7A0A0E8E9683E35C5",
+        "reviewedTextSHA256": "02C6C27081BADDD6A3BF59A5811AA14C279611A20A2DC6088C34C987C5846872",
         "nativeImplementationVerified": false,
         "runtimeConnected": true,
         "projectEvidenceRequired": true,
-        "verifiedScope": "逐樘原生编号字体及实际高度3.0、宽0.65，保留原生编号语义。",
+        "verifiedScope": "逐樘原生编号字体及实际高度2.5、宽0.65，保留原生编号语义。",
         "evidence": "outputs/平面规则执行一致性修复_20261119/验收.json"
       }
     },
@@ -988,14 +1055,20 @@
       "rule": "房间名称采用真实可编辑天正文字。比例、实际 FY_HZ 样式和名义纸面字高按 N06。房名按所属空间居中，必要时整体避让，同一空间的完整名称保持连续。",
       "execution": {
         "action": "plan-names",
-        "reviewedTextSHA256": "00247FE4611E6371F567821E0400020B712F54C0DBE39E9D19455820F3C26C2F"
+        "reviewedTextSHA256": "00247FE4611E6371F567821E0400020B712F54C0DBE39E9D19455820F3C26C2F",
+        "skillAudit": "rooms",
+        "skillTextSHA256": "A11201BA947BDB02F8148143446FE416959CD7E72FAE7D35A1AF19BB5CEF5A5A",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
       "id": "N05",
       "execution": {
         "action": "plan-names",
-        "reviewedTextSHA256": "10D90F6BF9244F8D92233CE83256BE86D0B43863BC8C847F893810D9ADCA254A"
+        "reviewedTextSHA256": "10D90F6BF9244F8D92233CE83256BE86D0B43863BC8C847F893810D9ADCA254A",
+        "skillAudit": "rooms",
+        "skillTextSHA256": "63327C099EA8DB4D8A3EB19DBA2DEFB99C32E80567A84BA38314B716C198700A",
+        "skillCheckScope": "evidence-only"
       },
       "section": "08 门窗编号位置与文字排布",
       "rule": "逐幅按来源清查名称，覆盖模型根原生文字、普通单多行文字、块属性及嵌套块中的可见文字。面积正文和与其配对的平方米上标从名称清单排除。以用途、楼层和确认关系归类，项目简称按项目依据判断。候选为零时查实际图面和块内覆盖，内部定位需要净域时按 S03 单独核实。雨棚、门廊及其他已确认的室外构造名称按所属楼层纳入应有名称清单。名称与尺寸接用同一份已确认构造轮廓，核原名锚点和构造对应后按现行名称样式处理，保留原文和已确认构造归属。原锚点供定位与追溯；发生实测碰撞时按 L06 就近避让。房间面积统一按 S01 处理。"
@@ -1003,10 +1076,10 @@
     {
       "id": "N06",
       "section": "08 门窗编号位置与文字排布",
-      "rule": "普通房名、空间和部位名称及一般说明，文字比例为 1:100，文字样式为 FY_HZ，名义纸面字高为 4.0 mm。所有使用FY_HZ的文字统一主字体tssdeng.shx、大字体hztxt.shx、宽度因子0.7，启用大字体，固定样式高度0、倾角0、非注释性、无倒置反向垂直。取消FY_HZ的4.5、3.5字高及0.8宽度旧例外。其他专用样式按用途保留，图名FY_FS新宋体7.0、比例5.0，标高和图框分别按其专用规则。按实际单位、出图比例和块实例变换只换算一次，空间不足调整位置。恢复原图中被修改的同名样式，并逐对象替换旧样式、字体或行内覆盖，核模型、布局、块属性及嵌套实例，保护共享的其他用途内容。房名归A-房间名称。最终保存并独立重开，逐对象读回实际样式、字体、大字体、宽度及有效字高，核与所属图幅和用途一致；无法读取的按P06列同版清单。",
+      "rule": "普通房名、空间和部位名称及一般说明，文字比例为 1:100，文字样式为 FY_HZ，名义纸面字高为 4.0 mm。所有使用FY_HZ的文字统一主字体tssdeng.shx、大字体hztxt.shx、宽度因子0.7，启用大字体，固定样式高度0、倾角0、非注释性、无倒置反向垂直。取消FY_HZ的4.5、3.5字高及0.8宽度旧例外。其他专用样式按用途保留，天正原生图名及比例按 P01，标高和图框分别按其专用规则。按实际单位、出图比例和块实例变换只换算一次，空间不足调整位置。恢复原图中被修改的同名样式，并逐对象替换旧样式、字体或行内覆盖，核模型、布局、块属性及嵌套实例，保护共享的其他用途内容。房名归A-房间名称。最终保存并独立重开，逐对象读回实际样式、字体、大字体、宽度及有效字高，核与所属图幅和用途一致；无法读取的按P06列同版清单。无源房名的新建名称和原有单、多行部位文字均纳入应有清单，按用途转换为可编辑 TDbText，独立重开逐项核查名称、位置、字形和重复残留。",
       "execution": {
         "action": "current-plan-final-readback",
-        "reviewedTextSHA256": "9A9D91166C90C69114BBEBE9B797315D7314BFD07DE29341FC9A415865CC5794",
+        "reviewedTextSHA256": "473A1C4D9280ED28F24F49813656FAAB58613EF9E4ACAA8E61F31E1CAEBC0FF5",
         "nativeImplementationVerified": false,
         "runtimeConnected": true,
         "projectEvidenceRequired": true,
@@ -1034,14 +1107,20 @@
       "rule": "室内定位确需净域时，卫生间干湿分区按实际连通范围识别，考虑实体隔墙和门洞。识别所得用于定位或内部核查，图面不标房间面积。",
       "execution": {
         "action": "net-area",
-        "reviewedTextSHA256": "3A81441FEC8FD978369A9967608C05A81A8A6A15D26B03523FD0CFC245865404"
+        "reviewedTextSHA256": "3A81441FEC8FD978369A9967608C05A81A8A6A15D26B03523FD0CFC245865404",
+        "skillAudit": "topology",
+        "skillTextSHA256": "7F37E09C94B167667E8C651440FDAD81E93D168F6406D5B2EAC16744C9600599",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
       "id": "S03",
       "execution": {
         "action": "net-area",
-        "reviewedTextSHA256": "1A7BA8688B15317987ACEDCA874C9AB99B0DEB4D34CABD11EF4118B3D766E084"
+        "reviewedTextSHA256": "1A7BA8688B15317987ACEDCA874C9AB99B0DEB4D34CABD11EF4118B3D766E084",
+        "skillAudit": "topology",
+        "skillTextSHA256": "054DB9B8155C83E564AC2061236954BBFA6D27D378CC4B5A2BCD9FA097273126",
+        "skillCheckScope": "evidence-only"
       },
       "section": "09 房间面积与建筑面积",
       "rule": "室内定位确需净域时，从本层实际完成面和墙内边界建立连通净域，按适用口径处理实体墙柱、井道、挑空等扣除项。有实体分隔的房间按各自净域计算。确认属于同一连续净域且项目未要求分计时，保留各功能名称，连通净域可在内部合并记录。项目资料或用户确认需分计且轴线对应实际功能分界时，可沿一条或多条已核实的实际逻辑轴分区。按该层实际轴位及起止取交点，将分界裁至净域内边或已确认扣除边界。轴位按实际独立轴线、已核实的尺寸测站或 A28 所定真实轴位接合点核定。直引线取实际内端，折引线取回接真实轴位的一端。侧移圈心用于排布验收。分界作为计量依据登记，实体隔墙按建筑设计表达。逐区绑定用途及实测边界，按内部定位需要计算，各区均不落房间面积。用未舍入面积核分区互不重叠、无漏区，合计等于连通净域，实际扣除项按各分区交集分配且只扣一次。相邻墙端投影等其他分界按项目确认。分界或用途仍不明时逐区列待确认，继续处理有独立依据的分区。"
@@ -1052,7 +1131,10 @@
       "rule": "按图幅和实例登记旧房间面积正文、单独上标、块属性和嵌套文字。房名与面积混排时只移除面积段及其专用单位、上标，保留房名、其他文字及归属；共用块先隔离实际实例。全部已识别的源房间面积从深化副本删除，不靠关层或隐藏代替。",
       "execution": {
         "action": "net-area",
-        "reviewedTextSHA256": "632461B26284067D0E0C9A6035093ACF297CE04EFDB590CA9AC24E5610D369D2"
+        "reviewedTextSHA256": "632461B26284067D0E0C9A6035093ACF297CE04EFDB590CA9AC24E5610D369D2",
+        "skillAudit": "area_removal",
+        "skillTextSHA256": "26DFD495DCECAC464CC0D882E47DDD401AE885DFACAD8667ADE1280AE9D21BF5",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1061,7 +1143,10 @@
       "rule": "独立重开后在模型、布局、块属性及嵌套实例核全部旧房间面积及专用上标已退出，并核无新生成房间面积。按源对象、图幅及用途对账，面积标注残留数量为零。建筑面积和其他单位文字按用途识别。",
       "execution": {
         "action": "net-area",
-        "reviewedTextSHA256": "C883C261C187E01C3104EDF341EEC8FC4078376E0AD50C016CFE890BB3E4097D"
+        "reviewedTextSHA256": "C883C261C187E01C3104EDF341EEC8FC4078376E0AD50C016CFE890BB3E4097D",
+        "skillAudit": "area_removal",
+        "skillTextSHA256": "8EE681384F19A80B4F7D69BB59A257F9A73A7ED791CC5514F95F85F326C1F752",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1070,7 +1155,10 @@
       "rule": "本层总建筑面积按建筑外轮廓面积口径计算，区别于房间净面积之和。将房间面积相加不能代替本层建筑面积。若显示全项目总面积，应按已确认各层口径汇总。逐层登记主体外轮廓及实际楼面范围，逐项核挑空、阳台、露台、门廊和平台的用途、计量边界、与主体重合范围、折算系数及适用依据。建筑面积独立建界和计量，房间面积按 S01 不上图。先记录可核原始面积和计入面积，重叠按确认口径消除。本层所有计入范围和折算依据核定后汇总建筑面积，未齐全时列具体缺项，已有可确认面积继续完成。",
       "execution": {
         "action": "net-area",
-        "reviewedTextSHA256": "A167A56410DF4A3D93ACA47CA8D9B8C0BB46394028829261C65A42265C8A9870"
+        "reviewedTextSHA256": "A167A56410DF4A3D93ACA47CA8D9B8C0BB46394028829261C65A42265C8A9870",
+        "skillAudit": "area",
+        "skillTextSHA256": "88141215A5BC05EC9083DA60EA36F3D9064390F667E6F10F61FFCBD5FD280224",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1088,7 +1176,10 @@
       "rule": "几何归整或边界改变后复核受影响的建筑面积；内部定位净域按需同步校正。现有实现为生成时计算／本轮重算，尚未承诺用户后续拖动墙体后面积字段自动实时更新。",
       "execution": {
         "action": "net-area",
-        "reviewedTextSHA256": "A4513BF12E33B0FED95D6A2DD6193DE42A36CC629BA512B0D64FE6E87D5FE374"
+        "reviewedTextSHA256": "A4513BF12E33B0FED95D6A2DD6193DE42A36CC629BA512B0D64FE6E87D5FE374",
+        "skillAudit": "area",
+        "skillTextSHA256": "F5A782E594C97985B423DC7AD66E876C2F452DA509A497B343D5884A6791A5DF",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1097,7 +1188,10 @@
       "rule": "已有经核实的净域、分界及扣除记录可用于本轮室内定位。沿用前核源 DWG 指纹、实际几何和图幅归属。净域确需计算时结果只供内部核查，按 S01 不落房间面积。",
       "execution": {
         "action": "net-area",
-        "reviewedTextSHA256": "727E47A8E2DE3D4382BFB779E9E469214E86A0295DA21347CC207C20CE8EE0CC"
+        "reviewedTextSHA256": "727E47A8E2DE3D4382BFB779E9E469214E86A0295DA21347CC207C20CE8EE0CC",
+        "skillAudit": "topology",
+        "skillTextSHA256": "C9A844CD988F91B02F77F8F706C5DFB91BF801202F8D823D6539239EDB5B8273",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1106,7 +1200,10 @@
       "rule": "逐项核原房间面积去向，记录源句柄或块实例路径、原文、部位、面积正文与上标关系、清理动作和重开结果。混排内容逐段查房名保留。不能定位或读取的候选查明用途后再处理，不能以空选集算作原面积退出。",
       "execution": {
         "action": "net-area",
-        "reviewedTextSHA256": "4782A915E3138EF57367E1BC210F7CDAB95CF3AD7FAD13262277D67565B6ED11"
+        "reviewedTextSHA256": "4782A915E3138EF57367E1BC210F7CDAB95CF3AD7FAD13262277D67565B6ED11",
+        "skillAudit": "area_removal",
+        "skillTextSHA256": "F51BD19C198295120A154FD5018AC688BE7D82F8DA60255D9ECCCE1B85221AAD",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1131,10 +1228,10 @@
     {
       "id": "Y03",
       "section": "10 图层线型字体与参考资源",
-      "rule": "线型节距、标注比例和天正对象比例相互配合；参考同时存在80／100比例，不能混用后宣称纸面一致。模型真实尺寸不为适配纸张而缩放。",
+      "rule": "线型节距、标注比例和天正对象比例相互配合；参考同时存在80／100比例，不能混用后宣称纸面一致。模型真实尺寸不为适配纸张而缩放。 独立建筑轴线 A-DOTE 的实体线型比例为 1，逐根读回并另核全局比例下同版实打节距。",
       "execution": {
         "action": "plan-input-readback",
-        "reviewedTextSHA256": "514029E5F096E974B7E214A79B5006849191CE2E08A65B14177B2CA183BB04E1"
+        "reviewedTextSHA256": "EA6A2DB601695383523136BBB33495B654D0C36356D15B70688263AAE7898835"
       }
     },
     {
@@ -1142,7 +1239,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "C87DD9EC745A4941743527A389C69E82EC285430F144F6280EE7EB1EC28AB449",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "C87DD9EC745A4941743527A389C69E82EC285430F144F6280EE7EB1EC28AB449",
+        "skillCheckScope": "evidence-only"
       },
       "section": "10 图层线型字体与参考资源",
       "rule": "外围及应标室外细部尺寸按D30复制、拉伸模板真实原生链，文字参数在所有项目统一按Y10恢复为_TCH_DIM、simplex加gbcbig、纸面2.8、宽0.7。基础与比例尺寸样式均绑定_TCH_DIM。模板原始_TCH_DIM_T3、297.5字高和0.705882宽度只作来源追踪，成图使用当前强制参数。复制和改字时保留真实测点、测值、基线、界线、箭头和整体可编辑性，保存独立重开逐段读回。"
@@ -1154,7 +1254,10 @@
       "execution": {
         "action": "template-rule-pending-runtime",
         "reviewedTextSHA256": "E8D30F922965B5A549B95F6218B6336E3C5F651F48C682B153E59ECB6AB3F6C7",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "print",
+        "skillTextSHA256": "E8D30F922965B5A549B95F6218B6336E3C5F651F48C682B153E59ECB6AB3F6C7",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1238,10 +1341,10 @@
     {
       "id": "B04",
       "section": "11 说明标高坡向和索引",
-      "rule": "平面楼面完成面标高采用真实TDbSymbElevation，单位米、保留小数点后三位，首层零值为+0.000；其他楼层按同一零点、已确认的完成面高差和下述层高取值累计，正负号与实际值一致，不将单层层高当楼面标高。同一项目各层符号表达形式一致，优先置于平面内部中部合适空白处，避开尺寸、房名、家具和构件；高差区域另补标，不要求机械取几何中心。层高另行存录，不能仅替换原符号数字或用普通线文冒充。此格式仅更新平面，不改变立面、剖面及历史交付记录。逐层从项目平面、剖面、标高表及节点对照记录零点、部位、所指完成面及数值。分别核楼面、平台、门槛和屋面等面之间的实际高差。数值与指向依据一致的部位按 B04 落真实天正标高。归属不明或各图冲突时登记原标高、所指位置及所缺依据。 同层各墙的墙高统一取同一零点下的上层楼面标高减本层楼面标高。例如首层楼面 +0.000 m、二层楼面 +3.600 m，首层各墙高 3.600 m。楼层缺少标高标注时，先核其他项目图纸中的楼面标高及已确认层高。仍无法取得相邻楼面高差或已确认层高时，该层各墙按默认层高 3.3 m（3300 mm）设置，并登记默认值及适用楼层。楼面标高以已知楼面为基准按层高累计；保留已有确认标高。项目资料存在冲突时，登记冲突及受影响楼层。 所有正式出图入口共用墙高终核，包括整图生成、已有平面修订和模板终核。将源图绑定且项目明确采用的层高独立于局部完成面标高处理；该层高不被原图局部标高或默认值覆盖。无明确采用值时按已核相邻主体楼面差、可信层高、3300毫米默认值依次取值，并标明采用依据。冻结楼层、墙句柄及目标高度，逐墙调用天正原生命令写入，保护墙底标高、厚度、平面位置和关联门窗。矮墙、屋面构造墙及无法可靠归层的墙逐件登记用途和处置，不静默漏计。全部后处理和合图完成后，从最终DWG独立重开逐墙核实际高度、楼层归属及覆盖；高度不符局部自动返修，每次修后再次独立重开，最多两轮。真实来源冲突或返修仍失败的按P06附同版清单，继续独立项。墙高核验直接读取DWG，不为墙高单独打印PDF；最终实打与最终逐墙报告绑定同一DWG指纹。 墙高流程独立于定轴取尺寸所需的有效基线筛选。普通原生墙基线退化但高度、底标高、厚度和真实包围范围可读，且能可靠归层时，以包围范围仅判楼层，仍通过原生改高及独立重开验收；保留真实原曲线、夹点和平面表达，不将该临时定位点用作轴线或尺寸测点。原高度为零等有限数值不作为跳过已知目标高度的理由，按原生命令实际写入、保护验证及读回结果处置。",
+      "rule": "平面楼面完成面标高采用真实TDbSymbElevation，单位米、保留小数点后三位，首层零值为+0.000；其他楼层按同一零点、已确认的完成面高差和下述层高取值累计，正负号与实际值一致，不将单层层高当楼面标高。同一项目各层符号表达形式一致，优先置于平面内部中部合适空白处，避开尺寸、房名、家具和构件；高差区域另补标，不要求机械取几何中心。层高另行存录，不能仅替换原符号数字或用普通线文冒充。此格式仅更新平面，不改变立面、剖面及历史交付记录。逐层从项目平面、剖面、标高表及节点对照记录零点、部位、所指完成面及数值。分别核楼面、平台、门槛和屋面等面之间的实际高差。数值与指向依据一致的部位按 B04 落真实天正标高。归属不明或各图冲突时登记原标高、所指位置及所缺依据。 同层各墙的墙高统一取同一零点下的上层楼面标高减本层楼面标高。例如首层楼面 +0.000 m、二层楼面 +3.600 m，首层各墙高 3.600 m。楼层缺少标高标注时，先核其他项目图纸中的楼面标高及已确认层高。仍无法取得相邻楼面高差或已确认层高时，该层各墙按默认层高 3.3 m（3300 mm）设置，并登记默认值及适用楼层。楼面标高以已知楼面为基准按层高累计；保留已有确认标高。项目资料存在冲突时，登记冲突及受影响楼层。 所有正式出图入口共用墙高终核，包括整图生成、已有平面修订和模板终核。将源图绑定且项目明确采用的层高独立于局部完成面标高处理；该层高不被原图局部标高或默认值覆盖。无明确采用值时按已核相邻主体楼面差、可信层高、3300毫米默认值依次取值，并标明采用依据。冻结楼层、墙句柄及目标高度，逐墙调用天正原生命令写入，保护墙底标高、厚度、平面位置和关联门窗。矮墙、屋面构造墙及无法可靠归层的墙逐件登记用途和处置，不静默漏计。全部后处理和合图完成后，从最终DWG独立重开逐墙核实际高度、楼层归属及覆盖；高度不符局部自动返修，每次修后再次独立重开，最多两轮。真实来源冲突或返修仍失败的按P06附同版清单，继续独立项。墙高核验直接读取DWG，不为墙高单独打印PDF；最终实打与最终逐墙报告绑定同一DWG指纹。 墙高流程独立于定轴取尺寸所需的有效基线筛选。普通原生墙基线退化但高度、底标高、厚度和真实包围范围可读，且能可靠归层时，以包围范围仅判楼层，仍通过原生改高及独立重开验收；保留真实原曲线、夹点和平面表达，不将该临时定位点用作轴线或尺寸测点。原高度为零等有限数值不作为跳过已知目标高度的理由，按原生命令实际写入、保护验证及读回结果处置。同一核对稿的暂定高差逐点匹配原图指纹、引用文件、原文、位置、层高和计算结果。门廊与室外等点位仅在相同待核事项完整列出暂定值时合并提醒，保留设计复核，严禁视作确认。",
       "execution": {
         "action": "floor-datum-readback",
-        "reviewedTextSHA256": "D8DF443DDFD961DA512B3AE8DF21441BDBB0F25F5FAB54D951E4FC809EBCB1A4"
+        "reviewedTextSHA256": "2A600BE0641935762F1902F9788BD751C0F95F8DA7915D2BBD11944740A58644"
       }
     },
     {
@@ -1540,11 +1643,14 @@
     {
       "id": "P01",
       "section": "15 图名图框与成果交付",
-      "rule": "图名按模板书面要求使用FY_FS新宋体，正文纸面7mm、比例数字5mm、宽0.7，居中置于下划线上方；保留真实天正图名及所属楼层。发生重叠可整体移动，不删轴号或缩小字号。替换旧-宋体目标样式；样张坐标不是项目固定位置。",
+      "rule": "图名采用天正原生 TDbDrawingName，图层 DIM_SYMB，标注样式为国标。图名与比例样式均为 -宋体，实际字体为宋体（SimSun），常规字形、宽度因子 1，纸面名义字高分别为 5.0 mm 和 3.5 mm，间距系数 0.60，文字白色，显示比例。按楼层核名称及比例，优先在下方居中，空间不足时图名、比例、下划线及面积整组侧放，优先检查右侧空白，再检查左侧或下移。按实际边界避开尺寸、轴号、边框和图签，保留原生下划线。模型与布局独立重开，核属性、实际字形及同版实打。下方建筑面积单独按 P05 执行。",
       "execution": {
         "action": "template-rule-pending-runtime",
-        "reviewedTextSHA256": "CE09721841F621D8C0AFD566B3B380BDEC3E0A005D7B705ABB4DC9EC04524A2C",
-        "nativeImplementationVerified": false
+        "reviewedTextSHA256": "61DBF126088B0C26C2D420805087F7C63E95719043168497274D5A3038E302B2",
+        "nativeImplementationVerified": false,
+        "skillAudit": "title",
+        "skillTextSHA256": "61DBF126088B0C26C2D420805087F7C63E95719043168497274D5A3038E302B2",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1563,16 +1669,19 @@
       "execution": {
         "action": "template-rule-pending-runtime",
         "reviewedTextSHA256": "0134068A9176A4990CFF495A45DF2A3EBB4BD58716FAB6231ADD853034052FAA",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "print",
+        "skillTextSHA256": "0134068A9176A4990CFF495A45DF2A3EBB4BD58716FAB6231ADD853034052FAA",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
       "id": "P04",
       "section": "15 图名图框与成果交付",
-      "rule": "建筑主平面验收限定本次建筑平面图面质量。第一项逐层核源图实际构件、轴线轴号、应标尺寸、门窗编号、房名及标高等适用项目，严格对照现行规则的实际样式、字体、字高、数量、道次、测站、图层和图面净空。新旧室内尺寸、房间面积及专用上标、源轴线和孤立折引线独立重开均须为零。逐层核轴号与实际轴位对应，逐侧核第三道同用途测站唯一，逐对象核文字实际图层。第二项保存后独立重开，逐幅与源 DWG 及应有清单核保留对象、测点、测值、文字、图层和有据省标。第三项核同版实际打印图面的图名、适用图签和图号、比例、线宽、裁切、可读性及实际标注碰撞。露台、檐口和既有出入口保留源方案的表达，在现有可核几何上核必要定位、标注和图面。施工依据、构造节点、详图及索引随项目另行核对，其缺失不作为建筑平面交付条件。严格规则验收结论如实留存，DWG 是否可交付按 P06。 以执行前独立确定的楼层与图幅清单核最终布局和实打页数、图名及归属，禁止用已经生成或已经打印的页反推应有图幅。DWG直接核可读对象参数，局部返修仅重印受影响图幅，最后对选定同版DWG整套实打。最终DWG、逐层读回和打印证据绑定同一文件指纹。 最终交付必查共用墙高报告storey-wall-height-readback.json，核最终DWG指纹、逐墙应有覆盖、楼层依据和实际高度；已列明且未解决的墙高问题按P06交付，不计为通过。模板、字体、图层或打印检查不能替代逐墙原生墙高复核。",
+      "rule": "建筑主平面验收限定本次建筑平面图面质量。第一项逐层核源图实际构件、轴线轴号、应标尺寸、门窗编号、房名及标高等适用项目，严格对照现行规则的实际样式、字体、字高、数量、道次、测站、图层和图面净空。新旧室内尺寸、房间面积及专用上标、源轴线和孤立折引线独立重开均须为零。逐层核轴号与实际轴位对应，逐侧核第三道同用途测站唯一，逐对象核文字实际图层。第二项保存后独立重开，逐幅与源 DWG 及应有清单核保留对象、测点、测值、文字、图层和有据省标。第三项核同版实际打印图面的图名、适用图签和图号、比例、线宽、裁切、可读性及实际标注碰撞。露台、檐口和既有出入口保留源方案的表达，在现有可核几何上核必要定位、标注和图面。施工依据、构造节点、详图及索引随项目另行核对，其缺失不作为建筑平面交付条件。严格规则验收结论如实留存，DWG 是否可交付按 P06。 以执行前独立确定的楼层与图幅清单核最终布局和实打页数、图名及归属，禁止用已经生成或已经打印的页反推应有图幅。DWG直接核可读对象参数，局部返修仅重印受影响图幅，最后对选定同版DWG整套实打。最终DWG、逐层读回和打印证据绑定同一文件指纹。 最终交付必查共用墙高报告storey-wall-height-readback.json，核最终DWG指纹、逐墙应有覆盖、楼层依据和实际高度；已列明且未解决的墙高问题按P06交付，不计为通过。模板、字体、图层或打印检查不能替代逐墙原生墙高复核。仅在源图同层外缘实测有等厚封框与折线或双线栏杆及端头时，允许仅在分析中比对围合。栏杆边须同时评估敞开与围合，逐樘仅采用唯一宿主且不同情形结论一致的内外关系。分歧、缺证保留待核，不补墙、不推定缺口构件。无名静态洁具块插入点严重偏离时，可用绑定原图指纹、对象、用途及可见轮廓的中心作为锚点，仍核唯一围合、窗位、房名和排风孔。生成记录依据，终核用原图重算。",
       "execution": {
         "action": "publication-readback",
-        "reviewedTextSHA256": "BA7414DBA6AEE6C3CD6AB183B7E5E99B0D5E2A89BC13AAFDF66529955DB0A02E",
+        "reviewedTextSHA256": "849AA872678C700E66C787FC89A0D1DAA20AC31FF292C0B4BFBF66C39DDC3348",
         "nativeImplementationVerified": false
       }
     },
@@ -1581,7 +1690,10 @@
       "execution": {
         "action": "template-rule-pending-runtime",
         "reviewedTextSHA256": "21EF8F9429CB4178A327BA0BF36EC4005D40F1B69A1CD7A1DBF0AF9B01F0C0A6",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "area",
+        "skillTextSHA256": "21EF8F9429CB4178A327BA0BF36EC4005D40F1B69A1CD7A1DBF0AF9B01F0C0A6",
+        "skillCheckScope": "evidence-only"
       },
       "section": "15 图名图框与成果交付",
       "rule": "图名下建筑面积、项目总面积及同组普通说明按模板普通说明FY_HZ、纸面4.0mm，替换旧统一黑体。取实际复算值、两位小数，m²上标保留语义；同组居中及避让。图框或修改显目说明另按对应FYTK/FY_HT用途，不混用。保存重开核实际样式、字体与字号。"
@@ -1589,10 +1701,10 @@
     {
       "id": "P06",
       "section": "15 图名图框与成果交付",
-      "rule": "平面整图生成与深化从已保存的源 DWG 一次启动，按当前规则逐楼层生成、核对、修正和复验。按 P04 严格核图面，原图文字避让执行 L06。自动修正仍有问题时，使用已验证的 CAD 工具在可控范围内复试。重复复验仍无法解决的局部事项，记录规则、楼层、可定位部位、原因、已试处理和图面实际保留状态，继续完成其他独立项。发现已确认的旧房间面积或源轴线残留、孤立折引线、错号、同用途重复第三道或文字错层，退回对应环节修正，凭重开与同版试印复验。保存并独立重开验证最终 DWG 可读、内容及版本一致，按同一文件指纹核对实际逐幅图面；核图产生的遗留项据实登记。最终只对外交付正式版 DWG。有未关闭的建筑平面事项时同时附与同版 DWG 关联的遗留清单；全部关闭时交付单份 DWG。带遗留项时，相关严格规则项仍为未通过或未验证。候选、待复核 DWG、过程稿及内部证据留在作业目录。用户另行要求 PDF 时，从同一交付 DWG 输出，按图号排列并逐页核图名、比例、线宽、裁切和可读性，采用已确认或经验证等效的打印样式。",
+      "rule": "平面整图生成与深化从已保存的源 DWG 一次启动，按当前规则逐楼层生成、核对、修正和复验。按 P04 严格核图面，原图文字避让执行 L06。自动修正仍有问题时，使用已验证的 CAD 工具在可控范围内复试。重复复验仍无法解决的局部事项，记录规则、楼层、可定位部位、原因、已试处理和图面实际保留状态，继续完成其他独立项。发现已确认的旧房间面积或源轴线残留、孤立折引线、错号、同用途重复第三道或文字错层，退回对应环节修正，凭重开与同版试印复验。保存并独立重开验证最终 DWG 可读、内容及版本一致，按同一文件指纹核对实际逐幅图面；核图产生的遗留项据实登记。最终只对外交付正式版 DWG。有未关闭的建筑平面事项时同时附与同版 DWG 关联的遗留清单；全部关闭时交付单份 DWG。带遗留项时，相关严格规则项仍为未通过或未验证。候选、待复核 DWG、过程稿及内部证据留在作业目录。用户另行要求 PDF 时，从同一交付 DWG 输出，按图号排列并逐页核图名、比例、线宽、裁切和可读性，采用已确认或经验证等效的打印样式。人工委托和无人值守生产全程不提问、不等待补件。自行读取本单资料并测量，资料冲突、缺失及不能确认的结论随成果逐项列明。不得代填签署或跳过验收。日常版对受管的单批生成，可共用同一隔离 CAD 顺序写主体、门窗编号、原生柱及标高文字，每步新开副本并核输入输出、顺序及退出回执。生成退出后另启终核，未返修且楼层布局匹配的成图枚举与实打可在该终核进程分开重开同版副本。原图、梯段业务复核保持独立。存在修图、跨版本、指纹变化或未正常退出时不得沿用。启停统计按会话和进程身份去重，计入失败重试。",
       "execution": {
         "action": "publication-readback",
-        "reviewedTextSHA256": "6DDC67969D93FBE3F3A2561A5BA0346870AB3C8B973FA4A8218082B8D6D84A43",
+        "reviewedTextSHA256": "E919FDEE3602D6BB440095FA9A4C30F800E1DB79C48794BD48C1160642DA6EC7",
         "nativeImplementationVerified": false
       }
     },
@@ -1657,7 +1769,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "A53A33E92B79D015B7CD91A8FF0B26D811C996FB54DD54154C4C501FCA3BF68A",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "A53A33E92B79D015B7CD91A8FF0B26D811C996FB54DD54154C4C501FCA3BF68A",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1693,7 +1808,10 @@
       "rule": "“参数缺失”“规则未定”“输入冲突”“接口未支持”“布局待调整”分开记录。清单应包含项目／楼层／位置、对象、缺项或冲突、已有值与要求值、来源和下一步。按楼层和部位在同一项目台账登记约定的建筑面积、完成面标高及构造。每项记源版本与定位、实测量、采用依据、成果对象或位置及状态。可独立核实的项先出图，缺参按受影响范围逐项列待确认。保存独立重开后核房间面积零残留，按项目要求复算建筑面积，逐部位核标高与高差，逐跑、逐入口及逐边核构造和图面。阳台、露台等逐边识别实际临空、围护和通行开口，核对栏杆和反坎的平面边界、转角端部与墙柱衔接。构造尺寸、材料及节点从本项目已确认做法读取。只做建筑平面图面深化的项目按 P04 验收已有露台、檐口和出入口的实际图面，涉及施工做法的缺项按项目登记。可核构件及边段先表达，缺失做法按具体边段列项。 栏杆、反坎平面间距及转角、开口处理按 D29。所有平面生成入口逐层逐边登记栏杆和反坎各自状态，保存重开后核实际线距、接合、开口及重复，未落实的逐边列出依据或缺项。 首层室外台阶按 C01、C02、C20 逐入口建立应有清单及独立重开对账，核默认值、实际几何、门扇开启范围和重复构件。缺高差或做法时逐入口注明；保留的候选与已确认构件分别登记。",
       "execution": {
         "action": "balcony-edge-readback",
-        "reviewedTextSHA256": "F2C362B95E7FB778A141F003A0047F0058C6A3A050D91C111B99613A4A5AA8DE"
+        "reviewedTextSHA256": "F2C362B95E7FB778A141F003A0047F0058C6A3A050D91C111B99613A4A5AA8DE",
+        "skillAudit": "pending",
+        "skillTextSHA256": "6C2DF924F20E98D81C9C145B32DCBDD446A112672955D8442E2CFD2B69585C24",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1951,7 +2069,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "EFAA61122F4F936019E56B10DEF0388B1DA582153DE3F0F5EDF575C69DC70A8E",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "furniture",
+        "skillTextSHA256": "EFAA61122F4F936019E56B10DEF0388B1DA582153DE3F0F5EDF575C69DC70A8E",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -1979,18 +2100,24 @@
       "execution": {
         "action": "template-rule-pending-runtime",
         "reviewedTextSHA256": "D600B0C5CE93565BE6D2B90DAF9DD91772155325C68ADD9045A0355B13415E91",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "D600B0C5CE93565BE6D2B90DAF9DD91772155325C68ADD9045A0355B13415E91",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
       "id": "TL04",
       "execution": {
         "action": "template-rule-pending-runtime",
-        "reviewedTextSHA256": "ED565EB9CF7692602558A289236265F4E3E3654C2C0AAA45480FB4F1973323DC",
-        "nativeImplementationVerified": false
+        "reviewedTextSHA256": "FEED8BBC176BF7B8FB0D44566D76F37CE4BE4638A697A4C477550EE29EB8ED03",
+        "nativeImplementationVerified": false,
+        "skillAudit": "openings",
+        "skillTextSHA256": "FEED8BBC176BF7B8FB0D44566D76F37CE4BE4638A697A4C477550EE29EB8ED03",
+        "skillCheckScope": "evidence-only"
       },
       "section": "22 入口文字与全量尺寸治理",
-      "rule": "门窗编号按L08通用强制参数，所有项目纸面3.0mm、_TCH_WINDOW、simplex.shx加gbcbig.shx、宽0.65。核原生内部换算后的实际字高，不以名义字段或同名样式替代。独立重开核原生自身属性、洞口关联、字体、有效字高、宽度及实际图面。"
+      "rule": "门窗编号按L08通用强制参数，所有项目纸面2.5mm、_TCH_WINDOW、simplex.shx加gbcbig.shx、宽0.65。核原生内部换算后的实际字高，不以名义字段或同名样式替代。独立重开核原生自身属性、洞口关联、字体、有效字高、宽度及实际图面。"
     },
     {
       "id": "TL05",
@@ -1998,7 +2125,10 @@
       "rule": "房间名称采用真实可编辑天正文字，统一按 N06 应用 1:100 文字比例、实际 FY_HZ 样式和纸面字高 4.0 mm。保留名称、简称和空间归属，发生实际冲突时就近避让。保存重开核实际文字比例、样式、字体和有效字高。面积文字的位置和样式按其专用条款。",
       "execution": {
         "action": "plan-names",
-        "reviewedTextSHA256": "A2F59ACEF67D94FD972D96BD7F5ACAF7CF66AEF8BA65C27C030F955D3DD8976F"
+        "reviewedTextSHA256": "A2F59ACEF67D94FD972D96BD7F5ACAF7CF66AEF8BA65C27C030F955D3DD8976F",
+        "skillAudit": "rooms",
+        "skillTextSHA256": "A9162328D6AFC360193EC0D5DBA8ABC2562DA4329B324E13701994C4B12334DD",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -2008,7 +2138,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "4F4509227B24561E723B9410D5D176EC6B39A0C36C1DF8534AFB555735A03B9B",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "perimeter",
+        "skillTextSHA256": "4F4509227B24561E723B9410D5D176EC6B39A0C36C1DF8534AFB555735A03B9B",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -2027,7 +2160,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "34464E80AB557CC6DBF76C4288C3B040C39E2687E4D3C987D34B93846F2BD955",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "indoor",
+        "skillTextSHA256": "34464E80AB557CC6DBF76C4288C3B040C39E2687E4D3C987D34B93846F2BD955",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -2037,7 +2173,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "F74C3A6EE67FCA1A9D2C5DCC6E90E5146A0A39A864FA196387408FDB8E678C30",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "F74C3A6EE67FCA1A9D2C5DCC6E90E5146A0A39A864FA196387408FDB8E678C30",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -2047,16 +2186,19 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "2D25724F1D3C06F808180B2449DCA6E729BE8BF0E28B8B189DF82FABD5DC6F9D",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "dimensions",
+        "skillTextSHA256": "2D25724F1D3C06F808180B2449DCA6E729BE8BF0E28B8B189DF82FABD5DC6F9D",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
       "id": "TL11",
       "section": "22 入口文字与全量尺寸治理",
-      "rule": "室内平开门的标准门垛设在靠相邻墙的一侧。门洞所在墙厚 200 mm 时，标准门垛净宽为 100 mm。墙厚 240 mm 时，标准门垛净宽为 120 mm。沿门所在墙的方向，从门洞口边缘量至相邻墙体内侧墙边；不从墙轴线、墙中心或开启后的门扇边缘起算。门垛净宽为建筑实际长度，按靠相邻墙侧量取。室内平开门按实际墙厚核标准门垛。默认只读量核，原门窗位置、洞口宽度、门扇和开启形式保持。仅在逐樘项目采用明确授权改动时，依据冻结的尺寸、方向及关联构件执行并逐樘独立复核；关联处置不完整时回退该次修改。受限的门垛记录实测值和原因，图上不补室内尺寸。",
+      "rule": "室内平开门的标准门垛设在靠相邻墙的一侧。门洞所在墙厚 200 mm 时，标准门垛净宽为 100 mm。墙厚 240 mm 时，标准门垛净宽为 120 mm。沿门所在墙的方向，从门洞口边缘量至相邻墙体内侧墙边；不从墙轴线、墙中心或开启后的门扇边缘起算。门垛净宽为建筑实际长度，按靠相邻墙侧量取。室内平开门按实际墙厚核标准门垛。常规新图、深化、修订按本规则自动沿宿主墙平移有明确相邻墙的普通室内单扇平开门，不要求逐樘确认。先按最终洞宽和锚点计算两侧真实净垛，能判别的靠墙侧取标准值。两端同距按原生开启弧的铰链侧定位。受限短墙净墙长扣门洞仅余 100 至不足 120 mm 时，可在定位侧留 100 mm。薄墙按本项目明确做法，不跨项目推定。保留居中布置、受保护门、特殊门和开向。门洞、编号、关联定位同步调整，保持宽高及开启形式。移前检查宿主、两侧净垛、开启范围和障碍，保存后独立重开逐门复核。无解或信息不足保持原位并列明，不补室内尺寸。",
       "execution": {
         "action": "door-jamb-assessment",
-        "reviewedTextSHA256": "22AFDCA4C432DB537AF408743D52F4812DFCEA9B9B8EBF07ACE365F5772D38F3",
+        "reviewedTextSHA256": "D1AB6ACC3C17703B7942C7D2D7458D307BB204FAE91485D9E4731B44B7D379E8",
         "nativeImplementationVerified": false
       }
     },
@@ -2137,7 +2279,10 @@
       "execution": {
         "action": "scope-policy-pending-runtime",
         "reviewedTextSHA256": "08BE5A419995A1A0094D992E7325F41CF2BA4C73E2EAE0F1E059BA4F2C99AF46",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "indoor",
+        "skillTextSHA256": "08BE5A419995A1A0094D992E7325F41CF2BA4C73E2EAE0F1E059BA4F2C99AF46",
+        "skillCheckScope": "evidence-only"
       },
       "section": "23 修订任务完整性与防遗漏验收",
       "rule": "整图逐层核应有房名、门窗自身编号、部位名称和标高。独立重开按源对象或实例路径核旧室内尺寸、房间面积正文及上标已退出，并核新增室内尺寸和房间面积均为零。保护混排房名、构件线及外围有效测段。用途不明逐项列明，不能以空选集代替查漏。"
@@ -2149,16 +2294,19 @@
       "execution": {
         "action": "perimeter-source-reconciliation",
         "reviewedTextSHA256": "2D8CE5093D7BF3B4AA2EC898DBFE888D7A1E5FCE95B9755794B8BDB585812F51",
-        "nativeImplementationVerified": false
+        "nativeImplementationVerified": false,
+        "skillAudit": "perimeter",
+        "skillTextSHA256": "3C3CC9EA4582A0DBA8BBFB5CECE3C2898C1A28EEC538BD26916C1DEFBB3E5D16",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
       "id": "SE01",
       "section": "25 楼梯电梯原生构件与层高语义",
-      "rule": "逐层按梯间、平台、梯井、出入口和上下行确定真实梯型，直接调用天正“楼梯其他”对应功能替换。常规折返双跑使用“双跑楼梯”生成完整可编辑对象，多跑、直线或圆弧等按实际通行组织选择对应原生命令。首中顶层分别核楼层表达、剖断、方向及平台衔接。被替代的旧表达在候选保存并独立重开确认后按范围清理。",
+      "rule": "逐层按梯间、平台、梯井、出入口和上下行确定真实梯型，直接调用天正“楼梯其他”对应功能替换。常规折返双跑使用“双跑楼梯”生成完整可编辑对象，多跑、直线或圆弧等按实际通行组织选择对应原生命令。首中顶层分别核楼层表达、剖断、方向及平台衔接。被替代的旧表达在候选保存并独立重开确认后按范围清理。即使没有房名，也要用同心圆弧及放射踏步、双排等距踏步识别散线梯。逐层登记并以 TAStair 圆弧梯段、TRStair 双跑楼梯原位替换。检查梯型、位置、几何、上下行、业务参数和旧线退出。缺参随图列项，不得以无楼梯说明代替。",
       "execution": {
         "action": "storey-stair-design",
-        "reviewedTextSHA256": "1321EF1E2A2FED9C7B55DE24EDE0FA307D101494ED9A2EA4D22721F22E7784EC"
+        "reviewedTextSHA256": "BFB74D92818C05ABBB07EDD18A6AA6A38E42D234D9F245D4B40D327CFD2545B6"
       }
     },
     {
@@ -2203,7 +2351,10 @@
       "rule": "新构件实读类型、业务参数、位置与表达，并经保存独立重开核对后，才清理被替代的源楼梯/电梯描线。保留相关房名、有效尺寸、墙门窗、家具及未替代构造线；尺寸应依据实际新构件复核，不靠旧数字保持判断正确。",
       "execution": {
         "action": "stair-flight",
-        "reviewedTextSHA256": "982BF8F63933C7F26141111B330790C91D23D88097F83C4AE7BAE1094086B06B"
+        "reviewedTextSHA256": "982BF8F63933C7F26141111B330790C91D23D88097F83C4AE7BAE1094086B06B",
+        "skillAudit": "stairs",
+        "skillTextSHA256": "90EADAEDB845DBC2C346B2C1B086D4B60F8AE94225E1116D7E64DB41590FE2B2",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -2266,7 +2417,10 @@
       "rule": "构件生成与旧线清理逐件关联；保存重开确认新构件有效后，清理被替代的楼梯/电梯描线及失效旧表达。保留室外台阶、有效净尺寸、真实墙门窗、房名和相邻家具，不仅凭STAIR图层或矩形范围批量认定全部为可删线。",
       "execution": {
         "action": "stair-flight",
-        "reviewedTextSHA256": "E20F5876CCAA3219085021170795874457F24AB87C9E65DFC1C3FD62FFD2D5BC"
+        "reviewedTextSHA256": "E20F5876CCAA3219085021170795874457F24AB87C9E65DFC1C3FD62FFD2D5BC",
+        "skillAudit": "stairs",
+        "skillTextSHA256": "710F83935E52EBC5C31E466B758AF63104ABADC69AE5631060D189FB02B1D43E",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -2338,7 +2492,10 @@
       "rule": "发现穿越楼梯平台或阻断通行的疑似误墙时，先定位并确认用途；经用户确认误墙后，在副本删除并修复上下端相邻原生墙角。修复自动合并同轴连续墙时，核原外轮廓、门窗与构件位置保持。同步复核受影响的室内定位净域与尺寸避让，按 S01 清除旧房间面积。其它项目按各自实际构件重新识别，不套案例句柄或固定删除范围。",
       "execution": {
         "action": "vertical-core-native",
-        "reviewedTextSHA256": "34335D6AAB78DF529718C1A0C5337DDE74817B4749472C3DC9CABE1ED04C5891"
+        "reviewedTextSHA256": "34335D6AAB78DF529718C1A0C5337DDE74817B4749472C3DC9CABE1ED04C5891",
+        "skillAudit": "stairs",
+        "skillTextSHA256": "361C28199246BAE99E925B3097D356D8866E15D550F8BA83F1F7B3B7A380C889",
+        "skillCheckScope": "evidence-only"
       }
     },
     {
@@ -2390,11 +2547,11 @@
     {
       "id": "QA11",
       "section": "23 修订任务完整性与防遗漏验收",
-      "rule": "本条为SU及文件门窗信息、主体外围和围墙的强制逐层复核。建源门窗到SU实例或文件信息的逐樘对照表，修改后独立重开核采用宽高、真实洞口、原生属性、类别、编号及关联尺寸和门窗清单一致。按L08核_TCH_WINDOW、simplex加gbcbig、纸面3.0及宽0.65，并核原生换算、字体覆盖及碰撞。逐层建立主体构件与围墙应有清单，核围墙已从主体包络、排布基准和三道主尺寸测站中排除，主体外墙、阳台、露台、门廊及台阶、天沟檐口等实际范围均得到相应定位表达。逐段核围墙独立实测长度、逐樘核围墙门原生自身编号。新增或修改后按同版DWG整套实打查净空、漏项与串层，未通过项按P06登记，其他独立项继续完成。",
+      "rule": "本条为SU及文件门窗信息、主体外围和围墙的强制逐层复核。建源门窗到SU实例或文件信息的逐樘对照表，修改后独立重开核采用宽高、真实洞口、原生属性、类别、编号及关联尺寸和门窗清单一致。按L08核_TCH_WINDOW、simplex加gbcbig、纸面2.5及宽0.65，并核原生换算、字体覆盖及碰撞。逐层建立主体构件与围墙应有清单，核围墙已从主体包络、排布基准和三道主尺寸测站中排除，主体外墙、阳台、露台、门廊及台阶、天沟檐口等实际范围均得到相应定位表达。逐段核围墙独立实测长度、逐樘核围墙门原生自身编号。新增或修改后按同版DWG整套实打查净空、漏项与串层，未通过项按P06登记，其他独立项继续完成。",
       "execution": {
         "action": "current-plan-final-readback",
         "nativeImplementationVerified": false,
-        "reviewedTextSHA256": "4926E030F28360FEF92FF6E0CFD3C5B3B7745299D2515A82EB2BCAB0C5D15E33",
+        "reviewedTextSHA256": "FDDE998145BAA7F819427107595F8FDD23773E1C66A7008C18D70C7BD5A6B22E",
         "runtimeConnected": true,
         "projectEvidenceRequired": true,
         "verifiedScope": "原生读回和最终实打绑定同版SHA，逐项记录采用与未验证范围。",
@@ -3376,7 +3533,7 @@
           "kind": "rule",
           "args": [
             "L06",
-            "深化标注先按现行规则落实尺寸链、轴圈及门窗自身编号的有效样式、字体、字高、数量、道次、测站和图层。原图已有文字与上述标注发生实际碰撞时，优先在原属房间、构件、边段或图幅的附近移原字，保留原文、语义、关联关系和适用的文字样式。房名保持与原空间对应，图名与下方说明作为同组排版。已绑定的文字按原生对象的允许方式调整，逐项核文字与原对象或位置仍可回溯。可靠文字无碰撞时保持原位。按实际字框及可见线迹复验。安全调整仍无法避让的逐处按 P06 记录。"
+            "纸面碰撞分级适用于所有建筑平面项目的新生成、修订、局部返修、复核及签发前核图。按实际出图比例逐幅核对同版实打的可读性和对应关系。字框相交、最小净距提示或报警数量只用于定位，不单独判定必须返修，不以碰撞清零为目标。第1级必须修正。文字互相遮挡、数字难辨或标注产生歧义。优先消除误读，保留原意和真实测点，修后独立重开并复验同版实打。第2级建议优化。粗墙线、家具轮廓等明显干扰文字，但仍可准确辨读且无歧义。在不损害定位、关联和周边可读性的前提下就近优化。第3级允许保留。绿化、陈设、建筑细线等背景图元与文字轻微交叉，同版实打仍清晰可读且无歧义。可保持原位，记录图幅、对象、实打依据和保留理由。以最严重的实际影响定级，不按图层名称直接放行。缺少同版实打或不能确认时列待核。不为清零随意移动门窗编号、设备或删除原线。保留原始报警，区分同一位置的重复记录与实际需改项。分级不替代其他强制规则、验收和签发授权。深化标注先按现行规则落实尺寸链、轴圈及门窗自身编号的有效样式、字体、字高、数量、道次、测站和图层。经分级需调整原图已有文字时，优先在原属房间、构件、边段或图幅的附近移原字，保留原文、语义、关联关系和适用的文字样式。房名保持与原空间对应，图名与下方说明作为同组排版。已绑定的文字按原生对象的允许方式调整，逐项核文字与原对象或位置仍可回溯。可靠文字无碰撞时保持原位。按实际字框及可见线迹复验。需修正而安全调整仍无法解决的逐处按 P06 记录。相邻三樘门号联合试排，中心限制在各自洞口范围，保持开启方向和可见边净距。三号之间按纸面至少 1 mm 核实，逐对复查，不能仅按文字未相交放行。门窗编号与轴线的模型、实打和规则摘要按图幅、视口、对象、字框及笔画归并。仅限已核同版纸面单一细竖轴线，逐字符矢量轮廓齐全、位置匹配，扣除两侧半线宽后与各字符净距均超过0.10 mm时可记录三级保留。缺证、墨迹接触或其他冲突继续核查，保存原记录和净距，不免除其他独立错误。"
           ]
         },
         {
@@ -3390,7 +3547,7 @@
           "kind": "rule",
           "args": [
             "L08",
-            "门窗自身编号在所有项目按通用强制要求执行，编号文字样式统一为 _TCH_WINDOW，纸面名义字高统一为 3.0 mm。主字体simplex.shx，大字体gbcbig.shx并启用，宽度因子0.65，天正对象特性文字高度3.0、样式固定高度3.0、倾角0、非注释性，无倒置反向垂直。恢复原图被改动的同名定义，覆盖旧TCH_WINDOW、tssdeng加hztxt、住宅2.8、2026-11-18统一4.0及旧宽度要求。按当前单位、比例和原生对象内部换算设置实际字高，1:100毫米模型读回有效字高300，天正对象特性 TextHeight 必须为 3.0；独立重开分别核特性与展开字高，在对应视口实打 PDF 的编号位置量取 3.0 mm 笔画。保留原生自身编号、洞口关联、编号内容、方向和L04至L07位置规则。保存独立重开逐樘核实际字体、字高、宽度及覆盖，重新核字形调整后的碰撞并局部避让。无法安全改写的按P06单列继续。"
+            "门窗自身编号在所有项目按通用强制要求执行，编号文字样式统一为 _TCH_WINDOW，纸面名义字高统一为 2.5 mm。主字体simplex.shx，大字体gbcbig.shx并启用，宽度因子0.65，天正对象特性文字高度2.5、样式固定高度2.5、倾角0、非注释性，无倒置反向垂直。恢复原图被改动的同名定义，覆盖旧TCH_WINDOW、tssdeng加hztxt、住宅2.8、2026-11-18统一4.0及旧宽度要求。按当前单位、比例和原生对象内部换算设置实际字高，1:100毫米模型读回有效字高250，天正对象特性 TextHeight 必须为 2.5；独立重开分别核特性与展开字高，在对应视口实打 PDF 的编号位置量取 2.5 mm 笔画。保留原生自身编号、洞口关联、编号内容、方向和L04至L07位置规则。保存独立重开逐樘核实际字体、字高、宽度及覆盖，重新核字形调整后的碰撞并局部避让。无法安全改写的按P06单列继续。"
           ]
         },
         {
@@ -3438,7 +3595,7 @@
           "kind": "rule",
           "args": [
             "N06",
-            "普通房名、空间和部位名称及一般说明，文字比例为 1:100，文字样式为 FY_HZ，名义纸面字高为 4.0 mm。所有使用FY_HZ的文字统一主字体tssdeng.shx、大字体hztxt.shx、宽度因子0.7，启用大字体，固定样式高度0、倾角0、非注释性、无倒置反向垂直。取消FY_HZ的4.5、3.5字高及0.8宽度旧例外。其他专用样式按用途保留，图名FY_FS新宋体7.0、比例5.0，标高和图框分别按其专用规则。按实际单位、出图比例和块实例变换只换算一次，空间不足调整位置。恢复原图中被修改的同名样式，并逐对象替换旧样式、字体或行内覆盖，核模型、布局、块属性及嵌套实例，保护共享的其他用途内容。房名归A-房间名称。最终保存并独立重开，逐对象读回实际样式、字体、大字体、宽度及有效字高，核与所属图幅和用途一致；无法读取的按P06列同版清单。"
+            "普通房名、空间和部位名称及一般说明，文字比例为 1:100，文字样式为 FY_HZ，名义纸面字高为 4.0 mm。所有使用FY_HZ的文字统一主字体tssdeng.shx、大字体hztxt.shx、宽度因子0.7，启用大字体，固定样式高度0、倾角0、非注释性、无倒置反向垂直。取消FY_HZ的4.5、3.5字高及0.8宽度旧例外。其他专用样式按用途保留，天正原生图名及比例按 P01，标高和图框分别按其专用规则。按实际单位、出图比例和块实例变换只换算一次，空间不足调整位置。恢复原图中被修改的同名样式，并逐对象替换旧样式、字体或行内覆盖，核模型、布局、块属性及嵌套实例，保护共享的其他用途内容。房名归A-房间名称。最终保存并独立重开，逐对象读回实际样式、字体、大字体、宽度及有效字高，核与所属图幅和用途一致；无法读取的按P06列同版清单。无源房名的新建名称和原有单、多行部位文字均纳入应有清单，按用途转换为可编辑 TDbText，独立重开逐项核查名称、位置、字形和重复残留。"
           ]
         }
       ]
@@ -3580,7 +3737,7 @@
           "kind": "rule",
           "args": [
             "Y03",
-            "线型节距、标注比例和天正对象比例相互配合；参考同时存在80／100比例，不能混用后宣称纸面一致。模型真实尺寸不为适配纸张而缩放。"
+            "线型节距、标注比例和天正对象比例相互配合；参考同时存在80／100比例，不能混用后宣称纸面一致。模型真实尺寸不为适配纸张而缩放。 独立建筑轴线 A-DOTE 的实体线型比例为 1，逐根读回并另核全局比例下同版实打节距。"
           ]
         },
         {
@@ -3830,7 +3987,7 @@
           "kind": "rule",
           "args": [
             "B04",
-            "平面楼面完成面标高采用真实TDbSymbElevation，单位米、保留小数点后三位，首层零值为+0.000；其他楼层按同一零点、已确认的完成面高差和下述层高取值累计，正负号与实际值一致，不将单层层高当楼面标高。同一项目各层符号表达形式一致，优先置于平面内部中部合适空白处，避开尺寸、房名、家具和构件；高差区域另补标，不要求机械取几何中心。层高另行存录，不能仅替换原符号数字或用普通线文冒充。此格式仅更新平面，不改变立面、剖面及历史交付记录。逐层从项目平面、剖面、标高表及节点对照记录零点、部位、所指完成面及数值。分别核楼面、平台、门槛和屋面等面之间的实际高差。数值与指向依据一致的部位按 B04 落真实天正标高。归属不明或各图冲突时登记原标高、所指位置及所缺依据。 同层各墙的墙高统一取同一零点下的上层楼面标高减本层楼面标高。例如首层楼面 +0.000 m、二层楼面 +3.600 m，首层各墙高 3.600 m。楼层缺少标高标注时，先核其他项目图纸中的楼面标高及已确认层高。仍无法取得相邻楼面高差或已确认层高时，该层各墙按默认层高 3.3 m（3300 mm）设置，并登记默认值及适用楼层。楼面标高以已知楼面为基准按层高累计；保留已有确认标高。项目资料存在冲突时，登记冲突及受影响楼层。 所有正式出图入口共用墙高终核，包括整图生成、已有平面修订和模板终核。将源图绑定且项目明确采用的层高独立于局部完成面标高处理；该层高不被原图局部标高或默认值覆盖。无明确采用值时按已核相邻主体楼面差、可信层高、3300毫米默认值依次取值，并标明采用依据。冻结楼层、墙句柄及目标高度，逐墙调用天正原生命令写入，保护墙底标高、厚度、平面位置和关联门窗。矮墙、屋面构造墙及无法可靠归层的墙逐件登记用途和处置，不静默漏计。全部后处理和合图完成后，从最终DWG独立重开逐墙核实际高度、楼层归属及覆盖；高度不符局部自动返修，每次修后再次独立重开，最多两轮。真实来源冲突或返修仍失败的按P06附同版清单，继续独立项。墙高核验直接读取DWG，不为墙高单独打印PDF；最终实打与最终逐墙报告绑定同一DWG指纹。 墙高流程独立于定轴取尺寸所需的有效基线筛选。普通原生墙基线退化但高度、底标高、厚度和真实包围范围可读，且能可靠归层时，以包围范围仅判楼层，仍通过原生改高及独立重开验收；保留真实原曲线、夹点和平面表达，不将该临时定位点用作轴线或尺寸测点。原高度为零等有限数值不作为跳过已知目标高度的理由，按原生命令实际写入、保护验证及读回结果处置。"
+            "平面楼面完成面标高采用真实TDbSymbElevation，单位米、保留小数点后三位，首层零值为+0.000；其他楼层按同一零点、已确认的完成面高差和下述层高取值累计，正负号与实际值一致，不将单层层高当楼面标高。同一项目各层符号表达形式一致，优先置于平面内部中部合适空白处，避开尺寸、房名、家具和构件；高差区域另补标，不要求机械取几何中心。层高另行存录，不能仅替换原符号数字或用普通线文冒充。此格式仅更新平面，不改变立面、剖面及历史交付记录。逐层从项目平面、剖面、标高表及节点对照记录零点、部位、所指完成面及数值。分别核楼面、平台、门槛和屋面等面之间的实际高差。数值与指向依据一致的部位按 B04 落真实天正标高。归属不明或各图冲突时登记原标高、所指位置及所缺依据。 同层各墙的墙高统一取同一零点下的上层楼面标高减本层楼面标高。例如首层楼面 +0.000 m、二层楼面 +3.600 m，首层各墙高 3.600 m。楼层缺少标高标注时，先核其他项目图纸中的楼面标高及已确认层高。仍无法取得相邻楼面高差或已确认层高时，该层各墙按默认层高 3.3 m（3300 mm）设置，并登记默认值及适用楼层。楼面标高以已知楼面为基准按层高累计；保留已有确认标高。项目资料存在冲突时，登记冲突及受影响楼层。 所有正式出图入口共用墙高终核，包括整图生成、已有平面修订和模板终核。将源图绑定且项目明确采用的层高独立于局部完成面标高处理；该层高不被原图局部标高或默认值覆盖。无明确采用值时按已核相邻主体楼面差、可信层高、3300毫米默认值依次取值，并标明采用依据。冻结楼层、墙句柄及目标高度，逐墙调用天正原生命令写入，保护墙底标高、厚度、平面位置和关联门窗。矮墙、屋面构造墙及无法可靠归层的墙逐件登记用途和处置，不静默漏计。全部后处理和合图完成后，从最终DWG独立重开逐墙核实际高度、楼层归属及覆盖；高度不符局部自动返修，每次修后再次独立重开，最多两轮。真实来源冲突或返修仍失败的按P06附同版清单，继续独立项。墙高核验直接读取DWG，不为墙高单独打印PDF；最终实打与最终逐墙报告绑定同一DWG指纹。 墙高流程独立于定轴取尺寸所需的有效基线筛选。普通原生墙基线退化但高度、底标高、厚度和真实包围范围可读，且能可靠归层时，以包围范围仅判楼层，仍通过原生改高及独立重开验收；保留真实原曲线、夹点和平面表达，不将该临时定位点用作轴线或尺寸测点。原高度为零等有限数值不作为跳过已知目标高度的理由，按原生命令实际写入、保护验证及读回结果处置。同一核对稿的暂定高差逐点匹配原图指纹、引用文件、原文、位置、层高和计算结果。门廊与室外等点位仅在相同待核事项完整列出暂定值时合并提醒，保留设计复核，严禁视作确认。"
           ]
         },
         {
@@ -4134,7 +4291,7 @@
           "kind": "rule",
           "args": [
             "P01",
-            "图名按模板书面要求使用FY_FS新宋体，正文纸面7mm、比例数字5mm、宽0.7，居中置于下划线上方；保留真实天正图名及所属楼层。发生重叠可整体移动，不删轴号或缩小字号。替换旧-宋体目标样式；样张坐标不是项目固定位置。"
+            "图名采用天正原生 TDbDrawingName，图层 DIM_SYMB，标注样式为国标。图名与比例样式均为 -宋体，实际字体为宋体（SimSun），常规字形、宽度因子 1，纸面名义字高分别为 5.0 mm 和 3.5 mm，间距系数 0.60，文字白色，显示比例。按楼层核名称及比例，优先在下方居中，空间不足时图名、比例、下划线及面积整组侧放，优先检查右侧空白，再检查左侧或下移。按实际边界避开尺寸、轴号、边框和图签，保留原生下划线。模型与布局独立重开，核属性、实际字形及同版实打。下方建筑面积单独按 P05 执行。"
           ]
         },
         {
@@ -4155,7 +4312,7 @@
           "kind": "rule",
           "args": [
             "P04",
-            "建筑主平面验收限定本次建筑平面图面质量。第一项逐层核源图实际构件、轴线轴号、应标尺寸、门窗编号、房名及标高等适用项目，严格对照现行规则的实际样式、字体、字高、数量、道次、测站、图层和图面净空。新旧室内尺寸、房间面积及专用上标、源轴线和孤立折引线独立重开均须为零。逐层核轴号与实际轴位对应，逐侧核第三道同用途测站唯一，逐对象核文字实际图层。第二项保存后独立重开，逐幅与源 DWG 及应有清单核保留对象、测点、测值、文字、图层和有据省标。第三项核同版实际打印图面的图名、适用图签和图号、比例、线宽、裁切、可读性及实际标注碰撞。露台、檐口和既有出入口保留源方案的表达，在现有可核几何上核必要定位、标注和图面。施工依据、构造节点、详图及索引随项目另行核对，其缺失不作为建筑平面交付条件。严格规则验收结论如实留存，DWG 是否可交付按 P06。 以执行前独立确定的楼层与图幅清单核最终布局和实打页数、图名及归属，禁止用已经生成或已经打印的页反推应有图幅。DWG直接核可读对象参数，局部返修仅重印受影响图幅，最后对选定同版DWG整套实打。最终DWG、逐层读回和打印证据绑定同一文件指纹。 最终交付必查共用墙高报告storey-wall-height-readback.json，核最终DWG指纹、逐墙应有覆盖、楼层依据和实际高度；已列明且未解决的墙高问题按P06交付，不计为通过。模板、字体、图层或打印检查不能替代逐墙原生墙高复核。"
+            "建筑主平面验收限定本次建筑平面图面质量。第一项逐层核源图实际构件、轴线轴号、应标尺寸、门窗编号、房名及标高等适用项目，严格对照现行规则的实际样式、字体、字高、数量、道次、测站、图层和图面净空。新旧室内尺寸、房间面积及专用上标、源轴线和孤立折引线独立重开均须为零。逐层核轴号与实际轴位对应，逐侧核第三道同用途测站唯一，逐对象核文字实际图层。第二项保存后独立重开，逐幅与源 DWG 及应有清单核保留对象、测点、测值、文字、图层和有据省标。第三项核同版实际打印图面的图名、适用图签和图号、比例、线宽、裁切、可读性及实际标注碰撞。露台、檐口和既有出入口保留源方案的表达，在现有可核几何上核必要定位、标注和图面。施工依据、构造节点、详图及索引随项目另行核对，其缺失不作为建筑平面交付条件。严格规则验收结论如实留存，DWG 是否可交付按 P06。 以执行前独立确定的楼层与图幅清单核最终布局和实打页数、图名及归属，禁止用已经生成或已经打印的页反推应有图幅。DWG直接核可读对象参数，局部返修仅重印受影响图幅，最后对选定同版DWG整套实打。最终DWG、逐层读回和打印证据绑定同一文件指纹。 最终交付必查共用墙高报告storey-wall-height-readback.json，核最终DWG指纹、逐墙应有覆盖、楼层依据和实际高度；已列明且未解决的墙高问题按P06交付，不计为通过。模板、字体、图层或打印检查不能替代逐墙原生墙高复核。仅在源图同层外缘实测有等厚封框与折线或双线栏杆及端头时，允许仅在分析中比对围合。栏杆边须同时评估敞开与围合，逐樘仅采用唯一宿主且不同情形结论一致的内外关系。分歧、缺证保留待核，不补墙、不推定缺口构件。无名静态洁具块插入点严重偏离时，可用绑定原图指纹、对象、用途及可见轮廓的中心作为锚点，仍核唯一围合、窗位、房名和排风孔。生成记录依据，终核用原图重算。"
           ]
         },
         {
@@ -4169,7 +4326,7 @@
           "kind": "rule",
           "args": [
             "P06",
-            "平面整图生成与深化从已保存的源 DWG 一次启动，按当前规则逐楼层生成、核对、修正和复验。按 P04 严格核图面，原图文字避让执行 L06。自动修正仍有问题时，使用已验证的 CAD 工具在可控范围内复试。重复复验仍无法解决的局部事项，记录规则、楼层、可定位部位、原因、已试处理和图面实际保留状态，继续完成其他独立项。发现已确认的旧房间面积或源轴线残留、孤立折引线、错号、同用途重复第三道或文字错层，退回对应环节修正，凭重开与同版试印复验。保存并独立重开验证最终 DWG 可读、内容及版本一致，按同一文件指纹核对实际逐幅图面；核图产生的遗留项据实登记。最终只对外交付正式版 DWG。有未关闭的建筑平面事项时同时附与同版 DWG 关联的遗留清单；全部关闭时交付单份 DWG。带遗留项时，相关严格规则项仍为未通过或未验证。候选、待复核 DWG、过程稿及内部证据留在作业目录。用户另行要求 PDF 时，从同一交付 DWG 输出，按图号排列并逐页核图名、比例、线宽、裁切和可读性，采用已确认或经验证等效的打印样式。"
+            "平面整图生成与深化从已保存的源 DWG 一次启动，按当前规则逐楼层生成、核对、修正和复验。按 P04 严格核图面，原图文字避让执行 L06。自动修正仍有问题时，使用已验证的 CAD 工具在可控范围内复试。重复复验仍无法解决的局部事项，记录规则、楼层、可定位部位、原因、已试处理和图面实际保留状态，继续完成其他独立项。发现已确认的旧房间面积或源轴线残留、孤立折引线、错号、同用途重复第三道或文字错层，退回对应环节修正，凭重开与同版试印复验。保存并独立重开验证最终 DWG 可读、内容及版本一致，按同一文件指纹核对实际逐幅图面；核图产生的遗留项据实登记。最终只对外交付正式版 DWG。有未关闭的建筑平面事项时同时附与同版 DWG 关联的遗留清单；全部关闭时交付单份 DWG。带遗留项时，相关严格规则项仍为未通过或未验证。候选、待复核 DWG、过程稿及内部证据留在作业目录。用户另行要求 PDF 时，从同一交付 DWG 输出，按图号排列并逐页核图名、比例、线宽、裁切和可读性，采用已确认或经验证等效的打印样式。人工委托和无人值守生产全程不提问、不等待补件。自行读取本单资料并测量，资料冲突、缺失及不能确认的结论随成果逐项列明。不得代填签署或跳过验收。日常版对受管的单批生成，可共用同一隔离 CAD 顺序写主体、门窗编号、原生柱及标高文字，每步新开副本并核输入输出、顺序及退出回执。生成退出后另启终核，未返修且楼层布局匹配的成图枚举与实打可在该终核进程分开重开同版副本。原图、梯段业务复核保持独立。存在修图、跨版本、指纹变化或未正常退出时不得沿用。启停统计按会话和进程身份去重，计入失败重试。"
           ]
         },
         {
@@ -4769,7 +4926,7 @@
           "kind": "rule",
           "args": [
             "TL04",
-            "门窗编号按L08通用强制参数，所有项目纸面3.0mm、_TCH_WINDOW、simplex.shx加gbcbig.shx、宽0.65。核原生内部换算后的实际字高，不以名义字段或同名样式替代。独立重开核原生自身属性、洞口关联、字体、有效字高、宽度及实际图面。"
+            "门窗编号按L08通用强制参数，所有项目纸面2.5mm、_TCH_WINDOW、simplex.shx加gbcbig.shx、宽0.65。核原生内部换算后的实际字高，不以名义字段或同名样式替代。独立重开核原生自身属性、洞口关联、字体、有效字高、宽度及实际图面。"
           ]
         },
         {
@@ -4818,7 +4975,7 @@
           "kind": "rule",
           "args": [
             "TL11",
-            "室内平开门的标准门垛设在靠相邻墙的一侧。门洞所在墙厚 200 mm 时，标准门垛净宽为 100 mm。墙厚 240 mm 时，标准门垛净宽为 120 mm。沿门所在墙的方向，从门洞口边缘量至相邻墙体内侧墙边；不从墙轴线、墙中心或开启后的门扇边缘起算。门垛净宽为建筑实际长度，按靠相邻墙侧量取。室内平开门按实际墙厚核标准门垛。默认只读量核，原门窗位置、洞口宽度、门扇和开启形式保持。仅在逐樘项目采用明确授权改动时，依据冻结的尺寸、方向及关联构件执行并逐樘独立复核；关联处置不完整时回退该次修改。受限的门垛记录实测值和原因，图上不补室内尺寸。"
+            "室内平开门的标准门垛设在靠相邻墙的一侧。门洞所在墙厚 200 mm 时，标准门垛净宽为 100 mm。墙厚 240 mm 时，标准门垛净宽为 120 mm。沿门所在墙的方向，从门洞口边缘量至相邻墙体内侧墙边；不从墙轴线、墙中心或开启后的门扇边缘起算。门垛净宽为建筑实际长度，按靠相邻墙侧量取。室内平开门按实际墙厚核标准门垛。常规新图、深化、修订按本规则自动沿宿主墙平移有明确相邻墙的普通室内单扇平开门，不要求逐樘确认。先按最终洞宽和锚点计算两侧真实净垛，能判别的靠墙侧取标准值。两端同距按原生开启弧的铰链侧定位。受限短墙净墙长扣门洞仅余 100 至不足 120 mm 时，可在定位侧留 100 mm。薄墙按本项目明确做法，不跨项目推定。保留居中布置、受保护门、特殊门和开向。门洞、编号、关联定位同步调整，保持宽高及开启形式。移前检查宿主、两侧净垛、开启范围和障碍，保存后独立重开逐门复核。无解或信息不足保持原位并列明，不补室内尺寸。"
           ]
         }
       ]
@@ -4900,7 +5057,7 @@
           "kind": "rule",
           "args": [
             "QA11",
-            "本条为SU及文件门窗信息、主体外围和围墙的强制逐层复核。建源门窗到SU实例或文件信息的逐樘对照表，修改后独立重开核采用宽高、真实洞口、原生属性、类别、编号及关联尺寸和门窗清单一致。按L08核_TCH_WINDOW、simplex加gbcbig、纸面3.0及宽0.65，并核原生换算、字体覆盖及碰撞。逐层建立主体构件与围墙应有清单，核围墙已从主体包络、排布基准和三道主尺寸测站中排除，主体外墙、阳台、露台、门廊及台阶、天沟檐口等实际范围均得到相应定位表达。逐段核围墙独立实测长度、逐樘核围墙门原生自身编号。新增或修改后按同版DWG整套实打查净空、漏项与串层，未通过项按P06登记，其他独立项继续完成。"
+            "本条为SU及文件门窗信息、主体外围和围墙的强制逐层复核。建源门窗到SU实例或文件信息的逐樘对照表，修改后独立重开核采用宽高、真实洞口、原生属性、类别、编号及关联尺寸和门窗清单一致。按L08核_TCH_WINDOW、simplex加gbcbig、纸面2.5及宽0.65，并核原生换算、字体覆盖及碰撞。逐层建立主体构件与围墙应有清单，核围墙已从主体包络、排布基准和三道主尺寸测站中排除，主体外墙、阳台、露台、门廊及台阶、天沟檐口等实际范围均得到相应定位表达。逐段核围墙独立实测长度、逐樘核围墙门原生自身编号。新增或修改后按同版DWG整套实打查净空、漏项与串层，未通过项按P06登记，其他独立项继续完成。"
           ]
         }
       ]
@@ -4995,7 +5152,7 @@
           "kind": "rule",
           "args": [
             "SE01",
-            "逐层按梯间、平台、梯井、出入口和上下行确定真实梯型，直接调用天正“楼梯其他”对应功能替换。常规折返双跑使用“双跑楼梯”生成完整可编辑对象，多跑、直线或圆弧等按实际通行组织选择对应原生命令。首中顶层分别核楼层表达、剖断、方向及平台衔接。被替代的旧表达在候选保存并独立重开确认后按范围清理。"
+            "逐层按梯间、平台、梯井、出入口和上下行确定真实梯型，直接调用天正“楼梯其他”对应功能替换。常规折返双跑使用“双跑楼梯”生成完整可编辑对象，多跑、直线或圆弧等按实际通行组织选择对应原生命令。首中顶层分别核楼层表达、剖断、方向及平台衔接。被替代的旧表达在候选保存并独立重开确认后按范围清理。即使没有房名，也要用同心圆弧及放射踏步、双排等距踏步识别散线梯。逐层登记并以 TAStair 圆弧梯段、TRStair 双跑楼梯原位替换。检查梯型、位置、几何、上下行、业务参数和旧线退出。缺参随图列项，不得以无楼梯说明代替。"
           ]
         },
         {
@@ -6816,5 +6973,36 @@
       "window",
       "wall-opening"
     ]
+  },
+  "candidateExecutionSource": {
+    "file": "assets/plan-policy/all-plan-rules.json",
+    "scope": "仅独立候选。主汇编正文为执行依据，目录和索引从本文件派生。图名按本次确认执行。",
+    "edition": "2026.12.22.9-stage2-local"
+  },
+  "paperReadabilityPolicy": {
+    "effectiveDate": "2026-12-23",
+    "scope": "所有建筑平面项目的新生成、修订、局部返修、复核及签发前核图",
+    "criterion": "按实际出图比例逐幅核对同版实打的可读性和对应关系。字框相交、最小净距提示或报警数量只用于定位，不单独判定必须返修，不以碰撞清零为目标。",
+    "grades": [
+      {
+        "level": 1,
+        "name": "必须修正",
+        "condition": "文字互相遮挡、数字难辨或标注产生歧义。",
+        "action": "优先消除误读，保留原意和真实测点，修后独立重开并复验同版实打。"
+      },
+      {
+        "level": 2,
+        "name": "建议优化",
+        "condition": "粗墙线、家具轮廓等明显干扰文字，但仍可准确辨读且无歧义。",
+        "action": "在不损害定位、关联和周边可读性的前提下就近优化。"
+      },
+      {
+        "level": 3,
+        "name": "允许保留",
+        "condition": "绿化、陈设、建筑细线等背景图元与文字轻微交叉，同版实打仍清晰可读且无歧义。",
+        "action": "可保持原位，记录图幅、对象、实打依据和保留理由。"
+      }
+    ],
+    "guard": "以最严重的实际影响定级，不按图层名称直接放行。缺少同版实打或不能确认时列待核。不为清零随意移动门窗编号、设备或删除原线。保留原始报警，区分同一位置的重复记录与实际需改项。分级不替代其他强制规则、验收和签发授权。"
   }
 }

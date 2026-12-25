@@ -111,6 +111,7 @@ def outdoor_obstacles(rows, project, *, warnings=None):
     rows = list(rows)
     scale = project.get('mmPerUnit', 1)
     panels = _floor_panels(rows, project)
+    from plan_physical_checks import component_obstacles
     obstacles = []
     def add(handle, kind, floor, shape, source, **extra):
         obstacles.append(dict(handle=handle, kind=kind, floor=floor or _panel_floor(shape, panels),
@@ -119,6 +120,11 @@ def outdoor_obstacles(rows, project, *, warnings=None):
     def warn(detail):
         if warnings is not None and detail not in warnings:
             warnings.append(detail)
+
+    profiled = set()
+    for item in component_obstacles(rows, project):
+        add(item['handle'], 'column', floor_id(item), item['geometry'], item['source'])
+        profiled.add(item['handle'])
 
     labels = []
     for row in rows:
@@ -144,6 +150,8 @@ def outdoor_obstacles(rows, project, *, warnings=None):
         explicit_column = entity == 'TDbColumn' or any(k in identity for k in ('装饰柱','柱墩','角柱','柱饰'))
         outdoor_layer = layer.endswith('A-室外构件')
         component_block = outdoor_layer and entity=='AcDbBlockReference'
+        if handle in profiled:
+            continue
         if explicit_column or (outdoor_layer and row.get('closed')) or component_block:
             shape = _column_shape(row)
             if shape is None and (component_block or explicit_column):

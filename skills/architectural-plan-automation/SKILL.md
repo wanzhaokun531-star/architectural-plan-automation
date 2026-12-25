@@ -5,84 +5,124 @@ description: "Use when 用户需要把定稿方案 DWG 生成建筑施工图平�
 
 # 建筑施工图平面自动化
 
+华筑平面 2026.12.25.52 正式版，整合日常版 .41-daily.8。从原 DWG 开始执行体检、声明式项目装配、原生生成、独立重开及同版实打。常规生成使用本版受管入口。历史项目保留原登记分流。
+
+日常版按 P04、B04、L06 从原图和实打独立复算。匿名洁具由源图可见几何判明后绑定 nativeDetails.fixtureAnchors，记原图指纹、句柄、块名、包围框、用途及依据。生产中自行获取资料，不询问，证据不足随成果列清单。核对稿和正式签发分开判定。
+
+- 原图推导采用 sourcePolicy。历史项目复跑仍重新体检，项目输入可复用图框原件、用户确认和已核定的布置依据。禁止用旧的制图脚本、旧成果或旧装配计划代替重新生成。
+- 可选 sourcePolicy.captionBatchSize 为 5 至 40 的整数。显式项目值优先，分开写图与编号宿主。未指定时保持原有自动分批策略。
+- 经确认的外门、完成面和既有布局分别核对书面依据及实测对象。layoutAdoption 仅适用于已核定的三层平面核对稿，须重验来源、上轮审核记录和本轮实际对象。它不提供签发授权。
+
+
+终核与实打共用只读图时，写图宿主退出后由独立复核宿主只开一次同版副本，先枚举再逐幅实打。日常完整终核需楼梯业务读数时在同一未回存副本内执行精确 LIST，逐梯核对文件指纹、参数和实际退出码。同次回执按一个进程记账。局部返修未指定布局且没有装配依据时先独立查明图幅，退出后再由新进程实打并另计次数。收到命令回执后即使 Python 校验失败也先正常退出。崩溃、命令无响应及自有宿主兜底强停分列，保留异常时间、身份和回执，异常产物不发布。不得重试掩盖失败或停止用户进程。
+
+装配完成后按有限轴线及字框检查局部尺寸，含偏心、平行轴、交叉轴及点划线空段，不能只看轴圈或文字中心。默认字位无冲突则保留。有冲突优先移动原生文字夹点，避开界线、墙柱及邻字，不改量点、数值、字号、基线和轴线。独立重开逐段用实际字框核全图，缺证、残余相交列待修，同版实打再核。不得断轴、遮挡或补普通文字。
+
+遇连续短段时，优先保留原生默认字位。按字宽、界线和相邻道共同检查，必要时只动冲突段文字夹点，再按同版实打复核。近距双轴分别移动天正轴号自身圆心夹点，原轴端不动，禁止旋转后补普通线。分侧复核有效站，偏心有服务对象必须保留。三轴及以上簇逐组复核。
+重建双跑梯前在 nativeDetails.flights 登记实际墙内 bounds 和 envelope 的 minimumFlight、sidePassage、clearApproach。下方有门洞时登记 belowTop 和 reservedDepth。核两跑踏步投影、楼层出口、夹点、剖面和到达层。缺结构或屋面实测时不得据平面余量签发。薄墙、洁具或墙端改动须按原件指纹和逐件实测绑定，独立复核门扇与洁具。书房机位优先实墙并核窗帘和家具。
+日常版 .8 先量墙内净宽、落步边界和真实通路，再定梯体和箭头，文字在剩余位置排布。禁止为层间说明空出虚假侧廊。重建双跑梯先核 envelope，侧向通道须给 sideAccessEvidence.route 和 destination。宽梯井核栏杆、防护、结构及下部入口。各层平台对窗、门头、梁板和上阁楼到达面逐层叠合，不以层高相加代替剖面。
+分体机先对比同轴相邻层机位，内机、孔、短管与外机成组，逐间登记 indoorAC.fullHeightCabinets 及 nativeDetails.spaceChecks.fullHeightCabinets。跨柜淘汰，短墙缺实测支承不能照搬。高位安装支承投影仅用于核对，登记 overheadBacking，未核设备和承载时禁止签发。设 nativeDetails.spaceChecks.access 核前室路径及墙体，分隔厕位用可见洁具和各自的门核定。共享窗不替代独立排气定位。trialSolidSegment 只允许核对图试排，不能作为确认依据。
+局部尺寸以柱、踏步、引线、界线和实际字框共同校核。三连窗和门号保留天正原生属性，先沿墙小幅移字，门窗自身号字高 2.5、宽因子 0.65。薄墙净垛与门套固定分别验。面积按真实边界分项复算，静态旧图数字有差异时禁止反推修改外轮廓。
+保留原生退出守卫。新项目检查楼层视口、逐间排风和同版实打，候选检查与项目签发分别记录。
+
+室内普通单扇平开门按 TL11 自动调整靠墙净垛，不要求逐樘确认。先核改宽后两侧实墙面、铰链和开启范围，自动同步洞口与编号。保留原开启方式、设备避让、项目锁定及特殊门。重开后核两端和移门量。居中布置或依据不足的门不得强推至墙角。
+
+## 复跑与排版复核
+
+- 天正双跑梯先验算两位小数步高乘总级数的累计偏差。不能闭合时优先试算能准确闭合的级数组合，在源踏宽、梯宽及净距约束下调整平台，对照上下层到达边。不得通过放宽读回公差消除高度不符。
+- 局部整体链逐段避让轴线，保留真测点、次序及相邻数字。机位、房名、坡向和实体标高整组在同一图幅排版，实打检查文字、三角及引线。空调按图幅登记核查，禁止把层号直接当作页码。
+
+- 正交短尺寸先比较尺寸线、界线和轴线围成的可用净宽。偏心轴旁能容纳完整字框时居中，优先保留原生文字间距。数字与尺寸线之间不得夹入平行轴线。装配时优先成组移基线与文字并复核界线，实打查柱面、短段、引线及相邻图名，单看相交数不足以验收。
+- 四层或多层分别量取梯井和层间高差。以本层楼面坐标叠合到达边，级数变化时复算投影、平台和落步区。对转向梯按实际平台一端查窗台、洞顶及支承。局部高差保留原线，使用 nativeDetails.levelChanges 单独登记等距踏步和方向线，逐线校验，不并入通层主梯。成对开口侧边的入口踏步核踏面、柱边收口和门所在墙，不能沿用其他项目级数。
+- 开敞空间空调先识别实际墙面、门洞和功能区。原生隔墙遮挡或成对短墙围成的通口可用于区分邻室，还要核本室活动区、风向、柜体和洞口。只有相邻、确有室外名称、接触外围并能容纳全外机的阳台或露台可作外机试排。对每间房独立核实图块、套管、管线与引注。紧凑机、低层高孔、阳台机位均须复核产品及现场，未核通风、承载、防护和检修不得签发。
+- 全流程从原始 DWG 只读快照重新体检，分幅后另验。按同一进程的创建身份及会话回执去重计数，记录正常退出、异常、重试、等待和复核。已有记录或缺失的空调报告不能代替同版原生读回。
+
+## 日常版生成与独立复核
+
+P01　图名采用天正原生 TDbDrawingName，图层 DIM_SYMB，标注样式为国标。图名与比例样式均为 -宋体，实际字体为宋体（SimSun），常规字形、宽度因子 1，纸面名义字高分别为 5.0 mm 和 3.5 mm，间距系数 0.60，文字白色，显示比例。按楼层核名称及比例，优先在下方居中，空间不足时图名、比例、下划线及面积整组侧放，优先检查右侧空白，再检查左侧或下移。按实际边界避开尺寸、轴号、边框和图签，保留原生下划线。模型与布局独立重开，核属性、实际字形及同版实打。下方建筑面积单独按 P05 执行。
+
+P06　人工委托和无人值守生产全程不提问、不等待补件。自行读取本单资料并测量，资料冲突、缺失及不能确认的结论随成果逐项列明。不得代填签署或跳过验收。
+
+N06　无源房名的新建名称和原有单、多行部位文字均纳入应有清单，按用途转换为可编辑 TDbText，独立重开逐项核查名称、位置、字形和重复残留。
+
+SE01　即使没有房名，也要用同心圆弧及放射踏步、双排等距踏步识别散线梯。逐层登记并以 TAStair 圆弧梯段、TRStair 双跑楼梯原位替换。检查梯型、位置、几何、上下行、业务参数和旧线退出。缺参随图列项，不得以无楼梯说明代替。
+
+L06　相邻三樘门号联合试排，中心限制在各自洞口范围，保持开启方向和可见边净距。三号之间按纸面至少 1 mm 核实，逐对复查，不能仅按文字未相交放行。
+
+TL11　受限短墙若净墙长扣门洞仅余 100 至不足 120 mm，可在指定侧留 100 mm。墙长足够的 240 mm 墙仍留 120 mm。须复测两侧实际墙面，禁止按最近一侧单独推门。薄墙不推定通用值，逐门记录本项目采用。
+
+通过 nativeDetails 登记原生梯段、部位名称和逐门调整，见 [日常版原生深化](references/daily-details.md)。专项要求优先于旧说明的集中询问。
+
+## 多层空调机位自动对齐
+
+所有新项目自动执行[室外机跨层对齐](references/indoor-ac.md)。从已核实楼层共同原点、相邻楼层实墙及直穿候选识别对应机位，自动优先同位，不要求填写房间配对、机位坐标或调用项目专用脚本。已有平面修订按委托范围保护已确认机位。有变更依据时重新比选，复核时读回实际机框，逐对给出偏差和未能同位的原因。原点缺失、退台或无法配对时明示范围，不根据图纸排列猜测。
+
+## 同版实打逐处核对
+
+执行 [L06 碰撞分级和逐处复核](references/acceptance.md#所有项目的纸面碰撞分级l06)及[纸面定位工具](references/plan-procedures.md#纸面碰撞定向建议及适用范围)。逐处区分必须修正、建议优化和允许保留，保留报警和纸面依据。无同版实打列待核。
+
+## 适用范围与本单资料
+
 将定稿方案与已确认的项目参数转换为可编辑、可逐项重开核验的建筑施工图平面。严格遵守**独立执行红线**：禁止调用、导入或转交给 `tianzheng-linework`，禁止借用其转换件或回执作为本次成果；用户最新明确要求优先，立面、剖面与结构计算按对应任务处理。
 
-## 一、强制启动与统一架构工作流
+网站委托另读[网站单会话无人值守](references/plan-procedures.md#网站单会话无人值守)和[网站单交付与异常记录](references/plan-procedures.md#四网站单交付与异常记录)。所有入口继续按 P06 逐项记录，无授权不得签发。
 
-正式平面终核执行 [P0 独立质量核验](references/independent-quality.md)。体检独立枚举内外门窗及偏墙，出图前集中确认缺乏来源的门类、空间用途与完成面高差。原图事实、设计决定及生成配置须可分别回查。核定的外窗用 LC，室内推拉门用 M，外推拉门用 LM。
+## 一、从收件到终核
+
+### 1. 确定入口
+
+- **串行运行 CAD**。同一 Windows 登录会话内，写图、审图、线稿导出和从本版发起的历史写图共用一把锁。一次只运行一个 CAD 作业。遇到“平面 CAD 会话正忙”，等前一作业正常退出、恢复默认配置后再用新输出路径重试。不得换配置、换目录或直调旧程序绕行。旧版独立入口和用户自己的 CAD 不受本锁控制。保留版本校验、请求去重和同目录发布保护。
+- **宿主路径**。按所选工作区的 `host/machine.json` 定位字体。相对路径从该文件所在目录计算，保留安装器写入的绝对路径。预检缺项时核对所选工作区，不回退到旧开发目录。
+
+在技能根目录（`$planSkill`）按[操作表](references/plan-procedures.md)的预检入口核 `sourceRoute` 和 `sourcePlanEngine`。有原图必传 `--source`，指定 `-PlanSpec` 时同时加 `--direct`，即使原图已登记也核本次默认发行。仅当 `sourceRoute.matched == true` 且 `admittedModes` 含 `generate` 时才可走已登记复跑。已有成图的局修、专项和只读任务按操作表选对应入口。
+
+只用受控隔离宿主与新路径，禁止接管用户 CAD。通用引擎使用 [SourcePlan.dll](tools/SourcePlan.dll)、[SourcePlanLevel.arx](tools/SourcePlanLevel.arx)、[PlanDrawingReview.dll](tools/PlanDrawingReview.dll) 和 [OwnedHostHelpers.dll](host/controller/OwnedHostHelpers.dll)。常规新户型通过 [source_bound_draw.py](native/source_bound_draw.py) 读数据，不克隆发行包或现场编译。炸碎纯线墙、旋转镜像多栋或未覆盖异形对象记录边界，交开发维护。
+
+### 2. 新原图一次只读体检
+
+每次先核对[体检、附件和逐层清单](references/plan-procedures.md#2-新原图一次只读体检)。常规原图使用 Invoke-PlanIntake.ps1。已核定分幅且有正确源图指纹时用 [floor_packing.intake_partitioned](native/floor_packing.py)，在新目录中顺序体检原图、在独立副本整组分幅、重开另验。同一宿主逐步留据，正常退出并取得 packing-check.json 后才采用 start 目录。隔离启动、旧注索引及局部排字按[通用复核](references/runtime-consistency.md#第四阶段隔离与局部净空)执行。分区、柜体组和原图摘要限本项目使用。
+
+### 3. 核定本单参数并装配
+
+> **默认全深度施工图红线（无需用户每次重复叮嘱）**：只要用户要求把方案图生成或深化为「建筑施工图平面」（哪怕只发一句简短指令），**必须默认交付完整施工图深度**，编制 `project-decisions.json` / `plan.json` 前**必读** [施工图深度扩展规则](references/construction-plan-depth.md) 与 [模板契约](assets/annotation-template/construction-depth-template.json)，严禁以“原图未标/先跑通一版”为由将下列 7 项留空跳过：
+> 1. **完成面标高（`TDbSymbElevation`）**：首层 `±0.000`、门厅/室外地坪、各上层完成面、露台降板及屋顶标高齐全，**禁止全图零标高**；
+> 2. **外门窗施工图定型改号**：入户防盗门 `FMD`、阳台/露台推拉门 `LM`、外窗 `LC`，**禁止保留方案 `M`/`C` 裸号**；
+> 3. **全屋空调成对配齐（`J-空调机位`）**：卧/书 `KD1`、客/餐 `KD2`，每台室内机必须配齐室外机、穿墙套管与 `KD` 引注，**严禁只画内机不画外机/空调孔**；
+> 4. **厨卫留洞与热水器（`J-PM-厨卫` / `A-电气专业设备`）**：全屋 `PD1~PD3` 与厨房燃气热水器 `R` 完整覆写；
+> 5. **室外台阶与 1:75 局部尺寸**：原生 `TDbSymbArrow` 绿线箭头 + `TDbSymbMultiLeader` 踏步等分说明 + `1:75`（`500 mm` 界线）台阶与门廊柱截面局部标注；
+> 6. **露台/屋顶排水与雨水立管**：坡度箭头与百分比、屋顶标高、连续顺号雨水立管 `Y1~Yn`；
+> 7. **柱体转换与杂物清理**：闭合柱轮廓转原生 `TDbColumn`，清理 `参考-原图框` 与方案草稿文字。
+
+正式平面终核执行 [P0 独立质量核验](references/independent-quality.md)。体检独立枚举内外门窗及偏墙，出图前集中列明缺乏来源的门类、空间用途与完成面高差。原图事实、设计决定及生成配置须可分别回查。核定的外窗用 LC，室内推拉门用 M，外推拉门用 LM。
 
 卫生间按[原图围合、房名与排风](references/independent-quality.md#卫生间围合房名与排风)逐间深化。入户数和便器数均不能替代房间数。逐间核原生墙、门洞、所属外窗及成图房名、PD1 实物与引注。
 
 空调外机先核既有可用机位，再按背立面、侧立面靠后位置、正立面有依据的凹口逐间比选。重开按同层两台机身外轮廓核最短净距，300 mm 合格；同时核雨水立管与装饰柱。卧室单候选缺后侧墙段比对时列入核对单。[空调选位规则](references/indoor-ac.md)
 
-1. **先核统一引擎与分流路由**：在技能根目录（`$planSkill`）运行预检（有原图时必传 `--source`）：
-   ```powershell
-   python -B -X utf8 "$planSkill/native/runtime_preflight.py" --list-modes --source "<原图.dwg>"
-   ```
-   本包已全面收口为统一数据驱动架构：**[SourcePlan.dll](tools/SourcePlan.dll)** + **[SourcePlanLevel.arx](tools/SourcePlanLevel.arx)** + **[PlanDrawingReview.dll](tools/PlanDrawingReview.dll)** + **[OwnedHostHelpers.dll](host/controller/OwnedHostHelpers.dll)**，根据 `sourceRoute` 与 `sourcePlanEngine` 选定唯一路线：
-   显式使用 `-PlanSpec` 时，在预检命令中加入 `--direct`。这样已登记原图也会按本次采用的默认发行核验。
-   - **已登记项目复跑**（`sourceRoute.matched == true 且 admittedModes 包含 generate`）：经 [Invoke-PlanDraw.ps1](tools/Invoke-PlanDraw.ps1) `-Mode generate` 自动路由到本机已验发行运行。
-   - **任意新原图整图深化（默认主线）**：**必须先跑 1 次只读原图体检**收集全部确认项，再构造纯数据 `plan.json` + `review-basis.json`，直接调用 `tools/Invoke-PlanDraw.ps1 -PlanSpec <plan.json> -ReviewBasis <basis.json>`。
-2. **新图开局一次性体检与集中确认（禁止碎片打断/废弃试打）**：
-   - 运行 [Invoke-PlanIntake.ps1](tools/Invoke-PlanIntake.ps1) `-Source "<原图.dwg>" -WorkDirectory "<新过程目录>"`（单次只读 CAD 扫描，输出 `intake-summary.json`、`intake-confirmation.md` 及预填骨架 `plan-draft.json`、`review-basis-draft.json` 和 `p0-evidence-draft.json`）。
-   - 通用引擎 [SourcePlan.dll](tools/SourcePlan.dll) 已内置：`_TCH_DIM` 西文宽 `0.7` 与 `Dimtmove=2` 自动校准、局部踏步与柱截面尺寸 `1:75` 比例及定长尺寸界线 `500 mm`、`TDbOpening` 特性字高 `2.5` 及 `$xx$_TCH_WINDOW` 样式/图层归一、空白门窗/墙洞首次编号、**`openingUpdates` 原生 `TDbOpening`/`TDbCornerWin` 宽/高/窗台高改写与墙垛越界保护、已确认外立面 `openingDeletes`/`openingAdds` 洞口增删及重开回读校验**、经确认非标门垛原位微移（`openingMoves`）、动态块与非 `DBText` 房名兼容、`columnReplacements` 原生柱（`TDbColumn`）替换、`TMultiStair` 多跑楼梯、`600 mm` 以下短尺寸自动交替 `oppositeText` 预避让（1:75 局部标注自动缩放阈值）、第二部分纯模板空调/留洞块居中落位（柜机靠角 45° 斜放）与右向镜像防倒字（`MIRRTEXT=0`）、厨房靠燃气灶侧墙角热水器（`1AD6+1AD5`）与同步 `PD2` 燃气孔、卫生间 `PD1` 按本室可用外窗中心或经确认的实墙孔位布置、天正原生 `TDbSymbArrow`/`TDbSymbMultiLeader` 室外踏步箭头与引注（源自 `assets/native-step-symbols.dwg`），以及原位局部标注微调；同时体检自动筛查 **0 层残留/ACI 250 对象、潜在 0 层家具块、非原生柱轮廓及墙缺口二维块门**。
-   - **严禁**跳过此步或分 3~4 轮陆续发问；应把体检检出的 **全部门窗“原号 vs 天正实测宽高”冲突、空白原编号洞口、楼层层高/完成面标高缺省、组合门高差、屋面缺失项及室内空调设位需求** 在同一轮内**一次性向用户确认完毕**。
-   - 当目标是“整套建筑平面深化”时，**严禁先跑一版后续会被整图丢弃的试打图**。
-   - **严禁**为一个常规新户型从头克隆整套发行包或现场编辑编译 C++/C#（[source_bound_draw.py](native/source_bound_draw.py) + [SourcePlan.dll](tools/SourcePlan.dll) 为全数据驱动引擎，只有遇到炸碎纯线墙、旋转镜像多栋或未覆盖异形对象时，才允许报告边界并扩展通用引擎）。
-3. **只走受控隔离入口，区分快速局部微调与正式终核发布**：
-   - 全新整图写图走 [Invoke-PlanDraw.ps1](tools/Invoke-PlanDraw.ps1)；局部房名/短尺寸/轴号/图名/字高校正走 [Invoke-PlanLocalRepair.ps1](tools/Invoke-PlanLocalRepair.ps1)；室内空调专项走 [Invoke-PlanIndoorAC.ps1](tools/Invoke-PlanIndoorAC.ps1)；正式验收复核走 [Invoke-PlanReview.ps1](tools/Invoke-PlanReview.ps1)。严禁触碰用户日常 AutoCAD 进程，所有输出写入新路径。
-   - **纸面净空与文字排版未 100% 通过前，严禁反复重跑完整终核发布**：必须先通过 `Invoke-PlanLocalRepair.ps1 -PlotCheck` 快速局部修图与单会话实打核对，确认纸面零压字、2.8 mm 尺寸字高合格后，再跑 **1 次** `Invoke-PlanReview.ps1 -Final` 完成最终发布。
+按[操作表](references/plan-procedures.md)的 `assemble` 命令用 `project-decisions.json` 装配 `plan.json`、`review-basis.json` 和 `p0-evidence.json`。逐层填层高、外门依据、厨卫 `holeRegions` / `bathroomExhaust`、施工图深度及 `indoorAC`，处理体检发现的散线、家具、柱替换与二维块门。沿用体检 `survey.json`（写图时传 `-AcModel` / `ac_model`），检查派生的墙高、四侧外围三道尺寸和 `assembly-receipt.json`。`draft: true` 的独立依据须核定后另存，核对 `review-basis.json` 中 `p0Evidence` 的最终路径与 SHA-256，不用空预期清单绕检。
 
-## 二、任务路由决策表（唯一推荐入口）
+按实际范围填写洞口改、删、加、移（`openingUpdates` / `openingDeletes` / `openingAdds` / `openingMoves`）、窗台高与门垛保护、`columnReplacements`、多跑楼梯和踏步。特别核对动态块及非 `DBText` 房名、柜机 45° 与 `MIRRTEXT=0`、`1AD6+1AD5` 热水器与 PD2、PD1 所属外窗中心或实墙。尺寸沿用天正默认排布，短段按 D17 整链同侧排位，指定字位也须重开实测。单跑示意梯须逐层确认重建参数。挑空须核栏杆中心定位线。复合书房与各层主卧逐间核机位，改宽门洞先复算两侧净垛。
 
-| 任务场景 | 前置准入条件 | 唯一推荐入口与关键参数 |
-|---|---|---|
-| **新原图一次性只读体检（`intake`）** | 持有原始方案 DWG | `tools/Invoke-PlanIntake.ps1 -Source <原图> -WorkDirectory <新目录>` |
-| **任意新原图整图深化（`generate` 主线）** | 已完成体检与一次性确认，基于 `plan-draft.json`、`review-basis-draft.json` 和 `p0-evidence-draft.json` 补全纯数据配置 | `tools/Invoke-PlanDraw.ps1 -Source <原图> -PlanSpec <plan.json> -ReviewBasis <basis.json> -Output <新DWG> [-AcModel <survey.json>]` |
-| **已有成图局部标注微调（`local-repair`）** | 已生成候选图与 `project-repair.json` | `tools/Invoke-PlanLocalRepair.ps1 -Source <原图> -Drawing <成图> -RepairSpec <project-repair.json> -Output <新DWG> -WorkDirectory <新目录> [-Basis <依据> -PlotCheck]` |
-| **已有成图室内空调专项修订（`indoor-ac` / `acOnly`）** | 已有家具成图与 `review-basis.json`（含 `indoorAC` 及 `sourceSHA256`） | `tools/Invoke-PlanIndoorAC.ps1 -Drawing <成图> -Basis <依据.json> -Output <新DWG> -WorkDirectory <新目录>` |
-| **已有成图独立终核 / 局部修（`review`）** | 已有成图与冻结依据（`ReviewBasis`） | `tools/Invoke-PlanReview.ps1 -Source <原图> -Drawing <成图> -Basis <依据.json> -WorkDirectory <新目录> [-Repair] [-Final]` |
-| **已登记项目分流复跑** | `sourceRoute.matched == true 且 admittedModes 包含 generate` | `tools/Invoke-PlanDraw.ps1 -Source <原图> -Output <新DWG> -Mode generate`（自动绑定 [local-generation-routes.json](assets/local-generation-routes.json)） |
-| **普通 CAD 线稿分层清点（`linework-inspect`）** | 只读读取可见图框、图名与层高 | `tools/Invoke-PlanDraw.ps1 -InspectFramedLinework -Source <原图> -Output <清点.json>` |
-| **楼梯按层高计算与原生命令构建** | 已提供层高与楼梯参数 | `tools/Build-StoreyStair.ps1 -AutoCADDirectory <ACAD目录> -Output <dll>`（详见[楼梯设计](references/stair-design.md)） |
+### 4. 生成、局修与独立终核
 
-归档图纸面空调专项检查可用 `Invoke-PlanReview.ps1 -AcPlotCheck`。此模式只读原件并打印冻结的全部布局，记录专项结果。
+1. 新原图整图深化用 `-Mode generate -PlanSpec <plan.json> -ReviewBasis <依据.json>`。**后续要局修时明确传 `-Stage candidate` 或 MCP `stage: "candidate"`。两端省略阶段均默认 `publish`。** 保存候选 DWG 和派生的 `effectiveReviewBasis`（含楼梯句柄），不改冻结基线。独立写入墙高、楼梯、标高、设备、图框和底栏，逐批改门窗号，核模块指纹、前后 DWG 指纹衔接、退出记录及独立重开。
+2. 若初版 PDF 出现少量房名、短尺寸、轴号、`Y1~Yn` 与 `1:2`/`1%`、外机框或 `KD`/`PD` 压字，使用 `tools/Invoke-PlanLocalRepair.ps1 -RepairSpec <project-repair.json> -PlotCheck` 快速原位修图并单会话重打 PDF 确认净空（传 `-Basis` 时同步复核 `indoorAC` 重开与同版实打）。
+3. 对同一返修候选及其有效依据执行 `Invoke-PlanReview.ps1 -Final`，签发时加 `-PublishDirectory <新批次>`，或 MCP `cad_plan_review_final` 传 `final: true` 与 `publish_directory`。不重生成覆盖局修，不将中间输出改名交付。先处理纸面净空与 2.8/2.5 mm 字高问题，不反复整套重跑。按 P06 合并受管生成，退出后另起独立终核。原图单独读取，成图在终核进程一次开图完成枚举与同版打印，每步核对输入指纹和正常退出回执；整套终核涵盖全模型 `0` 层 ACI 250/未登记残留与 `A-COLUMN` 非 `TDbColumn` 扫描、门窗特性样式/字高/120 mm 可见边净距核验、室内空调逐间重开与同版实打（`indoor-ac-check.json` / `indoor-ac-print.json`）、**施工图深度机检（[plan_construction_depth.py](native/plan_construction_depth.py)：模型与布局双可见图框图签及独立底栏（图例/表/说明）、图名与图签同名、`PD1~PD3`、`上/下` 与砖砌踏步等分、`Y1~Yn` 连续顺号跨层对齐及全图纸面防撞 → `construction-depth-check.json` / `construction-depth-print.json`）**、以及由 `PlanDrawingReview.dll` 直接读取并与 `wall_height_pipeline.py` 对账的逐墙高度终核（`storey-wall-height-readback.json`）。留存同版 DWG、合订 PDF、`review.json`、核对单及适用的 P06 遗留清单。
+4. 长期作业优先传 `request_id`，重试前查 `published` 与 `releaseState`。退出码 0 或 `jobStatus=="succeeded"` 不能证明签发。逐项授权、残留和未能完成的检查如实记录。
 
-## 三、核心硬约束速查（重开 + 同版实打为准）
+## 操作与复核入口
 
-| 约束域 | 核心标准（现行强制参数） | 关键验收规则 |
-|---|---|---|
-| **三套强制文字**（N06/L08/Y10） | `FY_HZ`：`tssdeng.shx+hztxt.shx`，纸面 `4.0`，宽 `0.7`<br>`_TCH_WINDOW`：`simplex.shx+gbcbig.shx`，纸面 `2.5`，宽 `0.65`，固定高及天正对象特性文字高度均为 `2.5`，同版 PDF 逐樘量取纸面字高 `2.5 mm`<br>`_TCH_DIM`：`simplex.shx+gbcbig.shx`，纸面 `2.8`，宽 `0.7` | 来源锁定于 `assets/annotation-template/standard.json` 与 `typography.tsv`；禁止覆盖或回退旧值；同时核样式定义、渲染叶字宽及有效字高 |
-| **禁留与面积**（D23/S01/S06） | **取消全部室内尺寸与房间面积**；图名下建筑面积采用黑体 `3.5 mm` + 上标 `㎡` | 仅保留房名及门窗号（屋顶只标图名/比例）；**图面图名与右图签「图纸名称」须字面 100% 一致** |
-| **四道辅助框与换框**（Y07/Y08） | 每幅模型保留 **4 道 `Defpoints` 实体辅助框**；原框装不下时不缩 `1:100` 比例，优先升大标准图幅（如 A3→A2）并复用原图签 | 辅助框 ACI 8 虚线不打印；换框时清理旧偏小框，保持原图签样式/字段等比独立落位 |
-| **模板底栏**（图例/表/说明） | 完整复用 [平面标注.dwg](assets/annotation-template/平面标注.dwg) 横排 `fg54455445`（`1648`）或竖排 `gf454543`（`17E3`）母本；`ACI 25` 尺寸锁死、`ACI 6` 洋红区随图幅伸缩；图例不改、标高表仅改结构标高、说明**仅改绿色（ACI 3）门垛与外墙厚** | **模型与布局均可见，图框图签（可替换）与底栏图例必须各自独立可选（严禁打包成总块）**；下排或右排置入且不侵入 4 道辅助框；表格线归 `A-表格`（ACI 50） |
-| **室内空调**（各项目强制） | **图层按第二部分定案归 `J-空调机位`（ACI 120）**，克隆 `空调柜机`/`空调挂机`/`低位空调机`/`高位空调机`/`FGGG` 及留洞 `1AB8`+`KD1~KD3`；**客厅/餐厅 `KD2`（Φ120/200，柜机靠墙角 45° 斜放），卧室等 `KD1`（Φ80/2600）或 `KD3`（距板底 100）；起居室默认不设** | 执行[通用规则与输入说明](references/indoor-ac.md)与[ac_room_coverage.py](native/ac_room_coverage.py)；**外机禁入入户门廊 (`porchForbiddenZones`)、斜放柜机避开家具碰撞、卧室挂机禁直吹床头 (`noBlow`)**，强制校模板原生符号与图层 |
-| **厨卫留洞**（PD1~PD3） | **图层按第二部分定案归 `J-PM-厨卫`（ACI 33）**，克隆留洞 `A$C17957AA0`（`1ABA`）与 `TDbSymbComposing` `PD1`（`1ABC`）/`PD2`（`1ABD`）/`PD3`（`1ACC`）；**厨房靠燃气灶侧墙角布置热水器（`1AD6` 矩形 + `1AD5` `"R"`，`A-电气专业设备` ACI 33）并同步补充 `PD2` 燃气孔**，`PD3` 对应燃气灶中心；**卫生间 `PD1` 核对本室可用外窗中心，有来源的特殊孔位逐室复核** | 强制校验 `TDbSymbComposing`/`TDbSymbMultiLeader` 及 `J-PM-厨卫` 归层；有热水器必同步落位非待核 `PD2`，同墙 `PD2`/`PD3` 分孔分引注；暗卫无外墙时进待核 CSV 与核对单 |
-| **楼梯、室外台阶与局部标注** | **室内楼梯必用可编辑天正楼梯 (`TDbRectStair`/`TDbMultiStair`)**；按本层去向标 `上`/`下`（**顶层不上屋面禁标 `上`**）；室外台阶方向箭头（`上`）与 `N ≥ 2` 引注 **“砖砌踏步，×等分高”** 必须使用**天正原生 `TDbSymbArrow` 与 `TDbSymbMultiLeader`**（`DIM_SYMB` ACI 3）；**室外台阶与门廊柱局部尺寸统一改用 `1:75` 比例、定长尺寸界线 `500 mm`**；**室外标高（如 `-0.450`）置于无文字尺寸的留白处以美观为主**；**外围第三道洞口尺寸在有门窗开间内连续不断开** | 拒绝普通踏步线及普通直线/文字踏步替身；室外踏步依 `C03` 核平台外踏面 `N - 1`，**补齐 1:75 / 500 mm 局部尺寸**；终审拦截拆分第三道洞口链 |
-| **排水与雨水立管** | 露台（如 `2%`）、阳台/天沟（如 `1%`）、屋面（如 `1:2`）分标高→低坡向；**有 SU 时四类顶视叠加（主屋面/偏屋低屋面/栏顶/下层投影）**；**定案立管连续顺号 `Y1～Yn`** | 清理沟内多余通长线及无依据裸檐箭头；立管跨层对齐 `≤ 20 mm` 且避门窗/柱；全套新增标注纳入同版 PDF 纸面防撞终核 |
-| **家具洁厨**（Y09/NC15/NC17） | 完整原件保留原块/嵌套/动态编辑能力；外层归用途层，适用内部成员归 `0` 层及 `ByLayer` | 禁止炸块、转静态或重组；图外共享引用冲突仅按最小依赖隔离；八类构件按空间与几何识别 |
-| **填色清理**（NC06） | 仅清理确认的方案表现“平面填色”及无引用专用图层 | 保留墙柱、构造及家具正常填充与图外共享引用 |
-| **门窗与资料**（O09/QA11） | **开局先对比天正实测宽高与原编号，主/次入户门识别改 `FMD` 防盗门**；有 SU/门窗表先做 `≤ 2%` 尺度与外立面窗轮廓预检（内墙未切穿仍有效），按**已建模外立面可见洞口**逐樘核，**SKP 未建室内门及整面省略门窗的立面直接沿用原 DWG 布置**；**三维跨层通高窗（无论背后挑空或有楼板）上下层统一填整窗编号，禁止索要窗台/洞顶标高或楼板边作阻断** | 尺寸变更经 `openingUpdates` 改写 `TDbOpening`/`TDbCornerWin` 原生宽高/台高（含 `hostWallHandle`/`minJambMM` 门垛保护，禁只改号不改属性），经确认的整樘增删走 `openingDeletes`/`openingAdds` 并经 `captions` 改号；字边至可见框边净距 120 mm；同步清单与尺寸；门垛只读量核（TL11） |
-| **主体/围墙与墙高**（D31/B04/SE02） | 围墙及其门洞从主体包络、主轴网和主外围尺寸排除；围墙长度与门号单列 | 通用引擎内置 `verifyAllWalls`；[PlanDrawingReview.dll](tools/PlanDrawingReview.dll) 与 [wall_height_pipeline.py](native/wall_height_pipeline.py) 直接在正式读回流程中重开读取每面 `TDbWall` 的高度、底标高、左右厚度、基线与矮墙用途，无需额外启动旧版 ARX；缺省按 `3.3 m` 标明默认 |
-| **轴网与A28引线**（A26–A32） | 先跨层叠合墙柱建全楼统一逻辑轴表，再分侧排号；旧表达在原生候选验毕后成组退出 | A28 避让仅允许直引或一次转折斜段直连圆周；同位同号独立重开复测 |
-| **交付与口径**（P04/P06/G09） | 局部自动修复最多 2 种策略；正式版由同一版 DWG 整套实打一次并核纸面净空 | “任务完成”与“全规则通过”分开记实；未解决项与未核范围必须带同版 SHA-256 进遗留清单 |
+按[任务路由决策表](references/plan-procedures.md#二任务路由决策表mcp-与-cli-双端合同)选 MCP 或 CLI。装配前和终核时必读[核心硬约束与实物定位](references/plan-procedures.md#三核心硬约束速查重开--同版实打为准)。主表中的模板、逐墙、设备、尺寸、门窗、原生对象与逐幅验收条件适用于相同范围的局修。
 
-## 四、标准执行顺序
+写图、编号、转柱、标高调整每步核对前一版指纹和模块，禁止以旧候选覆盖后续结果。终核和生成分进程。无修图的全幅日常终核可在一个独立只读进程中先读原图，关闭该文档后再开另一份成图副本枚举和实打。分文件验证原图与成图，保留既有原图独立读回验证、楼梯业务读回和历史项目隔离策略。
 
-1. **一次性体检与预填骨架（1 次只读 CAD）**：运行 `Invoke-PlanIntake.ps1` 输出 `intake-summary.json`、`intake-confirmation.md` 及 `plan-draft.json`、`review-basis-draft.json` 和 `p0-evidence-draft.json`；把全部门窗冲突（含**入户 `FMD` 防盗门**）、空白洞口、标高缺省（含结构降板口径与室外标高）、组合门高差、原图框升幅与独立图签复用、**应设空调房间/起居室或唯一起居厅判定/门廊与餐桌家具送风避让/厨卫 `PD1~PD3`（含 `PD2` 热水器位置与暗卫排放）/楼梯原生天正对象与顶层是否上屋面/室外台阶踏面数及宽深尺寸/露台阳台与 SU 屋面四类叠加及 `Y1~Yn` 雨水管**汇总成 **1 份问题**向用户集中确认。
-   厨房逐层核定。独立依据草稿带有 `draft: true`，经核定另存正式文件后，将路径及最终 SHA-256 记入 `review-basis.json` 的 `p0Evidence`。
-2. **基于骨架补全 `plan.json` 与 `review-basis.json`**：直接完善 `layerSpecs`/`donors`/`walls`/`captions`/`columnReplacements`、`indoorAC` 与 **`constructionDepth`** 契约字段（`plan.json`/`basis.json` 放于体检同目录或传 `-AcModel` 可直接复用体检 `survey.json`，免额外启动读图 CAD）；严禁遗漏体检检出的 0 层 ACI 250 散线、家具块、柱替换与二维块门；外围尺寸默认启用 `< 600 mm` 短段 `oppositeText` 交替预避让，并在单会话内自动完成 `_TCH_DIM`（宽 `0.7`）与门窗样式/特性字高 `2.5` 校准。
-3. **原生写图和逐批改号**。通用 `Invoke-PlanDraw.ps1 -PlanSpec` 先在独立 CAD 进程写入墙高、楼梯、标高、设备、图框与底栏，再依次启动独立进程改门窗号。每批验证模块指纹、进程正常退出、输入与上一步输出的 DWG 指纹一致，随后独立重开核对整图。
-4. **快速局部微调与纸面实打闭环（按需 1–2 轮，不重跑逐墙高度核验）**：若初版 PDF 出现少量房名、短尺寸、轴号、`Y1~Yn` 与 `1:2`/`1%`、外机框或 `KD`/`PD` 压字，使用 `tools/Invoke-PlanLocalRepair.ps1 -RepairSpec <project-repair.json> -PlotCheck` 快速原位修图并单会话重打 PDF 确认净空（传 `-Basis` 时同步复核 `indoorAC` 重开与同版实打）。
-5. **最终正式发布与全模型残留/逐墙终核（`Invoke-PlanReview.ps1 -Final`）**：纸面 100% 合格后执行终版发布——原图读回、成图读回和同版打印分别在独立进程完成，每步核对输入指纹和正常退出回执；整套终核涵盖：全模型 `0` 层 ACI 250/未登记残留与 `A-COLUMN` 非 `TDbColumn` 扫描、门窗特性样式/字高/120 mm 可见边净距核验、室内空调逐间重开与同版实打（`indoor-ac-check.json` / `indoor-ac-print.json`）、**施工图深度机检（[plan_construction_depth.py](native/plan_construction_depth.py)：模型与布局双可见图框图签及独立底栏（图例/表/说明）、图名与图签同名、`PD1~PD3`、`上/下` 与砖砌踏步等分、`Y1~Yn` 连续顺号跨层对齐及全图纸面防撞 → `construction-depth-check.json` / `construction-depth-print.json`）**、以及由 `PlanDrawingReview.dll` 直接读取并与 `wall_height_pipeline.py` 对账的逐墙高度终核（`storey-wall-height-readback.json`）——合并输出同版 DWG、合并 PDF、核对单与 P06 遗留清单。
+## 五、参考文档索引
 
-## 五、按需懒加载参考文档索引
+> **原则**：**整图深化任务必读 [施工图深度扩展规则](references/construction-plan-depth.md) 与 [模板契约](assets/annotation-template/construction-depth-template.json)**；其余专题文档按当前任务涉及的主题按需读取，不要一次性盲读全量文档。
 
-> **原则**：**仅在当前任务明确涉及对应主题时读取对应文件**，不要一次性全量加载全量文档。
-
-| 触发主题 | 按需读取文件 |
+| 触发主题 | 对应参考文件 |
 |---|---|
-| 施工图深度扩展规则（底栏/留洞/楼梯/排水） | [施工图深度扩展规则](references/construction-plan-depth.md)、[模板契约](assets/annotation-template/construction-depth-template.json) |
+| **施工图深度扩展规则（整图深化必读）** | [施工图深度扩展规则](references/construction-plan-depth.md)、[模板契约](assets/annotation-template/construction-depth-template.json) |
 | 通用规则正文与条款号查询 | [通用规则汇总](references/rules.md)、[随包规则索引](references/rule-index.md) |
 | 规则调度保障与门禁契约 | [规则执行保障](references/rule-execution-assurance.md)、[运行一致性流程](references/runtime-consistency.md) |
 | 版本锁定、独立复核与实测终核 | [平面出图版本与实测终核](references/release-and-drawing-checks.md)、[逐层验收清单](references/acceptance.md)、[质量闭合门禁](references/quality-closure.md) |
@@ -95,3 +135,10 @@ description: "Use when 用户需要把定稿方案 DWG 生成建筑施工图平�
 
 - **本地已登记项目分流**由 [local-generation-routes.json](assets/local-generation-routes.json) 与各项目锁定文件 `assets/release-locks/<sourceSHA256>.json` 管理（禁止将单项目句柄、坐标、层高写入通用规则或源码）。
 - **随包默认发行锁**与完整清单分别见 `assets/release-locks/default.json`、[package-manifest.json](package-manifest.json) 与 [PACKAGE-INFO.json](PACKAGE-INFO.json)；换机安装规范见 [README.md](README.md)。
+
+## 本地 43 修订版复发检查
+
+先用原生体检资料严格装配。模型按图幅实际纸张和比例查相交。需要排开时用 floor_packing.packing 核全部原对象的唯一归属，仅在副本整组平移，重新体检并用 compare 对账；不得只移空框。说明表和附注用 sourceNoteViews 登记逐幅源句柄、纸面中心和必要的整组位移。保留原件和文字内容。主视口预留 sourceNotesMarginMM。核对图名组、说明表和两侧净空。
+TL11 核改宽后的双侧真实净垛。按规则自动移动有明确宿主、开向、标准墙厚、目标和净空的普通室内平开门，不逐樘询问。逐樘记录净垛、移量、开启弧和联动复核。锁定门、特殊门、依据不明或有冲突的门保留并列项。短墙例外仅在总余量为 100 至不足 120 毫米且指定侧时适用。薄墙单列。
+双跑楼梯按原点、梯间和实际踏步方向核整梯包络。连续多梯禁止在同一宿主建梯后再改号。分幅连续写图满足末步建梯条件时先改号，末步转柱并建梯。其他多梯仍隔离改号，默认至多两批、共不超过 80 樘且有多个后处理步骤时复用一个全新的受管宿主。逐步复核身份及成图指纹，故障拒收。独立重开、楼梯业务读回、实打仍须执行。显式分批和超限走分段程序。
+散线柜体需闭合轮廓及成对交叉分格。经确认的其他散线按 semanticObjects 的 furniture 或 fixtures 逐件登记，不以零层颜色推定用途。未获完整组块授权继续保留散线。检查机身、管路、内外机与孔位，终核以原生引注实际线段判交。不得以通过启动前检查代替签发。

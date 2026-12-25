@@ -40,6 +40,9 @@ public partial class SourcePlan
     [CommandMethod("SOURCEPLANSESSION", CommandFlags.Session)]
     public static void StartSession()
     {
+        // A trailing prompt can repeat the startup command. Keep the same
+        // queue owner and any in-flight step, rather than resetting its state.
+        if (_sessionTimer != null) return;
         _sessionDir = File.ReadAllText(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "job.txt")).Trim();
         _sessionBusy = false;
         _stepId = null;
@@ -49,25 +52,20 @@ public partial class SourcePlan
         _workDoc = null;
         _stepError = null;
         _activeStepDir = null;
-        if (_sessionTimer != null)
-        {
-            _sessionTimer.Stop();
-            _sessionTimer.Dispose();
-            _sessionTimer = null;
-        }
         _sessionTimer = new System.Windows.Forms.Timer();
+        var bootstrap = CoreApp.DocumentManager.MdiActiveDocument;
         _sessionTimer.Interval = 50;
         _sessionTimer.Tick += (sender, args) =>
         {
             if (_sessionBusy) return;
             try
             {
+                var stepFile = Path.Combine(_sessionDir, "queue", "step.json");
+                if (!File.Exists(stepFile)) return;
                 var mgr = CoreApp.DocumentManager;
                 if (mgr == null || mgr.MdiActiveDocument == null || mgr.Count == 0) return;
                 var cmdActive = Convert.ToInt32(CoreApp.GetSystemVariable("CMDACTIVE"), CultureInfo.InvariantCulture);
                 if (cmdActive != 0) return;
-                var stepFile = Path.Combine(_sessionDir, "queue", "step.json");
-                if (!File.Exists(stepFile)) return;
                 var activeFile = Path.Combine(_sessionDir, "queue", "step.active.json");
                 if (File.Exists(activeFile)) File.Delete(activeFile);
                 File.Move(stepFile, activeFile);
@@ -76,7 +74,12 @@ public partial class SourcePlan
                 _stepOp = Convert.ToString(payload["op"], CultureInfo.InvariantCulture);
                 _stepDir = Convert.ToString(payload["dir"], CultureInfo.InvariantCulture);
                 _sessionBusy = true;
-                string cmd = _stepOp == "quit" ? "_SOURCEPLAN_SESSION_QUIT\n" : "_SOURCEPLAN_STEP_BEGIN\n";
+                if (_stepOp == "quit")
+                {
+                    new OwnedSessionQuit(bootstrap, _sessionDir, _stepDir, _stepId, "done", _sessionTimer).Schedule();
+                    return;
+                }
+                string cmd = "_SOURCEPLAN_STEP_BEGIN\n";
                 mgr.MdiActiveDocument.SendStringToExecute(cmd, true, false, false);
             }
             catch (System.Exception error)
@@ -87,6 +90,7 @@ public partial class SourcePlan
             }
         };
         _sessionTimer.Start();
+        OwnedSessionQuit.SignalReady(_sessionDir);
         WriteAtomicText(Path.Combine(_sessionDir, "session-ready.json"), "{\"ready\":true}");
     }
 
@@ -180,32 +184,6 @@ public partial class SourcePlan
             _activeStepDir = null;
             WriteStepDone(_stepDir, _stepId, _stepError);
             _stepError = null;
-            _sessionBusy = false;
-        }
-    }
-
-    [CommandMethod("SOURCEPLAN_SESSION_QUIT", CommandFlags.Session)]
-    public static void SessionQuit()
-    {
-        try
-        {
-            if (_sessionTimer != null)
-            {
-                _sessionTimer.Stop();
-                _sessionTimer.Dispose();
-                _sessionTimer = null;
-            }
-            WriteStepDone(_stepDir, _stepId, null);
-            WriteAtomicText(Path.Combine(_sessionDir, "done"), "OK");
-            var doc = CoreApp.DocumentManager.MdiActiveDocument;
-            if (doc != null) doc.SendStringToExecute("_.QUIT\n_Y\n", true, false, false);
-        }
-        catch (System.Exception error)
-        {
-            File.WriteAllText(Path.Combine(_sessionDir, "problem.txt"), error.ToString());
-        }
-        finally
-        {
             _sessionBusy = false;
         }
     }

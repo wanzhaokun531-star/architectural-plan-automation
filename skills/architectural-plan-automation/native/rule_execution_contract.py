@@ -87,7 +87,10 @@ def read_rule_contract(master_bytes, catalog_bytes):
         digest = meta.get('reviewedTextSHA256')
         effective = 'none' if state!='active' else 'changed' if digest is not None and digest!=revision else action
         require(state in {'active','paused','retired'} and native[key]==(state,effective,revision), 'Master/native rule text, state or action differs: ' + key)
+        if 'skillAudit' in meta:
+            require(state=='active' and revision==meta.get('skillTextSHA256'), '执行映射未随正文复核 '+key)
         result[key] = dict(state=state,declaredAction=action,action=effective,textSHA256=revision,
+                           skillAudit=meta.get('skillAudit'),skillTextSHA256=meta.get('skillTextSHA256'),
                            reviewedTextSHA256=digest, references=sorted(referenced_rule_ids(row['rule'],declared)))
     # Validate parameters for the actions that read them. Other modes need no extra project inputs.
     if 'B04' in result and result['B04']['action']=='floor-datum-readback':

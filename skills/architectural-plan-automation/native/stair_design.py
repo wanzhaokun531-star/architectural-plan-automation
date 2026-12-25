@@ -169,14 +169,23 @@ def prepare_bound(source_hash, specification):
     require(doc['contract'] == INPUT and source_hash == doc['sourceSHA256'], '原图指纹或计算合同不符')
     rows = []
     for stair in doc['stairs']:
-        fields(stair, 'profile geometry inventoryKeys' if 'inventoryKeys' in stair else 'profile geometry')
+        expected='profile geometry inventoryKeys' if 'inventoryKeys' in stair else 'profile geometry'
+        fields(stair,expected+(' clearanceReview' if 'clearanceReview' in stair else ''))
         if 'inventoryKeys' in stair:
             require(isinstance(stair['inventoryKeys'],list) and
                     all(isinstance(x,str) and x.strip() for x in stair['inventoryKeys']), '清点关联标识无效')
         limits = doc['profiles'][stair['profile']]
         fields(limits, 'basis minRiserMM targetRiserMM maxRiserMM minGoingMM targetGoingMM maxGoingMM minRisersPerFlight maxRisersPerFlight minWidthMM minLandingMM')
         text_value(limits['basis'])
-        rows.append(solve(stair['geometry'], limits))
+        solved=solve(stair['geometry'],limits)
+        if 'clearanceReview' in stair:
+            from stair_clearance import compare
+            cfg=stair['clearanceReview']
+            require(cfg.get('confirmedHand')==solved['hand'] and cfg.get('decisionBasis'),'起步方向缺确认或与楼梯计算矛盾')
+            report=compare(dict(cfg,fromLevelMM=solved['fromLevelMM'],riserMM=solved['riserMM']),cfg.get('sourceObjects',[]))
+            require(not any(x['status']=='conflict' for x in report['options'][solved['hand']]['hits']),'楼梯已证实净距冲突')
+            solved['sideComparison']=report
+        rows.append(solved)
     require(rows and len({r['id'] for r in rows}) == len(rows), '缺少楼梯或楼梯实例标识重复')
     return dict(contract='plan.stair-design.v1', sourceSHA256=doc['sourceSHA256'],
                 designSHA256=digest(specification), stairs=rows)

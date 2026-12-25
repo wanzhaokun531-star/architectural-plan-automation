@@ -323,6 +323,50 @@ def _cross_storey(evidence, registry, model, issue):
             issue("coverage", handle, "逐墙登记的跨层逻辑轴没有对应的配准应有表")
 
 
+def _resolve_geometry(fact, model):
+    """Resolve a frozen physical reference without trusting transient new DWG handles."""
+    result = dict(fact)
+    for field in ('axisLineHandles', 'labelHandles', 'stationRefs'):
+        if not isinstance(fact.get(field), list):
+            continue
+        refs = []
+        for item in fact[field]:
+            if not isinstance(item, dict) or 'geometryXY' not in item:
+                refs.append(item)
+                continue
+            target = item['geometryXY']
+            if (not isinstance(target, list) or len(target) < 2 or
+                    not all(_point(x) for x in target) or 'handle' in item):
+                raise ValueError('轴线定位凭据须指定完整几何，不能同时指定成图句柄')
+            matches = []
+            for h, row in model.items():
+                if row.get('visibleForPlot') is False:
+                    continue
+                if field == 'axisLineHandles':
+                    if row.get('type') != 'AcDbLine' or row.get('layer') != 'A-DOTE':
+                        continue
+                    actual = row.get('vertices') or []
+                elif field == 'stationRefs':
+                    if row.get('type') != 'TDbDimension2':
+                        continue
+                    actual = (row.get('grips') or [])[:3+len(row.get('dimensionValues') or [])]
+                else:
+                    if row.get('type') != 'TDbAxisLabelSet':
+                        continue
+                    actual = (row.get('grips') or [])[:2]
+                if len(actual) != len(target) or not all(_point(x) for x in actual):
+                    continue
+                candidates = [actual, actual[::-1]] if field == 'axisLineHandles' else [actual]
+                if any(all(math.dist(_point(a), _point(b)) <= TOL_MM for a,b in zip(seq,target))
+                       for seq in candidates):
+                    matches.append(h)
+            if len(matches) != 1:
+                raise ValueError(f'{field} 实际匹配 {len(matches)} 个对象，不能唯一定位')
+            refs.append(dict(item, handle=matches[0]))
+        result[field] = refs
+    return result
+
+
 def check(source_rows, model_rows, evidence):
     """Check every source wall using native model readback and frozen source-to-axis relations."""
     source = {str(r.get("handle")).upper(): r for r in _rows(source_rows)}
@@ -345,7 +389,10 @@ def check(source_rows, model_rows, evidence):
         key = str(fact.get("wallHandle") or "").upper()
         if key in registry or source.get(key, {}).get("type") != "TDbWall":
             issue("coverage", key, "偏墙应有表源墙引用重复或无法回查")
-        registry[key] = fact
+        try:
+            registry[key] = _resolve_geometry(fact, model)
+        except ValueError as exc:
+            issue("binding", key, str(exc))
     owners = {}
     assigned = {}
     for h,record in registry.items():
@@ -358,6 +405,40 @@ def check(source_rows, model_rows, evidence):
             for kind in ("labelHandles","stationRefs"):
                 for ref in record.get(kind) or []:
                     assigned.setdefault((kind,*_reference_key(ref,kind)),[]).extend(ends)
+    for h, row in model.items():
+        if row.get("type") != "TDbWall":
+            continue
+        ends = _ends(row)
+        left, right = row.get("wallLeft"), row.get("wallRight")
+        if ends and _number(left) and _number(right) and abs(left - right) <= TOL_MM:
+            for lh in _coincident_lines(lines, ends, _normal(*ends), left, right):
+                owners.setdefault(str(lh).upper(), set()).add(h)
+    line_pts_by_h = {
+        str(row.get("handle") or "").upper(): [_point(v) for v in row.get("vertices", ())]
+        for row in lines if row.get("handle") and len(row.get("vertices") or ()) == 2
+    }
+    label_rows = [
+        (g0, [str(p.get("value")).strip() for p in row.get("parts", ()) if p.get("kind") == "text" and p.get("value")])
+        for row in model.values()
+        if row.get("type") == "TDbAxisLabelSet" and (g0 := _point((row.get("grips") or [None])[0]))
+    ]
+    main_grid_labels = set()
+    for lh in list(owners.keys()):
+        pts = line_pts_by_h.get(lh)
+        if not pts or not all(pts):
+            continue
+        for g0, vals in label_rows:
+            if any(math.dist(g0, ep) <= TOL_MM for ep in pts):
+                main_grid_labels.update(vals)
+    if main_grid_labels:
+        for lh, pts in line_pts_by_h.items():
+            if lh in owners or not all(pts):
+                continue
+            for g0, vals in label_rows:
+                if any(math.dist(g0, ep) <= TOL_MM for ep in pts):
+                    matched = [v for v in vals if v in main_grid_labels]
+                    if matched:
+                        owners.setdefault(lh, set()).add("GRID:" + matched[0])
     attachments = _native_attachments(model)
 
     for h, row in source.items():
@@ -372,7 +453,7 @@ def check(source_rows, model_rows, evidence):
         native = (final.get("type") == "TDbWall" and ends and
                   all(_number(v) and v >= 0 for v in (left, right)) and left+right > 0)
         original_offset = sl is not None and abs(sl-sr) > TOL_MM
-        if not fact and not original_offset and sl is not None and (not native or abs(left-right) <= TOL_MM):
+        if not fact and not original_offset and sl is not None and native and abs(left-right) <= TOL_MM:
             continue
         if not native or not src_ends:
             issue("coverage", h, "缺独立重开墙起终点、原生左右宽或源墙定位线")

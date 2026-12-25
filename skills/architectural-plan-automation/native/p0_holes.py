@@ -20,10 +20,33 @@ HOLE_BLOCK = 'A$C17957AA0'
 PAIR_TOLERANCE_MM = 2.0
 TEXT_TYPES = {'AcDbText', 'AcDbMText', 'TDbText', 'TDbRoomName', 'TDbRoom'}
 LEGEND_BLOCKS = {'FG54455445', 'GF454543'}
-WET_NAMES = {'卫生间', '卫', '公卫', '套卫', '主卫', '次卫', '客卫', '北卫', '南卫', '内卫', '洗手间',
-             '厕所', '淋浴间', '厨房', '中厨', '西厨'}
+BATH_NAMES = {'卫生间', '卫', '公卫', '套卫', '主卫', '次卫', '客卫', '北卫', '南卫', '内卫', '洗手间',
+              '厕所', '淋浴间', '私卫', '独卫', '独立卫生间', '公共卫生间', '无障碍卫生间', '男卫生间', '女卫生间', '男卫', '女卫', 'WC'}
+KITCHEN_NAMES = {'厨房', '西厨', '中厨', '开放式厨房', '开放厨房', '灶房'}
+WET_NAMES = BATH_NAMES | KITCHEN_NAMES
 PENDING = re.compile(r'待核|未核|待定|待确认|未确认|尚未采用|未定|暂拟|拟定|建议采用|\bpending\b|\bunverified\b', re.I)
 RELATED = re.compile(r'孔|洞|排风|排气|油烟|燃气|热水器|厨卫|厨房|卫浴|卫生间|区域|分区|房间|\bPD[123]?\b', re.I)
+
+
+def mtext_anchor(row, bounds, name):
+    # A short left-aligned room name may own a multi-metre wrapping box.
+    if row.get('type') != 'AcDbMText' or not bounds or not name:
+        return None
+    (x,y),(xx,yy) = [v[:2] for v in bounds]
+    pos = _xy((row.get('geometry') or {}).get('position')) or _xy(row.get('textInsertion'))
+    if (pos and yy > y and xx-x > max(5,2*len(name))*(yy-y)
+            and abs(pos[0]-x)<.1 and y-.1 <= pos[1] <= yy+.1):
+        return (pos[0],(y+yy)*.5)
+    return None
+
+
+def _room_use(value):
+    name = ''.join(unicodedata.normalize('NFKC', str(value or '')).split())
+    name = re.sub(r'^(?:(?:负?[一二三四五六七八九十\d]+|首|地上[一二三四五六七八九十\d]+|地下[一二三四五六七八九十\d]+)层|F?\d+F|F\d+)[_、-]?', '', name, flags=re.I)
+    # Accept numbered room names, while excluding dimensions and annotations.
+    if name.upper() == 'WC':
+        return 'WC'
+    return re.sub(r'(?:[-_]?(?:[一二三四五六七八九十\d]+|[A-Z])|\((?:[一二三四五六七八九十\d]+|[A-Z])\))$', '', name)
 
 
 def _pending_basis(reason):
@@ -150,10 +173,10 @@ def _source_room_census(sources, regions, shells, issues):
         if not values:
             values = [v.get('value') for v in (row.get('parts') or geometry.get('children') or ()) if v.get('value')]
         name = ''.join(''.join(str(v) for v in values).split())
-        if name not in WET_NAMES:
+        if _room_use(name) not in WET_NAMES:
             continue
         bounds = _box(row)
-        p = _xy(geometry.get('position')) or (tuple((a+b)/2 for a,b in zip(*bounds)) if bounds else None)
+        p = mtext_anchor(row,bounds,name) or _xy(geometry.get('position')) or (tuple((a+b)/2 for a,b in zip(*bounds)) if bounds else None)
         if not p:
             continue
         floor = _floor(row)
@@ -221,6 +244,31 @@ def _check_host(point, code, region, sources, shell):
     if enclosed.is_empty and len(handles) > 1:
         return '墙网不闭合且未逐类指定宿主，安装墙尚未核定。'
     return ''
+
+
+def _match_stoves(region, stoves, holes, sources, shell):
+    """Each stove and its hole must project onto the same station of the actual host wall."""
+    hosts = region.get('hostWallsByCode', {}).get('PD3') or region['sourceHandles']
+    wall_holes = []
+    for host in hosts:
+        host_region = dict(region, hostWallsByCode={'PD3': [host]})
+        on_wall = [hole for hole in holes if not _check_host(hole['p'], 'PD3', host_region, sources, shell)]
+        for axis, *_ in _linework([sources[str(host).upper()]]):
+            a, b = axis.coords
+            ux, uy = (b[0]-a[0])/axis.length, (b[1]-a[1])/axis.length
+            stations = [(hole['handle'], axis.project(Point(hole['p']))) for hole in on_wall]
+            wall_holes.append((a, ux, uy, axis.length, stations))
+    matches = defaultdict(set)
+    owners = defaultdict(set)
+    for stove, point in stoves:
+        for a, ux, uy, length, stations in wall_holes:
+            station = (point[0]-a[0])*ux + (point[1]-a[1])*uy
+            for hole, position in stations:
+                if 0 <= station <= length and abs(position-station) <= PAIR_TOLERANCE_MM:
+                    matches[stove].add(hole)
+                    owners[hole].add(stove)
+    for stove, point in stoves:
+        yield stove, point, {h for h in matches[stove] if len(owners[h]) == 1}
 
 
 def _installed_symbols(rows, issues):
@@ -295,7 +343,7 @@ def check(source_rows, model_rows, evidence, *, pd1_targets=None):
     floors.update(_floor(r) for r in sources.values() if r.get('type') == 'TDbWall' and _floor(r) is not None)
     for floor in floors or {None}:
         floor_rows = [r for r in sources.values() if _floor(r) in (None, floor)]
-        _, boundary, bad_faces, uncertain = _external_boundaries(floor_rows, evidence.get('openings', {}))
+        _, boundary, bad_faces, uncertain = _external_boundaries(floor_rows, evidence.get('openings', {}),check_native_joints=True)
         shells[floor] = (boundary, bad_faces, uncertain)
         _check_split_baths(floor_rows, [r for r in regions.values()
                            if str(r['floor']) == floor and r['expected'].get('PD1',0) > 0], issues)
@@ -312,6 +360,7 @@ def check(source_rows, model_rows, evidence, *, pd1_targets=None):
             issues.append(dict(check='pd-pair', object=label['handle'], detail=f"{label['code']} 引注端点匹配 {len(matches)} 个留洞块，应为一个。"))
             continue
         claimed[matches[0]['handle']].append(label)
+    stove_pairs = defaultdict(list)
     for block in blocks:
         owners = claimed[block['handle']]
         if len(owners) != 1:
@@ -330,11 +379,34 @@ def check(source_rows, model_rows, evidence, *, pd1_targets=None):
             continue
         rid = matches[0]
         region = regions[rid]
+        if label['code'] == 'PD1' and not (region.get('hostWallsByCode') or {}).get('PD1'):
+            # A document resolves only the side. P1 still measures the reopened window
+            # on this room's finite wall. Apply it only at that particular window centre.
+            walls = {t['wall'] for t in (pd1_targets or {}).get(rid, ())
+                     if t.get('confirmedOpeningSide') == 'exterior' and t.get('wall') in region['sourceHandles']
+                     and math.dist(block['p'], t['point']) <= PAIR_TOLERANCE_MM}
+            if len(walls) == 1:
+                region = dict(region, hostWallsByCode=dict(region.get('hostWallsByCode') or {}, PD1=list(walls)))
         host_error = _check_host(block['p'], label['code'], region, sources, shells[str(region['floor'])])
         if host_error:
             issues.append(dict(check='pd-host-wall', object=block['handle'], region=rid, code=label['code'], detail=host_error))
+        if label['code'] == 'PD3':
+            stove_pairs[rid].append(block)
         found[rid][label['code']].append((block['handle'], label['handle']))
+    from p1_kitchens import kitchen_clue
+    stoves = []
+    for row in sources.values():
+        clue = kitchen_clue(row)
+        if clue and clue[0] == 'stove' and clue[1] is not None:
+            stoves.append((row['handle'], _floor(row), clue[1]))
     for rid, region in regions.items():
+        if 'PD3' in region['expected']:
+            local = [(h, point) for h, floor, point in stoves if floor in (None, str(region['floor']))
+                     and _in_region(region, point)]
+            for handle, point, matches in _match_stoves(region, local, stove_pairs[rid], sources, shells[str(region['floor'])]):
+                if len(matches) != 1:
+                    issues.append(dict(check='pd-stove-alignment', object=handle, region=rid, stoveCentre=point,
+                                       detail='燃气灶中心沿实测宿主墙法向投影，未唯一对应独立 PD3 实物孔。'))
         for code in sorted(CODES):
             expected = region['expected'].get(code, 0)
             observed = found[rid][code]

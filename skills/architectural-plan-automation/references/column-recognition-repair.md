@@ -53,7 +53,7 @@ END
 
 位置字段只取四值之一，不写竖线组合。interior只核柱几何，不生成室外柱截面细部。源绑定是防止跨项目串用数据，不是用途识别器；用途仍由实际构件关系及采用依据判定。独立应有清单、排除/待核理由和源图保持在作业证据中，不能以这个文件代替全图语义覆盖检查。
 
-使用随Skill携带的实际脚本：`python -B -X utf8 native/column_repair.py --source <源DWG> --review <采用文件> --output <新的DWG路径> --plot model`。脚本相对自身定位模块、规则和资源，读取已配置的本机隔离宿主；其他电脑不使用本机D盘路径。已有正式布局时用`--plot layouts --sheets <同源SHEET文件>`。保存重开、保护和正常退出后才复制交付DWG；有未完成项仍在报告中，不据脚本退出码称全规则通过。生成入口支持项目参数`FILE columnReview "本项目相对路径.tsv"`并在源读入前原生修复/刷新；通用修订及模板后处理读取相同采用依据保护柱及正常填充，其通用原生柱写入与轴网专项实跑不能相互冒认。
+当前柱识别与原生 `TDbColumn` 替换已内置于统一通用引擎：先经 `tools/Invoke-PlanIntake.ps1` 自动筛查非原生柱轮廓，再在 `PlanSpec` 的 `columnReplacements` 中填入确认替换项，通过 `tools/Invoke-PlanDraw.ps1 -Source <原图> -PlanSpec <plan.json> -ReviewBasis <basis.json> -Output <新DWG>` 执行并在终核复查全模型 `A-COLUMN` 非 `TDbColumn` 残留（历史独立脚本 `native/column_repair.py` 为 `[已退役历史接口，禁止调用]`）。保存重开、保护和正常退出后才复制交付 DWG；有未完成项仍在报告中，不据脚本退出码称全规则通过。
 
 普通独立柱没有填充关联时验证后保留持久源身份。原HATCH仍关联该多段线时，保留该线为不可见的必要边界，新增真柱并记录源→目标映射及`CODEX_PLAN_COLUMN`的1005持久句柄关系。原HATCH仍指向原曲线，不把非曲线原生柱硬塞进其边界。再次打开或执行家具/填色任务时，须核关系指向的实际真柱、重合的真实轮廓及原关联HATCH，再保护这个附属边界和正常填充；关联损坏保留并报告。此边界不是未归层家具，也不是第二根柱。
 

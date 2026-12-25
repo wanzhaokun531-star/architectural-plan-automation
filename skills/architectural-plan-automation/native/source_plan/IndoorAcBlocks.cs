@@ -14,7 +14,105 @@ public class OutdoorSymbol {
     public string layer { get; set; }
 }
 
+public class OutdoorLabelLayout {
+    public double[][] frame { get; set; }
+    public double[][] diagonal { get; set; }
+    public double[] textCenter { get; set; }
+    public double? textRotationRad { get; set; }
+}
+
 public partial class SourcePlan {
+    // Measure the rendered DBText leaf while retaining its native owner for editing.
+    static Point3d[] OutdoorLetterCorners(Entity entity, int depth) {
+        var word = entity as DBText;
+        if (word != null) {
+            if (word.TextString != "AC" || word.IsMirroredInX || word.IsMirroredInY ||
+                !word.Normal.IsEqualTo(Vector3d.ZAxis))
+                throw new InvalidDataException("Expected unmirrored AC lettering in the template plane");
+            var turn = Matrix3d.Rotation(word.Rotation, Vector3d.ZAxis, word.Position);
+            using (var flat = (DBText)word.Clone()) {
+                flat.TransformBy(turn.Inverse());
+                var ext = flat.GeometricExtents;
+                var lo = ext.MinPoint;
+                var hi = ext.MaxPoint;
+                return new[] { lo, new Point3d(hi.X, lo.Y, lo.Z), hi, new Point3d(lo.X, hi.Y, hi.Z) }
+                    .Select(p => p.TransformBy(turn)).ToArray();
+            }
+        }
+        if (depth >= 4 || !(entity is MText || entity.GetRXClass().Name == "TDbText"))
+            throw new InvalidDataException("Expected one native AC text in outdoor block");
+        using (var parts = new DBObjectCollection()) {
+            entity.Explode(parts);
+            try {
+                if (parts.Count != 1 || !(parts[0] is Entity))
+                    throw new InvalidDataException("Ambiguous outdoor symbol lettering");
+                return OutdoorLetterCorners((Entity)parts[0], depth + 1);
+            } finally { foreach (DBObject part in parts) part.Dispose(); }
+        }
+    }
+
+    static void LayoutOutdoorLabel(Database db, Transaction tx, BlockReference insert, OutdoorLabelLayout layout) {
+        if (insert.IsDynamicBlock || insert.AttributeCollection.Count != 0 ||
+            layout.frame == null || layout.frame.Length != 4 || layout.diagonal == null ||
+            layout.diagonal.Length != 2 || !layout.textRotationRad.HasValue ||
+            Double.IsNaN(layout.textRotationRad.Value) || Double.IsInfinity(layout.textRotationRad.Value))
+            throw new InvalidDataException("Invalid static outdoor symbol layout");
+        var inverse = insert.BlockTransform.Inverse();
+        var expected = layout.frame.Select(p => LayoutPoint(p).TransformBy(inverse)).ToArray();
+        var ends = layout.diagonal.Select(p => LayoutPoint(p).TransformBy(inverse)).ToArray();
+        var center = LayoutPoint(layout.textCenter).TransformBy(inverse);
+        var rotation = layout.textRotationRad.Value;
+        var targetDir = new Vector3d(Math.Cos(rotation), Math.Sin(rotation), 0).TransformBy(inverse).GetNormal();
+
+        var source = (BlockTableRecord)tx.GetObject(insert.BlockTableRecord, OpenMode.ForRead);
+        var members = source.Cast<ObjectId>().Select(id => Ent(tx, id, false)).ToArray();
+        var border = members.OfType<Polyline>().SingleOrDefault();
+        var line = members.OfType<Line>().SingleOrDefault();
+        if (members.Length != 3 || !AtFrame(border, expected) || line == null)
+            throw new InvalidDataException("Expected source frame, one diagonal and AC lettering");
+        var corners = Enumerable.Range(0,4).Select(border.GetPoint3dAt).ToArray();
+        Func<Point3d,Point3d,bool> isDiagonal = (a,b) => Enumerable.Range(0,4).Any(i =>
+            a.DistanceTo(corners[i]) < .025 && b.DistanceTo(corners[(i+2)%4]) < .025);
+        if (!isDiagonal(line.StartPoint,line.EndPoint) || !isDiagonal(ends[0],ends[1]))
+            throw new InvalidDataException("Outdoor diagonal must join opposite corners");
+        var text = members.Single(e => e != border && e != line);
+        var before = OutdoorLetterCorners(text, 0);
+        var priorCenter = before[0] + (before[2] - before[0]) * .5;
+        var direction = (before[1] - before[0]).GetNormal();
+        var angle = Math.Atan2(targetDir.Y, targetDir.X) - Math.Atan2(direction.Y, direction.X);
+        var transform = Matrix3d.Displacement(center - priorCenter) *
+                        Matrix3d.Rotation(angle, Vector3d.ZAxis, priorCenter);
+        var desired = before.Select(p => p.TransformBy(transform)).ToArray();
+        var axis = corners[1] - corners[0];
+        var side = corners[3] - corners[0];
+        if (Math.Abs(axis.GetNormal().DotProduct(side.GetNormal())) > 1e-7 ||
+            desired.Any(p => {
+                var v = p - corners[0];
+                double x = v.DotProduct(axis.GetNormal()), y = v.DotProduct(side.GetNormal());
+                return x <= 0 || x >= axis.Length || y <= 0 || y >= side.Length;
+            }))
+            throw new InvalidDataException("AC label must lie inside its native rectangular frame");
+
+        var table = (BlockTable)tx.GetObject(db.BlockTableId, OpenMode.ForWrite);
+        var record = new BlockTableRecord { Name = source.Name + "_LAYOUT_" + insert.Handle,
+                                           Origin = source.Origin, Units = source.Units };
+        var newId = table.Add(record);
+        tx.AddNewlyCreatedDBObject(record, true);
+        using (var map = new IdMapping()) {
+            db.DeepCloneObjects(new ObjectIdCollection(members.Select(e=>e.ObjectId).ToArray()), newId, map, false);
+            var newLine = (Line)tx.GetObject(map[line.ObjectId].Value, OpenMode.ForWrite);
+            newLine.StartPoint = ends[0];
+            newLine.EndPoint = ends[1];
+            var newText = Ent(tx, map[text.ObjectId].Value, true);
+            newText.TransformBy(transform);
+            var actual = OutdoorLetterCorners(newText, 0);
+            if (desired.Where((p,i) => p.DistanceTo(actual[i]) > .025).Any())
+                throw new InvalidDataException("Native AC letter orientation, size or position did not persist");
+        }
+        insert.BlockTableRecord = newId;
+        insert.RecordGraphicsModified(true);
+    }
+
     static bool AtFrame(Polyline outline, Point3d[] corners) {
         return outline != null && outline.Closed && outline.NumberOfVertices == 4 &&
             Enumerable.Range(0,4).All(i=>Math.Abs(outline.GetBulgeAt(i))<1e-10 &&

@@ -98,7 +98,11 @@ struct LevelEditor : AcEdInputContextReactor {
     }
 };
 std::wstring labelValue(AcDbEntity *e,int depth) {
-    if(auto *text=AcDbText::cast(e))return text->textString();
+    if(auto *text=AcDbText::cast(e)){
+        AcString s;
+        if(text->textString(s)==Acad::eOk) return s.kwszPtr();
+        return {};
+    }
     if(depth>5 || AcDbCurve::cast(e) || AcDbHatch::cast(e))return {};
     AcDbVoidPtrArray parts;
     if(e->explode(parts)!=Acad::eOk)return {};
@@ -111,11 +115,12 @@ std::wstring labelValue(AcDbEntity *e,int depth) {
     return value;
 }
 std::wstring label(AcDbObjectId id) {
-    AcDbEntity *e{};
-    if(acdbOpenObject(e,id,AcDb::kForRead)!=Acad::eOk)throw std::runtime_error("read elevation");
-    auto result=labelValue(e,0);e->close();
+    AcDbObjectPointer<AcDbEntity> e(id,AcDb::kForRead);
+    if(e.openStatus()!=Acad::eOk)throw std::runtime_error("read elevation");
+    auto result=labelValue(e.object(),0);
     if(result.empty())throw std::runtime_error("datum text");
     if(result.rfind(L"%%P",0)==0 || result.rfind(L"%%p",0)==0)result.replace(0,3,L"+");
+    else if(!result.empty() && result[0]==L'\u00B1')result.replace(0,1,L"+");
     return result;
 }
 std::string utf8(const wchar_t* value) {
@@ -129,8 +134,8 @@ std::string utf8(const wchar_t* value) {
 }
 void readDimension() {
     ACHAR handle[128]{}, file[MAX_PATH+256]{};
-    if(acedGetString(Adesk::kFalse,L"\nDimension handle: ",handle)!=RTNORM ||
-       acedGetString(Adesk::kTrue,L"\nReadback path: ",file)!=RTNORM)return;
+    if(acedGetString(Adesk::kFalse,L"\nDimension handle: ",handle,_countof(handle))!=RTNORM ||
+       acedGetString(Adesk::kTrue,L"\nReadback path: ",file,_countof(file))!=RTNORM)return;
     std::ofstream rows(std::filesystem::path(file),std::ios::app);
     try {
         auto doc=acDocManager->curDocument();
@@ -186,7 +191,7 @@ void editLevel() {
         log("source-plan-level entered");
         try {
         ACHAR handle[128]{};
-        if(acedGetString(Adesk::kFalse,L"\nDatum handle: ",handle)!=RTNORM)throw std::runtime_error("handle prompt");
+        if(acedGetString(Adesk::kFalse,L"\nDatum handle: ",handle,_countof(handle))!=RTNORM)throw std::runtime_error("handle prompt");
         double target{};
         if(acedGetReal(L"\nElevation in metres: ",&target)!=RTNORM || !std::isfinite(target))throw std::runtime_error("height prompt");
         AcDbObjectId id;
@@ -195,10 +200,14 @@ void editLevel() {
         auto old=std::stod(label(id));log("source label "+std::to_string(old)+" target "+std::to_string(target));
         const auto delta=target-old;
         if(std::abs(delta)<0.000001)return;
-        AcDbEntity *e{};
-        if(acdbOpenObject(e,id,AcDb::kForRead)!=Acad::eOk)throw std::runtime_error("read datum");
         AcDbVoidPtrArray parts;
-        auto er=e->explode(parts);e->close();AcGePoint3d pick;double length=0.;
+        Acad::ErrorStatus er=Acad::eNullEntityPointer;
+        {
+            AcDbObjectPointer<AcDbEntity> e(id,AcDb::kForRead);
+            if(e.openStatus()!=Acad::eOk)throw std::runtime_error("read datum");
+            er=e->explode(parts);
+        }
+        AcGePoint3d pick;double length=0.;
         for(int i=0;i<parts.length();++i){
             auto *part=static_cast<AcDbEntity*>(parts[i]);
             if(auto *line=AcDbLine::cast(part)){

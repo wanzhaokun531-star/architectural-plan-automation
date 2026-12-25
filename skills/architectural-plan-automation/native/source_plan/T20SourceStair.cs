@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.InteropServices;
@@ -9,7 +9,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 
 // T20 V8 x64. Call on the current document's main command thread.
-public static class T20DoubleFlight
+public static partial class T20DoubleFlight
 {
     static readonly CultureInfo Numbers = CultureInfo.InvariantCulture;
     delegate bool Visit(IntPtr window, IntPtr context);
@@ -23,6 +23,7 @@ public static class T20DoubleFlight
     [DllImport("user32", CharSet=CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wp, IntPtr lp);
     [DllImport("user32", CharSet=CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr window, uint message, IntPtr wp, string value);
 
+    [DllImport("user32",CharSet=CharSet.Unicode)] static extern bool PostMessage(IntPtr window,uint message,IntPtr wp,IntPtr lp);
     static string Caption(IntPtr window)
     {
         var result = new StringBuilder(220);
@@ -35,11 +36,11 @@ public static class T20DoubleFlight
         GetClassName(window, result, result.Capacity);
         return result.ToString();
     }
-    static IntPtr Panel()
+    static IntPtr Panel(string expected="矩形双跑梯段")
     {
         IntPtr panel = IntPtr.Zero;
         EnumThreadWindows(GetCurrentThreadId(), delegate(IntPtr window, IntPtr context) {
-            if (Class(window) != "#32770" || !IsWindowVisible(window) || Caption(window) != "矩形双跑梯段")
+            if (Class(window) != "#32770" || !IsWindowVisible(window) || Caption(window) != expected)
                 return true;
             panel = window;
             return false;
@@ -91,7 +92,22 @@ public static class T20DoubleFlight
         };
         drawing.Database.ObjectAppended += appended;
         try {
-            drawing.Editor.Command("TRStair", insertion, "");
+            // Repeated TRStair can keep the dockless insertion palette alive.
+            // Never close the property editor or a window on another CAD thread.
+            using(var endPlacement=new System.Windows.Forms.Timer()){
+                endPlacement.Interval=300;
+                endPlacement.Tick+=delegate {
+                    IntPtr panel;
+                    try { panel=Panel(); } catch(InvalidOperationException) {return;}
+                    if(IsWindowVisible(GetDlgItem(panel,1)) || !IsWindowVisible(GetDlgItem(panel,5113))
+                       || !IsWindowVisible(GetDlgItem(panel,6033)))return;
+                    endPlacement.Stop();
+                    PostMessage(panel,0x10,IntPtr.Zero,IntPtr.Zero);
+                };
+                endPlacement.Start();
+                try {drawing.Editor.Command("TRStair", insertion, "");}
+                finally {endPlacement.Stop();}
+            }
             added.RemoveAll(delegate(ObjectId id) { return id.IsNull || id.IsErased; });
             if (added.Count != 1)
                 throw new InvalidOperationException("TRStair 未生成唯一的天正双跑楼梯");
@@ -110,7 +126,7 @@ public static class T20DoubleFlight
             drawing.Database.ObjectAppended -= appended;
         }
     }
-    static void EditNative(Document drawing, ObjectId target, Action<IntPtr> edit)
+    static void EditNative(Document drawing, ObjectId target, Action<IntPtr> edit, bool accept=true,string expected="矩形双跑梯段")
     {
         bool done = false;
         System.Exception failure = null;
@@ -119,13 +135,13 @@ public static class T20DoubleFlight
             timer.Tick += delegate {
                 if (done || failure != null) return;
                 IntPtr panel;
-                try { panel=Panel(); } catch(InvalidOperationException) { return; }
+                try { panel=Panel(expected); } catch(InvalidOperationException) { return; }
                 try {
                     var ok = Field(panel, 1, "Button");
                     if (Caption(ok) != "确定") return;
                     edit(panel);
                     done = true;
-                    SendMessage(ok,0xF5,IntPtr.Zero,IntPtr.Zero);
+                    SendMessage(accept?ok:Field(panel,2,"Button"),0xF5,IntPtr.Zero,IntPtr.Zero);
                 } catch(System.Exception error) {
                     failure=error;
                     var cancel=GetDlgItem(panel,2);
@@ -140,19 +156,47 @@ public static class T20DoubleFlight
     }
     public static void ReadOrApply(Document drawing, ObjectId id, bool apply, double rise, int first, int second,
         double going, double stairwell, double flightWidth, double landing, string floor, string side,
-        out Dictionary<string,string> readback)
+        out Dictionary<string,string> readback, Action<IntPtr> inspect = null)
     {
         var fields = new Dictionary<string,string>();
         EditNative(drawing,id,delegate(IntPtr panel) {
             if(apply) Apply(panel,rise,first,second,going,stairwell,flightWidth,landing,floor,side);
+            if (inspect != null) inspect(panel);
             foreach(int i in new[]{5113,5030,5107,6034,5029,5028,6033,5027,5051}) {
                 var w=Field(panel,i,i==5113?"ComboBox":"Edit"); fields[i.ToString()]=Caption(w);
             }
             foreach(int i in new[]{5066,5067,5068,5076,5077}) {
                 var w=GetDlgItem(panel,i);fields[i.ToString()]=SendMessage(w,0xf0,IntPtr.Zero,IntPtr.Zero).ToInt32().ToString();
             }
-        });
+        },apply);
         readback=fields;
+    }
+    public static void RestoreRise(Document drawing,ObjectId id,double rise,int first,int second,bool byRiser,
+            double going,double well,double flight,double landing) {
+        EditNative(drawing,id,delegate(IntPtr panel){
+            // Height retries cannot adopt a different well, pitch or landing.
+            CheckNumber(panel,5028,going,.001);
+            CheckNumber(panel,6033,well,.001);
+            CheckNumber(panel,5027,flight,.001);
+            CheckNumber(panel,5051,landing,.001);
+            CheckNumber(panel,5030,first+second,0);
+            if(byRiser) SetNumber(panel,5029,rise/(first+second));
+            else SetNumber(panel,5113,rise);
+            // T20 redistributes odd totals when the storey height changes.
+            if(Caption(Field(panel,5107,"Edit"))!=first.ToString(Numbers) ||
+               Caption(Field(panel,6034,"Edit"))!=second.ToString(Numbers)){
+                SetNumber(panel,5107,first);
+                SetNumber(panel,6034,second);
+            }
+            CheckNumber(panel,5030,first+second,0);
+            CheckNumber(panel,5107,first,0);
+            CheckNumber(panel,6034,second,0);
+            CheckNumber(panel,5029,rise/(first+second),.011);
+            CheckNumber(panel,5028,going,.001);
+            CheckNumber(panel,6033,well,.001);
+            CheckNumber(panel,5027,flight,.001);
+            CheckNumber(panel,5051,landing,.001);
+        });
     }
     public static void SetGoing(Document drawing, ObjectId target, double going)
     {
@@ -186,5 +230,16 @@ public static class T20DoubleFlight
         CheckNumber(panel, 6033, stairwell, .001);
         CheckNumber(panel, 5027, flightWidth, .001);
         CheckNumber(panel, 5051, landing, .001);
+        // The panel rounds its computed riser to two decimals. Preserve the
+        // calculated height in the edit control through acceptance.
+        double exact=rise/(first+second);
+        if(Math.Abs(Math.Round(exact,2)*(first+second)-rise)>.01){
+            var edit=Field(panel,5029,"Edit");
+            string value=exact.ToString("0.########",Numbers);
+            if(SendMessage(edit,12,IntPtr.Zero,value)==IntPtr.Zero)
+                throw new InvalidOperationException("天正拒绝写入计算踏高");
+            CheckNumber(panel,5029,exact,.000001);
+            CheckNumber(panel,5113,rise,.001);
+        }
     }
 }

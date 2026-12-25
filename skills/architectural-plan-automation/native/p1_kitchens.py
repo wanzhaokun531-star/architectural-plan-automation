@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict
 import re
 
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 from shapely.ops import polygonize
 from p0_holes import _box, _floor, _pending_basis, _xy
 from p0_openings import _linework
@@ -19,6 +19,8 @@ def _visible_parts(node):
 
 def kitchen_clue(row):
     """Return (kind, point). A vendor code alone has no appliance semantics."""
+    if (row.get('geometry') or {}).get('visibleForPlot') is False:
+        return None
     label = _source_anchor(row)
     if label and _room_use(label[1]) in KITCHEN_NAMES:
         return 'room', label[2]
@@ -37,7 +39,7 @@ def kitchen_clue(row):
             return None
         if re.search(r'洗手盆|洗脸盆|洗菜盆|水槽|洗碗机|马桶|便器|淋浴|花洒|冰箱|\b(?:sink|basin|toilet|shower|dishwasher|refrigerator)\b', name, re.I):
             return None
-    points, centers = [], Counter()
+    points, perimeters, centers = [], [], Counter()
     for part in _visible_parts(geom):
         for key in ('a','b','center','start','end'):
             if (p := _xy(part.get(key))) is not None:
@@ -45,6 +47,12 @@ def kitchen_clue(row):
         for item in part.get('vertices') or ():
             if (p := _xy(item)) is not None:
                 points.append(p)
+        if part.get('type') == 'AcDbPolyline' and part.get('closed'):
+            vertices = [_xy(v) for v in part.get('vertices') or ()]
+            if len(vertices) >= 3 and None not in vertices:
+                polygon = Polygon(vertices)
+                if polygon.is_valid and polygon.area > 0:
+                    perimeters.append(polygon)
         if part.get('type') == 'AcDbCircle' and (p := _xy(part.get('center'))) is not None:
             centers[tuple(round(v, 2) for v in p)] += 1
     burners = [p for p, count in centers.items() if count >= 2]
@@ -52,9 +60,15 @@ def kitchen_clue(row):
         # An isolated ring set needs corroboration. A shared layer and an
         # arbitrary block name by themselves provide no evidence of a stove.
         return ('candidate', None) if burners else None
+    if row.get('isDynamicBlock') and type(geom.get('visibleForPlot')) is not bool:
+        return 'stove', None
     # Multiple concentric burner outlines give a useful centre even for an
     # insert whose base point is many metres beyond the visible block.
     if burners:
+        bodies = [poly for poly in perimeters if all(poly.covers(Point(p)) for p in burners)]
+        if bodies:
+            # The nearest enclosing cooker outline excludes a larger kitchen countertop.
+            return 'stove', min(bodies, key=lambda p: p.area).centroid.coords[0]
         return 'stove', tuple(sum(axis)/len(axis) for axis in zip(*burners))
     if points:
         return 'stove', tuple((min(axis)+max(axis))/2 for axis in zip(*points))
@@ -74,6 +88,29 @@ def _declared_floors(evidence, key):
             or not all(type(f) in (int,str) and str(f).strip() for f in floors)):
         return set()
     return {str(f) for f in floors}
+
+
+def _pd2_exempt(region, evidence):
+    item = region.get('pd2Exemption')
+    if not isinstance(item, dict):
+        return False
+    from pathlib import Path
+    from plan_runtime_identity import digest
+    path = Path(str(item.get('recordFile') or ''))
+    if not path.is_absolute():
+        directory = evidence.get('_evidenceDirectory')
+        if not directory:
+            return False
+        path = Path(directory) / path
+    quote = str(item.get('quote') or '').strip()
+    clauses = []
+    if path.is_file() and digest(path) == item.get('recordSHA256'):
+        clauses = [v.strip() for v in re.split(r'[。；;\n]', path.read_text('utf-8-sig')) if v.strip()]
+    waived = re.search(r'(?:免设|不设|无需(?:设置)?|取消)\s*(?:燃气排气孔)?\s*PD2(?![A-Za-z0-9])'
+                       r'|(?<![A-Za-z0-9])PD2\s*(?:燃气排气孔)?\s*(?:免设|不设|无需设置|取消)', quote, re.I)
+    return (region['id'] in quote and waived is not None
+            and not re.search(r'不得|不可|不应|不能|禁止|建议|暂|原定|原拟|作废|是否|[？?]', quote)
+            and not _pending_basis(quote) and quote.rstrip('。；;') in clauses)
 
 
 def kitchen_coverage(source, rooms, kitchens, evidence):
@@ -112,6 +149,7 @@ def kitchen_coverage(source, rooms, kitchens, evidence):
                 for i, face in enumerate(faces) if face.covers(p)]
 
     missing = defaultdict(list)
+    stoves = defaultdict(list)
     located_regions = defaultdict(lambda: defaultdict(list))
     for row in source:
         clue = kitchen_clue(row)
@@ -142,6 +180,8 @@ def kitchen_coverage(source, rooms, kitchens, evidence):
         matches = [reg for reg, area in kitchens if (level is None or str(reg['floor'])==level)
                    and area.distance(p)<=0.5]
         if len(matches) == 1:
+            if kind == 'stove':
+                stoves[matches[0]['id']].append(row['handle'])
             hits = containing_cells(p, level)
             if len(hits) == 1:
                 located_regions[matches[0]['id']][hits[0]].append(row['handle'])
@@ -154,6 +194,14 @@ def kitchen_coverage(source, rooms, kitchens, evidence):
         hits = containing_cells(p, level)
         key = hits[0] if len(hits)==1 else ('handle', row['handle'])
         missing[key].append(row['handle'])
+    for reg, _ in kitchens:
+        stove_ids = stoves[reg['id']]
+        if not stove_ids:
+            continue
+        if reg['expected'].get('PD3', 0) < len(stove_ids):
+            issue('pd-stove-count', reg['id'], '实测燃气灶须逐台对应 PD3 排烟孔：' + '、'.join(stove_ids))
+        if reg['expected'].get('PD2', 0) < 1 and not _pd2_exempt(reg, evidence):
+            issue('pd-kitchen-pd2', reg['id'], '有灶厨房缺配套 PD2 或经核实的独立免设依据。')
     for ids in missing.values():
         issue('pd-kitchen-coverage', '、'.join(ids), '原图厨房或燃气灶未被唯一核定的厨房孔数区域覆盖。')
     for region_id, occupied in located_regions.items():

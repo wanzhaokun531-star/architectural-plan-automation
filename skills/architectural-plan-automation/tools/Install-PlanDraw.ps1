@@ -5,7 +5,10 @@
     [string]$BaseProfile,
     [string]$PythonPath,
     [string[]]$FontDirectory,
+    [string]$McpConfigPath,
     [switch]$InstallPythonDependencies,
+    [switch]$RegisterMcp,
+    [switch]$SkipMcpRegistration,
     [switch]$CheckOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -35,11 +38,11 @@ $python = if ($PythonPath) { (Get-Item -LiteralPath $PythonPath).FullName }
 & $python -c 'import sys; assert sys.version_info >= (3,11) and sys.maxsize > 2**32'
 if ($LASTEXITCODE -ne 0) { throw 'Python 3.11 or later (x64) is required.' }
 if ($InstallPythonDependencies -and !$CheckOnly) {
-    & $python -m pip install PyMuPDF Pillow fontTools matplotlib ezdxf 'shapely>=2' scipy
+    & $python -m pip install PyMuPDF Pillow numpy fontTools matplotlib ezdxf 'shapely>=2' scipy
     if ($LASTEXITCODE -ne 0) { throw 'Failed to install Python dependencies.' }
 }
-& $python -c 'import pymupdf, PIL, fontTools, matplotlib, ezdxf, scipy; from shapely import union_all; union_all([], grid_size=0.0001)'
-if ($LASTEXITCODE -ne 0) { throw 'Python needs PyMuPDF, Pillow, fontTools, matplotlib, ezdxf, Shapely 2 or later (GEOS 3.9+) and scipy. Run again with -InstallPythonDependencies.' }
+& $python -c 'import pymupdf, PIL, numpy, fontTools, matplotlib, ezdxf, scipy; from shapely import union_all; union_all([], grid_size=0.0001)'
+if ($LASTEXITCODE -ne 0) { throw 'Python needs PyMuPDF, Pillow, numpy, fontTools, matplotlib, ezdxf, Shapely 2 or later (GEOS 3.9+) and scipy. Run again with -InstallPythonDependencies.' }
 
 $acadRegistry = 'SOFTWARE\Autodesk\AutoCAD\R23.1'
 $products = @(Get-ChildItem -LiteralPath "HKLM:\$acadRegistry" -ErrorAction SilentlyContinue)
@@ -111,7 +114,8 @@ $general = Get-Item -LiteralPath (Join-Path $base.path 'General')
 $support = @(($general.GetValue('ACAD', '') -split ';') | Where-Object { $_ })
 $vendorSupport = @($kernel.DirectoryName, (Join-Path $kernel.Directory.Parent.FullName 'SYS')) |
                  Where-Object { Test-Path -LiteralPath $_ -PathType Container }
-$fontPaths = @($support) + @($vendorSupport) + @(Join-Path $acad.DirectoryName 'Fonts') + @($FontDirectory)
+$bundledFonts = Join-Path $root 'assets\fonts'
+$fontPaths = @($FontDirectory) + @(if (Test-Path -LiteralPath $bundledFonts -PathType Container) { $bundledFonts }) + @($support) + @($vendorSupport) + @(Join-Path $acad.DirectoryName 'Fonts')
 $fontPaths = @($fontPaths | Where-Object { $_ } | ForEach-Object { [Environment]::ExpandEnvironmentVariables($_.Trim('"')) })
 $resolvedFonts = @{}
 $missing = @(foreach ($font in @('simplex.shx', 'gbcbig.shx', 'hztxt.shx', 'tssdeng.shx')) {
@@ -138,9 +142,16 @@ if (!$CheckOnly) {
     Set-Acl -LiteralPath $stagingRoot -AclObject $acl
     [void][IO.Directory]::CreateDirectory($runs)
     [void][IO.Directory]::CreateDirectory($fontFolder)
+    $localFonts = [ordered]@{}
     foreach ($font in $resolvedFonts.Keys) {
-        Copy-Item -LiteralPath $resolvedFonts[$font] -Destination (Join-Path $fontFolder $font) -Force
+        $srcFull = (Get-Item -LiteralPath $resolvedFonts[$font]).FullName
+        $dstFont = Join-Path $fontFolder $font
+        if ($srcFull -ine $dstFont) {
+            Copy-Item -LiteralPath $srcFull -Destination $dstFont -Force
+        }
+        $localFonts[$font] = $dstFont
     }
+    $result['fonts'] = $localFonts
     Copy-Item -LiteralPath $base.path -Destination $target -Recurse
     $variables = Join-Path $target 'Variables'
     $trusted = @(((Get-Item -LiteralPath $variables).GetValue('TRUSTEDPATHS', '') -split ';') | Where-Object { $_ })
@@ -157,4 +168,16 @@ if (!$CheckOnly) {
     [IO.File]::WriteAllText($temporary, ($result | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
     Move-Item -LiteralPath $temporary -Destination $configuration -Force
 }
-$result | ConvertTo-Json
+
+$mcpTarget = if ($McpConfigPath) { $McpConfigPath } else { Join-Path $env:USERPROFILE '.gemini\config\mcp_config.json' }
+$bindingScript = Join-Path $root 'tools\plan_mcp_registration.py'
+$bindingArgs = @('-B','-X','utf8',$bindingScript,$mcpTarget)
+$registerNow = !$CheckOnly -and !$SkipMcpRegistration -and
+    ($RegisterMcp -or [bool]$McpConfigPath -or (Test-Path -LiteralPath (Join-Path $env:USERPROFILE '.gemini') -PathType Container))
+if ($registerNow) { $bindingArgs += '--register' }
+$binding = & $python @bindingArgs
+if ($LASTEXITCODE -ne 0) { throw "Failed to check or register the CAD plan MCP entry: $mcpTarget" }
+$result['mcpConfig'] = $binding | ConvertFrom-Json
+$result['skillRoot'] = $root
+$result['packageVersion'] = (Get-Content -LiteralPath (Join-Path $root 'PACKAGE-INFO.json') -Raw -Encoding UTF8 | ConvertFrom-Json).packageVersion
+$result | ConvertTo-Json -Depth 5

@@ -12,26 +12,50 @@ using Autodesk.AutoCAD.PlottingServices;
 using App=Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 public class LayerSpec {public string name{get;set;} public int aci{get;set;} public int weight{get;set;}}
-public class Item {public string h{get;set;}public string layer{get;set;}public string type{get;set;}}
+public class Item {public double[][] endTrim{get;set;}public string h{get;set;}public string layer{get;set;}public string type{get;set;}}
 public class Axis {public double[] foldAt{get;set;}public string key{get;set;}public string number{get;set;}public string donor{get;set;}public double[] anchor{get;set;}public double[] centre{get;set;}}
-public class Chain {public int[] oppositeText{get;set;}public string key{get;set;}public string role{get;set;}public double[][] points{get;set;}public double offset{get;set;}public double scale{get;set;}public double fixedExtLen{get;set;}}
+public class Chain {public bool clearWitnessRow{get;set;}public bool fromSegmentCenter{get;set;}public double[] textNormalMM{get;set;}public double[] textAlongMM{get;set;}public int[] oppositeText{get;set;}public string key{get;set;}public string role{get;set;}public double[][] points{get;set;}public double offset{get;set;}public double scale{get;set;}public double fixedExtLen{get;set;}public double? visibleExtensionStartMM{get;set;}}
 public class Segment {public double[] a{get;set;}public double[] b{get;set;}}
 public class ModelLabel {public string value{get;set;}public double[] p{get;set;}public double height{get;set;}public string layer{get;set;}}
-public class Room {public double rotation{get;set;}public string h{get;set;}public string name{get;set;}public double[] center{get;set;}}
-public class Datum {public double[] point{get;set;}public string value{get;set;}}
+public class Room {public double[] indexAt{get;set;}public string hatchGap{get;set;}public string targetLayer{get;set;}public double rotation{get;set;}public string h{get;set;}public string name{get;set;}public double[] center{get;set;}}
+public class Datum {
+    public double[] point { get; set; }
+    public string value { get; set; }
+    public double textOffsetX { get; set; }
+    public double textOffsetY { get; set; }
+    public double[] priorTextGrip { get; set; }
+}
 public class FloorWalls {public double height{get;set;}public string[] handles{get;set;}}
 public class Inset {public string[] handles{get;set;}public string prefix{get;set;}public double[] center{get;set;}public string[] notes{get;set;}}
 public class ExtraView {public double[] center{get;set;}public double[] paper{get;set;}public double width{get;set;}public double height{get;set;}}
 public class MovedLabel {public string h{get;set;}public double[] lowerLeft{get;set;}public double rotation{get;set;}}
 public class SourceLeader {public string h{get;set;}public double[][] points{get;set;}}
-public class Panel {public ExtraView notesView{get;set;}public double paperX{get;set;}public Inset detail{get;set;}public string name{get;set;}public string title{get;set;}public string level{get;set;}public string code{get;set;}public double[] center{get;set;}public double width{get;set;}public double height{get;set;}}
-public class StairJob {public string handle{get;set;}public string floor{get;set;}public string hand{get;set;}public double rise{get;set;}public int first{get;set;}public int second{get;set;}public double going{get;set;}public double well{get;set;}public double flight{get;set;}public double landing{get;set;}}
-public class ReferenceGroupMove {public string[] handles{get;set;} public string layer{get;set;} public double[] displacement{get;set;}}
-public class OpeningMove {public string handle{get;set;} public double[] delta{get;set;}}
+public class Panel {public ExtraView[] sourceNoteViews{get;set;} public ExtraView notesView{get;set;}public double paperX{get;set;}public double paperY{get;set;}public bool separateMirrors{get;set;}public Inset detail{get;set;}public string name{get;set;}public string title{get;set;}public string level{get;set;}public string code{get;set;}public double[] center{get;set;}public double width{get;set;}public double height{get;set;}}
+public class StairJob {
+    public string handle{get;set;} public string floor{get;set;} public string hand{get;set;}
+    public double rise{get;set;} public int first{get;set;} public int second{get;set;}
+    public double going{get;set;} public double well{get;set;} public double flight{get;set;}
+    public double landing{get;set;}
+    public double[][] stairTarget{get;set;}
+    public bool accessNorth{get;set;}
+}
+public class ReferenceGroupMove {public bool quarterTurn{get;set;}public string[] handles{get;set;} public string layer{get;set;} public double[] displacement{get;set;}}
+public class OpeningMove {public bool reverseHinge{get;set;} public bool mirrorAcrossWall{get;set;} public string handle{get;set;} public double[] delta{get;set;}}
 public class OpeningUpdate {public string handle{get;set;} public double? width{get;set;} public double? width1{get;set;} public double? width2{get;set;} public double? dist1{get;set;} public double? dist2{get;set;} public double? height{get;set;} public double? winSill{get;set;} public double? doorSill{get;set;} public string anchor{get;set;} public string hostWallHandle{get;set;} public double? minJambMM{get;set;}}
 public class OpeningAdd {public string id{get;set;} public string donorHandle{get;set;} public double[] point{get;set;} public double? rotationDeg{get;set;} public double? width{get;set;} public double? height{get;set;} public double? winSill{get;set;} public double? doorSill{get;set;} public string label{get;set;} public string hostWallHandle{get;set;} public double? minJambMM{get;set;}}
 public class PaperNoteAddition {public string layout{get;set;} public string[] lines{get;set;} public double[] position{get;set;}}
 public class Job {
+    public string[] plainNotes {get;set;}
+    public FurnitureSet[] furnitureSets {get;set;}
+    public FlightInsertion[] nativeFlights{get;set;}
+    public Room[] nativeLabels{get;set;}
+    public bool verifySharedNodes{get;set;}
+    public CoincidentPair[] coincidentLines{get;set;}
+    public SourceChange[] sourceChanges{get;set;}
+    public string rootSourceSHA256{get;set;}
+    public ShortValuePlacement[] shortValuePlacements { get; set; }
+    public DimensionChainLayout[] dimensionChainLayouts { get; set; }
+    public double plotScale {get;set;}
     public bool acOnly {get;set;}
     public OutdoorSymbol[] acBlocks {get;set;}
     public PaperNoteAddition[] paperNoteAdditions{get;set;}
@@ -74,7 +98,7 @@ public partial class SourcePlan{
         var delta=point-Gr(e)[i];if(delta.Length<=.00001)return;
         var ids=new IntegerCollection();ids.Add(i);e.MoveGripPointsAt(ids,delta);
     }
-    static void SetUp(Database db,Job job){
+    static void SetUp(Database db,Job job,string seedStyle){
         using(var tx=db.TransactionManager.StartTransaction()){
             var linetypes=(LinetypeTable)tx.GetObject(db.LinetypeTableId,OpenMode.ForRead);
             if(!job.acOnly){
@@ -127,14 +151,31 @@ public partial class SourcePlan{
             var dims=(DimStyleTable)tx.GetObject(db.DimStyleTableId,OpenMode.ForRead);
             foreach(ObjectId id in dims){
                 var dim=(DimStyleTableRecord)tx.GetObject(id,OpenMode.ForRead);
-                if(!dim.Name.StartsWith("_TCH_ARCH",StringComparison.OrdinalIgnoreCase))continue;
-                double dsScale=dim.Name=="_TCH_ARCH"?1.0:ParseDimStyleScale(dim.Name,100.0);
+                if(seedStyle == null || !InStyleFamily(dim.Name,seedStyle))continue;
+                double dsScale=dim.Name==seedStyle?1.0:ParseDimStyleScale(dim.Name,100.0);
                 dim.UpgradeOpen();dim.Dimtxsty=styles["_TCH_DIM"];dim.Dimtxt=(2.8*dsScale)/Math.Max(1,dim.Dimscale);dim.Dimtmove=2;
             }
             foreach(var item in job.layers){
                 var e=Ent(tx,Id(db,item.h),true);
+                if(item.layer=="参考-旧图签附注"){
+                    var cls=e.GetRXClass().Name;
+                    if(cls!="AcDbText" && cls!="TDbText" && cls!="AcDbBlockReference")
+                        throw new InvalidDataException("Invalid legacy sheet item "+item.h);
+                    e.Layer=item.layer;
+                    continue;
+                }
                 e.Layer=item.layer;
                 e.ColorIndex=256;
+                if(item.endTrim!=null){
+                    var outline=e as Polyline;
+                    var pts=item.endTrim;
+                    if(item.layer!="A-家具"||outline==null||!outline.Closed||outline.NumberOfVertices!=4||pts.Length!=4)
+                        throw new InvalidDataException("Expected registered furniture outline");
+                    for(int t=0;t<4;t++){
+                        if(outline.GetBulgeAt(t)!=0)throw new InvalidDataException("Nonlinear outline");
+                        outline.SetPointAt(t,new Point2d(pts[t][0],pts[t][1]));
+                    }
+                }
                 var text=e as DBText;
                 if(text!=null && item.layer!="参考-原图框"){
                     text.TextStyleId=styles["FY_HZ"];
@@ -142,6 +183,18 @@ public partial class SourcePlan{
                     text.WidthFactor=.7;
                     text.AdjustAlignment(db);
                 }
+            }
+            // Keep the handle, content and attachment of simple, registered notes.
+            foreach(var h in job.plainNotes??new string[0]){
+                var mt=Ent(tx,Id(db,h),true) as MText;
+                if(mt==null||mt.Layer!="PUB_TEXT"||mt.Contents.Contains("%<")||mt.Text.Contains("\n")||mt.Text.Length>12)
+                    throw new InvalidDataException("原注包含字段或多行 "+h);
+                string value=mt.Text;
+                if(value.IndexOfAny(new[]{'\\','{','}'})>=0)throw new InvalidDataException("原注转义符 "+h);
+                mt.TextStyleId=styles["FY_HZ"];
+                mt.TextHeight=400;
+                mt.Contents=value;
+                if(mt.Text!=value)throw new InvalidDataException("原注内容变化 "+h);
             }
             foreach(var instruction in job.movedLabels??new MovedLabel[0]){
                 var text=(DBText)Ent(tx,Id(db,instruction.h),true);
@@ -157,12 +210,27 @@ public partial class SourcePlan{
             tx.Commit();
         }
     }
+    static double ComputeAdaptiveLinetypeScale(Database db, Transaction tx, string layerName, double entityLengthMM, double targetPaperCycleMM, double plotScale){
+        double effScale=plotScale>0?plotScale:100.0;
+        var layers=(LayerTable)tx.GetObject(db.LayerTableId,OpenMode.ForRead);
+        if(!layers.Has(layerName))return Math.Round(targetPaperCycleMM,4);
+        var ltr=(LayerTableRecord)tx.GetObject(layers[layerName],OpenMode.ForRead);
+        if(ltr.LinetypeObjectId.IsNull)return 1.0;
+        var ltRec=tx.GetObject(ltr.LinetypeObjectId,OpenMode.ForRead) as LinetypeTableRecord;
+        double patLen=ltRec!=null?ltRec.PatternLength:0.0;
+        if(patLen<=1e-6)return 1.0;
+        double targetModelCycle=targetPaperCycleMM*effScale;
+        if(entityLengthMM>1e-3 && entityLengthMM<targetModelCycle*2.2)
+            targetModelCycle=Math.Max(400.0,entityLengthMM/2.5);
+        double dbLt=Math.Max(db.Ltscale,1e-6);
+        return Math.Max(0.1,Math.Round(targetModelCycle/(patLen*dbLt),4));
+    }
     static void AddLines(Database db,Job job){
         using(var tx=db.TransactionManager.StartTransaction()){
-            foreach(var c in job.lines){var e=new Line(Pt(c.a),Pt(c.b));e.Layer="A-DOTE";e.Linetype="ByLayer";e.ColorIndex=256;e.LinetypeScale=24;Append(db,tx,e);}
+            foreach(var c in job.lines){var e=new Line(Pt(c.a),Pt(c.b));e.Layer="A-DOTE";e.Linetype="ByLayer";e.ColorIndex=256;e.LinetypeScale=1.0;Append(db,tx,e);}
             foreach(var f in job.frames){
                 var p=new Polyline();foreach(var v in new[]{new Point2d(f[0],f[1]),new Point2d(f[2],f[1]),new Point2d(f[2],f[3]),new Point2d(f[0],f[3])})p.AddVertexAt(p.NumberOfVertices,v,0,0,0);
-                p.Closed=true;p.Layer="Defpoints";p.ColorIndex=256;p.LinetypeScale=24;Append(db,tx,p);
+                p.Closed=true;p.Layer="Defpoints";p.ColorIndex=256;p.LinetypeScale=1.0;Append(db,tx,p);
             }
             foreach(var a in job.arrows){
                 var p=new Polyline();foreach(var point in a)p.AddVertexAt(p.NumberOfVertices,new Point2d(point[0],point[1]),0,0,0);p.Layer="DIM_SYMB";Append(db,tx,p);
@@ -185,36 +253,135 @@ public partial class SourcePlan{
             foreach(DBObject ob in children)using(ob){if(ob is Entity)RoomGlyphs((Entity)ob,depth+1,words,heights,style);}
         }
     }
-    static void Rooms(Document doc,Job job){
-        var db=doc.Database;
-        foreach(var room in job.rooms){
-            var id=Id(db,room.h);
-            ObjectId style,seed;
-            using(var tx=db.TransactionManager.StartTransaction()){
-                var original=Ent(tx,id,false);
-                VerifyRoomSource(original,room.name,room.h);
-                style=((TextStyleTable)tx.GetObject(db.TextStyleTableId,OpenMode.ForRead))["FY_HZ"];
-                var note=new DBText();note.SetDatabaseDefaults(db);note.TextStyleId=style;note.Height=400;
-                note.WidthFactor=.7;note.TextString=room.name;note.Layer="A-房间名称";note.Position=Pt(room.center);
-                seed=Append(db,tx,note);tx.Commit();
+    // An old text cutout may be much smaller than the replacement label.
+    // Never rebuild the outside loop, including door arcs and re-entrant corners.
+    static void RoomIsland(Database db,Transaction tx,Room room,Entity label,ObjectId original){
+        if(String.IsNullOrEmpty(room.hatchGap) || original.IsNull || room.indexAt!=null)return;
+        var hatch=Ent(tx,Id(db,room.hatchGap),false) as Hatch;
+        if(hatch==null || hatch.OwnerId!=Model(db) || hatch.Layer!="A-PUB-HATCH" ||
+           hatch.NumberOfLoops<1 || hatch.NumberOfLoops>2 || hatch.Associative || hatch.IsSolidFill ||
+           hatch.IsGradient || hatch.HatchStyle==HatchStyle.Ignore ||
+           !hatch.Normal.IsEqualTo(Vector3d.ZAxis) || Math.Abs(hatch.Elevation)>.01)return;
+        var flags=HatchLoopTypes.Textbox|HatchLoopTypes.Outermost;
+        if(hatch.NumberOfLoops==2){
+            flags=hatch.LoopTypeAt(1);
+            if((flags & HatchLoopTypes.Textbox)==0)return;
+            var old=hatch.GetLoopAt(1);
+            if(old.IsPolyline || old.Curves.Count!=4)return;
+            var source=Ent(tx,original,false).GeometricExtents;
+            foreach(Curve2d c in old.Curves){
+                var edge=c as LineSegment2d;
+                if(edge==null || Math.Min(Math.Abs(edge.Direction.X),Math.Abs(edge.Direction.Y))>.001)return;
+                var p=edge.StartPoint;
+                if(p.X<source.MinPoint.X-100 || p.X>source.MaxPoint.X+100 ||
+                   p.Y<source.MinPoint.Y-100 || p.Y>source.MaxPoint.Y+100)return;
             }
-            var before=Whole(db);var oldStyle=db.Textstyle;db.Textstyle=style;
-            try{using(var sel=SelectionSet.FromObjectIds(new[]{seed})){doc.Editor.Command("TTextConv",sel,"");}}finally{db.Textstyle=oldStyle;}
-            var added=Whole(db).Except(before).ToArray();
+        }
+        var ext=label.GeometricExtents;
+        var half=(ext.MaxPoint-ext.MinPoint)*.5+new Vector3d(100,100,0);
+        var a=Pt(room.center)-half;var b=Pt(room.center)+half;
+        var outer=hatch.GetLoopAt(0);
+        if(!outer.IsPolyline)return;
+        var poly=outer.Polyline;
+        bool inside=false;
+        for(int i=0;i<poly.Count;i++){
+            var v=poly[i];var p=v.Vertex;var q=poly[(i+1)%poly.Count].Vertex;
+            if(Math.Abs(v.Bulge)>1)return;
+            double margin=.1+.5*Math.Abs(v.Bulge)*p.GetDistanceTo(q);
+            if(Math.Max(p.X,q.X)+margin>=a.X && Math.Min(p.X,q.X)-margin<=b.X &&
+               Math.Max(p.Y,q.Y)+margin>=a.Y && Math.Min(p.Y,q.Y)-margin<=b.Y)return;
+            if((p.Y>a.Y)!=(q.Y>a.Y) && p.X+(q.X-p.X)*(a.Y-p.Y)/(q.Y-p.Y)>a.X)inside=!inside;
+        }
+        if(!inside)return;
+        var pts=new[]{new Point2d(a.X,b.Y),new Point2d(b.X,b.Y),new Point2d(b.X,a.Y),new Point2d(a.X,a.Y)};
+        var edges=new Curve2dCollection();
+        using(var sub=db.TransactionManager.StartTransaction()){
+            try{
+                for(int i=0;i<4;i++)edges.Add(new LineSegment2d(pts[i],pts[(i+1)%4]));
+                var h=(Hatch)sub.GetObject(hatch.ObjectId,OpenMode.ForWrite);
+                if(h.NumberOfLoops==2)h.RemoveLoopAt(1);
+                h.AppendLoop(flags,edges,new IntegerCollection(new[]{1,1,1,1}));
+                h.EvaluateHatch(true);
+                h.RecordGraphicsModified(true);
+                sub.Commit();
+            }catch(Autodesk.AutoCAD.Runtime.Exception){sub.Abort();}
+            finally{foreach(Curve2d edge in edges)edge.Dispose();}
+        }
+    }
+    // Reuse only verified, ungrouped and unrotated labels within one drawing.
+    static void Rooms(Document doc,Job job){
+        var prototypes=new Dictionary<Tuple<string,string>,ObjectId>();
+        var db=doc.Database;
+        foreach(var room in job.rooms.Concat(job.nativeLabels??new Room[0])){
+            var extra=job.nativeLabels!=null && job.nativeLabels.Contains(room);
+            var target=extra ? room.targetLayer : "A-房间名称";
+            if(target!="A-房间名称" && target!="PUB_TEXT" && target!="DIM_SYMB")throw new InvalidDataException("文字用途不明");
+            var id=extra && String.IsNullOrEmpty(room.h)?ObjectId.Null:Id(db,room.h);
+            ObjectId style,seed=ObjectId.Null,labelId;
+            string suffix=null;
+            if(room.indexAt!=null){
+                var m=System.Text.RegularExpressions.Regex.Match(room.name,@"^(.+?)(\([0-9]\))$");
+                if(extra || !m.Success || Pt(room.indexAt).DistanceTo(Pt(room.center))>900)
+                    throw new InvalidDataException("Invalid room suffix");
+                suffix=m.Groups[2].Value;
+            }
+            var text=suffix==null ? room.name : room.name.Substring(0,room.name.Length-suffix.Length);
+            var key=Tuple.Create(target,text);
+            bool reuse=prototypes.TryGetValue(key,out labelId);
             using(var tx=db.TransactionManager.StartTransaction()){
-                var native=added.Where(o=>Ent(tx,o,false).GetRXClass().Name=="TDbText").ToArray();
+                if(!id.IsNull){
+                    var original=Ent(tx,id,false);
+                    if(extra){
+                        string value=original is MText?((MText)original).Text:original is DBText?((DBText)original).TextString:null;
+                        if(value==null || value.Trim()!=room.name.Trim() || original.Layer!=target)throw new InvalidDataException("源文字变更 "+room.h);
+                    }else VerifyRoomSource(original,room.name,room.h);
+                }
+                style=((TextStyleTable)tx.GetObject(db.TextStyleTableId,OpenMode.ForRead))["FY_HZ"];
+                if(reuse){
+                    labelId=Append(db,tx,(Entity)Ent(tx,labelId,false).Clone());
+                }else{
+                    var note=new DBText();note.SetDatabaseDefaults(db);note.TextStyleId=style;note.Height=400;
+                    note.WidthFactor=.7;note.TextString=text;note.Layer=target;note.Position=Pt(room.center);
+                    seed=Append(db,tx,note);
+                }
+                tx.Commit();
+            }
+            if(!reuse){
+                var before=Whole(db);var oldStyle=db.Textstyle;db.Textstyle=style;
+                try{using(var sel=SelectionSet.FromObjectIds(new[]{seed})){doc.Editor.Command("TTextConv",sel,"");}}finally{db.Textstyle=oldStyle;}
+                var native=Whole(db).Except(before).Where(o=>o.ObjectClass.Name=="TDbText").ToArray();
                 if(native.Length!=1)throw new InvalidDataException("Native room conversion "+room.h);
-                var label=Ent(tx,native[0],true);
+                labelId=native[0];
+            }
+            using(var tx=db.TransactionManager.StartTransaction()){
+                var label=Ent(tx,labelId,true);
                 var words=new List<string>();var heights=new List<double>();
                 RoomGlyphs(label,0,words,heights,style);
-                if(heights.Count==0 || String.Concat(words).Replace(" ","")!=room.name.Replace(" ",""))
+                if(heights.Count==0 || String.Concat(words).Replace(" ","")!=text.Replace(" ",""))
                     throw new InvalidDataException("Room glyphs "+room.h+" "+String.Join("|",words));
                 double height=heights[0];if(heights.Any(h=>Math.Abs(h-height)>.02))throw new InvalidDataException("Room glyph sizes "+room.h);
-                label.TransformBy(Matrix3d.Scaling(400/height,Pt(room.center)));label.Layer="A-房间名称";label.ColorIndex=256;
+                if(Math.Abs(height-400)>.0001)label.TransformBy(Matrix3d.Scaling(400/height,Pt(room.center)));
+                label.Layer=target;label.ColorIndex=256;
                 if(room.rotation!=0)label.TransformBy(Matrix3d.Rotation(room.rotation,Vector3d.ZAxis,Pt(room.center)));
                 var ext=label.GeometricExtents;var mid=ext.MinPoint+(ext.MaxPoint-ext.MinPoint)*.5;
                 label.TransformBy(Matrix3d.Displacement(Pt(room.center)-mid));
-                Ent(tx,id,true).Erase();if(!seed.IsErased)Ent(tx,seed,true).Erase();tx.Commit();
+                if(!extra)RoomIsland(db,tx,room,label,id);
+                if(!id.IsNull)Ent(tx,id,true).Erase();
+                if(!seed.IsNull && !seed.IsErased)Ent(tx,seed,true).Erase();
+                tx.Commit();
+            }
+            if(!reuse && suffix==null && room.rotation==0)prototypes.Add(key,labelId);
+            if(suffix!=null){
+                var prior=Whole(db);
+                Rooms(doc,new Job{rooms=new Room[0],nativeLabels=new[]{new Room{name=suffix,center=room.indexAt,targetLayer=target}}});
+                using(var tx=db.TransactionManager.StartTransaction()){
+                    var first=labelId;
+                    var second=Whole(db).Except(prior).Single(o=>Ent(tx,o,false).GetRXClass().Name=="TDbText");
+                    var groups=(DBDictionary)tx.GetObject(db.GroupDictionaryId,OpenMode.ForWrite);
+                    var group=new Group(room.name,true);
+                    groups.SetAt("*",group);tx.AddNewlyCreatedDBObject(group,true);
+                    group.Append(first);group.Append(second);tx.Commit();
+                }
             }
         }
     }
@@ -236,7 +403,15 @@ public partial class SourcePlan{
                 var actual=PlanFloorElevation.Text(db,copy);
                 if(Math.Abs(double.Parse(actual.Replace("±","+"),System.Globalization.CultureInfo.InvariantCulture)-double.Parse(datum.value,System.Globalization.CultureInfo.InvariantCulture))>.0001)throw new InvalidDataException("Native elevation value "+actual);
             }
-            using(var tx=db.TransactionManager.StartTransaction()){var e=Ent(tx,copy,true);e.TransformBy(Matrix3d.Displacement(Pt(datum.point)-Gr(e)[0]));tx.Commit();}
+            var printedValue = datum.textOffsetX == 0 && datum.textOffsetY == 0 ? null : PlanFloorElevation.Text(db, copy);
+            using(var tx=db.TransactionManager.StartTransaction()){
+                var e=Ent(tx,copy,true);
+                e.TransformBy(Matrix3d.Displacement(Pt(datum.point)-Gr(e)[0]));
+                if (datum.textOffsetX != 0 || datum.textOffsetY != 0)
+                    OffsetElevationText(e, printedValue, Pt(datum.point), datum.textOffsetX,
+                                        datum.priorTextGrip, datum.textOffsetY);
+                tx.Commit();
+            }
             return copy;
         }
     }
@@ -245,18 +420,31 @@ public partial class SourcePlan{
         using(var tx=db.TransactionManager.StartTransaction()){
             var layout=(Layout)tx.GetObject(id,OpenMode.ForWrite);var val=PlotSettingsValidator.Current;
             string pc="FY-XS-2026.9-PDF.pc3";val.SetPlotConfigurationName(layout,pc,null);val.RefreshLists(layout);
-            string media=val.GetCanonicalMediaNameList(layout).Cast<string>().First(x=>x.IndexOf("full_bleed_A3",StringComparison.OrdinalIgnoreCase)>=0&&x.Contains("420.00_x_297.00"));
-            val.SetCanonicalMediaName(layout,media);val.SetPlotPaperUnits(layout,PlotPaperUnit.Millimeters);val.SetPlotRotation(layout,PlotRotation.Degrees000);
-            val.SetPlotType(layout,Autodesk.AutoCAD.DatabaseServices.PlotType.Layout);val.SetUseStandardScale(layout,true);val.SetStdScaleType(layout,StdScaleType.StdScale1To1);
-            val.SetCurrentStyleSheet(layout,"FY-XS-2026.9-A3 A4.ctb");layout.PlotPlotStyles=true;layout.PrintLineweights=true;
+            string media = val.GetCanonicalMediaNameList(layout).Cast<string>().FirstOrDefault(x => x.IndexOf("full_bleed_A3", StringComparison.OrdinalIgnoreCase) >= 0 && x.Contains("420.00_x_297.00"));
+            if (string.IsNullOrEmpty(media))
+                throw new InvalidDataException("PLOT_MEDIA_MISSING: 未找到匹配的图幅 full_bleed_A3 (420.00_x_297.00)");
+            val.SetCanonicalMediaName(layout, media); val.SetPlotPaperUnits(layout, PlotPaperUnit.Millimeters); val.SetPlotRotation(layout, PlotRotation.Degrees000);
+            val.SetPlotType(layout, Autodesk.AutoCAD.DatabaseServices.PlotType.Layout); val.SetUseStandardScale(layout, true); val.SetStdScaleType(layout, StdScaleType.StdScale1To1);
+            string ctbName = "FY-XS-2026.9-A3 A4.ctb";
+            if (!db.PlotStyleMode)
+                throw new InvalidDataException("PSTYLEMODE_MISMATCH: 图纸当前为 STB 模式(PSTYLEMODE=0)，与 CTB 样式表不匹配，禁止自动 CONVERTPSTYLES");
+            bool hasCtb = val.GetPlotStyleSheetList().Cast<string>().Any(sheetName => string.Equals(sheetName, ctbName, StringComparison.OrdinalIgnoreCase));
+            if (!hasCtb)
+                throw new InvalidDataException("PLOT_STYLESHEET_MISSING: 未找到打印样式表 " + ctbName);
+            val.SetCurrentStyleSheet(layout, ctbName); layout.PlotPlotStyles = true; layout.PrintLineweights = true;
             var paper=(BlockTableRecord)tx.GetObject(layout.BlockTableRecordId,OpenMode.ForWrite);
             foreach(var oid in paper.Cast<ObjectId>().ToArray()){var v=tx.GetObject(oid,OpenMode.ForRead) as Viewport;if(v!=null&&v.Number!=1){v.UpgradeOpen();v.Erase();}}
-            var vp=new Viewport();vp.SetDatabaseDefaults(db);paper.AppendEntity(vp);tx.AddNewlyCreatedDBObject(vp,true);vp.Layer="Defpoints";vp.CenterPoint=new Point3d(panel.paperX>0?panel.paperX:210,156.5,0);vp.Width=panel.width;vp.Height=panel.height;vp.ViewDirection=Vector3d.ZAxis;vp.ViewTarget=Point3d.Origin;vp.ViewCenter=new Point2d(panel.center[0],panel.center[1]);vp.CustomScale=.01;vp.On=true;vp.Locked=true;
+            var vp=new Viewport();vp.SetDatabaseDefaults(db);paper.AppendEntity(vp);tx.AddNewlyCreatedDBObject(vp,true);vp.Layer="Defpoints";vp.CenterPoint=new Point3d(panel.paperX>0?panel.paperX:210,panel.paperY>0?panel.paperY:156.5,0);vp.Width=panel.width;vp.Height=panel.height;vp.ViewDirection=Vector3d.ZAxis;vp.ViewTarget=Point3d.Origin;vp.ViewCenter=new Point2d(panel.center[0],panel.center[1]);vp.CustomScale=.01;vp.On=true;vp.Locked=true;
+            // Old sheet furniture stays editable in model space. Freeze only the new dedicated layer.
+            if(job.layers.Any(item=>item.layer=="参考-旧图签附注")){
+                var sheetLayers=(LayerTable)tx.GetObject(db.LayerTableId,OpenMode.ForRead);
+                vp.FreezeLayersInViewport(new ObjectIdCollection(new[]{sheetLayers["参考-旧图签附注"]}).GetEnumerator());
+            }
             var style=(TextStyleTable)tx.GetObject(db.TextStyleTableId,OpenMode.ForRead);var sid=style["FY_HZ"];
-            var box=new Polyline();foreach(var p in new[]{new Point2d(7,6),new Point2d(413,6),new Point2d(413,291),new Point2d(7,291)})box.AddVertexAt(box.NumberOfVertices,p,0,0,0);
+            var box=new Polyline();box.Layer="0";foreach(var p in new[]{new Point2d(7,6),new Point2d(413,6),new Point2d(413,291),new Point2d(7,291)})box.AddVertexAt(box.NumberOfVertices,p,0,0,0);
             box.Closed=true;paper.AppendEntity(box);tx.AddNewlyCreatedDBObject(box,true);
-            foreach(var n in new[]{7.0,99.0,219.0,332.0,370.0})if(n>7){var rule=new Line(new Point3d(n,6,0),new Point3d(n,23,0));paper.AppendEntity(rule);tx.AddNewlyCreatedDBObject(rule,true);}
-            var head=new Line(new Point3d(7,23,0),new Point3d(413,23,0));paper.AppendEntity(head);tx.AddNewlyCreatedDBObject(head,true);
+            foreach(var n in new[]{7.0,99.0,219.0,332.0,370.0})if(n>7){var rule=new Line(new Point3d(n,6,0),new Point3d(n,23,0));rule.Layer="0";paper.AppendEntity(rule);tx.AddNewlyCreatedDBObject(rule,true);}
+            var head=new Line(new Point3d(7,23,0),new Point3d(413,23,0));head.Layer="0";paper.AppendEntity(head);tx.AddNewlyCreatedDBObject(head,true);
             if(panel.detail!=null){
                 var df=panel.detail;var info=new HashSet<ObjectId>(df.handles.Select(h=>Id(db,h)));
                 // The editable detail dimensions retain the template dimension layer.
@@ -290,7 +478,7 @@ public partial class SourcePlan{
                 view.FreezeLayersInViewport(new ObjectIdCollection(hidden).GetEnumerator());
             }
             var names=new[]{job.project,panel.title,panel.level,"1:100",panel.code};var xx=new[]{12.0,106.0,226.0,339.0,375.0};var yy=new[]{11.0,10.6,11.5,10.8,11.5};
-            for(int i=0;i<names.Length;i++){var t=new DBText();t.SetDatabaseDefaults(db);t.TextStyleId=(i==1||i==3)?style["FY_FS"]:sid;t.Height=i==1?7:i==3?5:4;t.WidthFactor=.7;t.Position=new Point3d(xx[i],yy[i],0);t.TextString=names[i];paper.AppendEntity(t);tx.AddNewlyCreatedDBObject(t,true);}
+            for(int i=0;i<names.Length;i++){var t=new DBText();t.SetDatabaseDefaults(db);t.Layer="0";t.TextStyleId=(i==1||i==3)?style["FY_FS"]:sid;t.Height=i==1?7:i==3?5:4;t.WidthFactor=.7;t.Position=new Point3d(xx[i],yy[i],0);t.TextString=names[i];paper.AppendEntity(t);tx.AddNewlyCreatedDBObject(t,true);}
             tx.Commit();
         }
         doc.Editor.Regen();
@@ -365,8 +553,8 @@ public partial class SourcePlan{
 
     static void VerifyOpeningWithinHostWall(Database db, Transaction tx, Entity openingEnt, string handle, string hostWallHandle, double? minJambMM)
     {
-        if (string.IsNullOrWhiteSpace(hostWallHandle) && (!minJambMM.HasValue || minJambMM.Value <= 0))
-            return;
+        if (minJambMM.HasValue && minJambMM.Value < 0)
+            throw new InvalidDataException("openingUpdate negative minJambMM " + handle);
         var gFinal = Gr(openingEnt);
         if (gFinal.Length < 3) return;
         double oDx = gFinal[2].X - gFinal[1].X;
@@ -379,17 +567,29 @@ public partial class SourcePlan{
 
         Curve wallCurve = null;
         string matchedWallHandle = hostWallHandle;
+        var cosTol = Math.Cos(10.0 * Math.PI / 180.0);
         if (!string.IsNullOrWhiteSpace(hostWallHandle))
         {
             var wallEnt = Ent(tx, Id(db, hostWallHandle), false);
             if (wallEnt.GetRXClass().Name != "TDbWall")
                 throw new InvalidDataException("openingUpdate hostWallHandle non-wall " + hostWallHandle);
             wallCurve = wallEnt as Curve;
+            if (wallCurve == null)
+                throw new InvalidDataException("openingUpdate hostWallHandle not Curve " + hostWallHandle);
+            var hWs = wallCurve.StartPoint;
+            var hWe = wallCurve.EndPoint;
+            double hDx = hWe.X - hWs.X, hDy = hWe.Y - hWs.Y;
+            double hLen = Math.Sqrt(hDx * hDx + hDy * hDy);
+            if (hLen < 1.0)
+                throw new InvalidDataException("openingUpdate hostWallHandle degenerate " + hostWallHandle);
+            double hUx = hDx / hLen, hUy = hDy / hLen;
+            double hPerp = Math.Abs((midX - hWs.X) * (-hUy) + (midY - hWs.Y) * hUx);
+            if (Math.Abs(hUx * oUx + hUy * oUy) < cosTol || hPerp > 300.0)
+                throw new InvalidDataException("openingUpdate opening not aligned with hostWallHandle " + hostWallHandle + " perp=" + hPerp.ToString("F1"));
         }
         else
         {
             var candidates = new List<KeyValuePair<string, Curve>>();
-            var cosTol = Math.Cos(10.0 * Math.PI / 180.0);
             foreach (ObjectId oid in (BlockTableRecord)tx.GetObject(Model(db), OpenMode.ForRead))
             {
                 var ent = Ent(tx, oid, false);
@@ -410,13 +610,13 @@ public partial class SourcePlan{
                 if (perp <= 300.0 && tMid >= -50.0 && tMid <= wLen + 50.0)
                     candidates.Add(new KeyValuePair<string, Curve>(ent.Handle.ToString(), c));
             }
-            if (candidates.Count == 1)
-            {
-                matchedWallHandle = candidates[0].Key;
-                wallCurve = candidates[0].Value;
-            }
+            if (candidates.Count != 1)
+                throw new InvalidDataException("openingUpdate ambiguous or missing host wall for " + handle + " candidates=" + candidates.Count);
+            matchedWallHandle = candidates[0].Key;
+            wallCurve = candidates[0].Value;
         }
-        if (wallCurve == null) return;
+        if (wallCurve == null)
+            throw new InvalidDataException("openingUpdate missing host wall curve for " + handle);
 
         var ws = wallCurve.StartPoint;
         var we = wallCurve.EndPoint;
@@ -598,9 +798,18 @@ public partial class SourcePlan{
                 ids.Add(oid);
             }
         }
-        using (var sel = SelectionSet.FromObjectIds(ids.ToArray()))
+        var oldPickDel = App.GetSystemVariable("PICKSTYLE");
+        try
         {
-            doc.Editor.Command("_.ERASE", sel, "");
+            App.SetSystemVariable("PICKSTYLE", 0);
+            using (var sel = SelectionSet.FromObjectIds(ids.ToArray()))
+            {
+                doc.Editor.Command("_.ERASE", sel, "");
+            }
+        }
+        finally
+        {
+            App.SetSystemVariable("PICKSTYLE", oldPickDel);
         }
         doc.Editor.Regen();
         for (int i = 0; i < ids.Count; i++)
@@ -690,7 +899,7 @@ public partial class SourcePlan{
                 if (add.rotationDeg.HasValue)
                 {
                     double delta = ((add.rotationDeg.Value - donorAngDeg + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
-                    if (Math.Abs(delta) > 0.05 && Math.Abs(Math.Abs(delta) - 180.0) > 0.05)
+                    if (Math.Abs(delta) > 0.05)
                     {
                         using (var sel = SelectionSet.FromObjectIds(new[] { newId }))
                         {
@@ -796,7 +1005,9 @@ public partial class SourcePlan{
         CaptureWriterIdentity(dir);
         var j=Json().Deserialize<Job>(File.ReadAllText(Path.Combine(dir,"plan.json")));
         NormalizeJob(j);
+        CheckSourceRemoval(doc.Database,j.rootSourceSHA256,j.sourceSHA256,j.sourceChanges,j.retire,j.multiFlights,j.columnReplacements,j.openingDeletes);
         var db=doc.Database;LayoutManager.Current.CurrentLayout="Model";
+        var checkedPairs=CheckCoincidentLines(db,j);
         var made=new Dictionary<string,string>();string st="input";Action<string> step=s=>{st=s;Word(doc,s);};
         try{
             step("original opening dimensions");
@@ -821,6 +1032,21 @@ public partial class SourcePlan{
                 if(!expectedWalls.SetEquals(actualWalls))
                     throw new InvalidDataException("Actual floor wall handles differ from frozen spec (expected="+expectedWalls.Count+" actual="+actualWalls.Count+")");
             }
+            // TMultiStair may regenerate edited wall intersections. Run on the verified original network.
+            if(j.multiFlights.Length>0){
+                step("native multi-flight stairs");
+                using(var tx=db.TransactionManager.StartTransaction()){
+                    var table=(LayerTable)tx.GetObject(db.LayerTableId,OpenMode.ForRead);
+                    foreach(var layerName in new[]{"A-楼梯","Defpoints"})if(!table.Has(layerName)){
+                        if(!table.IsWriteEnabled)table.UpgradeOpen();
+                        var item=new LayerTableRecord();item.Name=layerName;
+                        if(layerName=="Defpoints")item.IsPlottable=false;
+                        table.Add(item);tx.AddNewlyCreatedDBObject(item,true);
+                    }
+                    tx.Commit();
+                }
+                NativeMultiStairs(doc,j);
+            }
             step("walls");
             foreach(var f in j.walls){
                 var ids=(f.handles??new string[0]).Select(h=>Id(db,h)).ToArray();if(ids.Length==0)continue;
@@ -829,14 +1055,16 @@ public partial class SourcePlan{
                 if(!before.SetEquals(Whole(db)))throw new InvalidDataException("native wall identity changed");
                 using(var tx=db.TransactionManager.StartTransaction())foreach(var id in ids){var e=Ent(tx,id,false);var b=e.GeometricExtents;if(Math.Abs(b.MaxPoint.Z-b.MinPoint.Z-f.height)>.02)throw new InvalidDataException("wall "+id.Handle);}
             }
+            string seedStyle=null;
             var donors=new Dictionary<string,ObjectId>();
             var donorHandles=j.axes.Select(a=>a.donor).Concat(j.donors.Values).Where(h=>!string.IsNullOrEmpty(h)).Distinct().ToArray();
             if(donorHandles.Length>0){
                 using(var lib=new Database(false,true)){lib.ReadDwgFile(Path.Combine(dir,"平面标注.dwg"),FileOpenMode.OpenForReadAndAllShare,true,"");lib.CloseInput(true);
+                    seedStyle=IsolateTemplateFamily(db,lib);
                     foreach(var h in donorHandles)donors[h]=Clone(db,lib,Id(lib,h));
                 }
             }
-            step("layers");SetUp(db,j);
+            step("layers");SetUp(db,j,seedStyle);
             if(!j.acOnly){
                 if(j.openingDeletes!=null && j.openingDeletes.Length>0){
                     step("opening deletes");
@@ -847,10 +1075,6 @@ public partial class SourcePlan{
                     step("opening adds");
                     HashSet<ObjectId> addedOpenings;
                     ApplyOpeningAdds(doc,j.openingAdds,dir,out addedOpenings);
-                }
-                if(j.openingUpdates!=null && j.openingUpdates.Length>0){
-                    step("opening updates");
-                    ApplyOpeningUpdates(doc,j.openingUpdates);
                 }
                 if(j.openingMoves!=null && j.openingMoves.Length>0){
                     step("opening jamb moves");
@@ -875,13 +1099,30 @@ public partial class SourcePlan{
                                 doc.Editor.Command("_.MOVE",sel,"",new Point3d(0,0,0),new Point3d(mv.delta[0],mv.delta[1],0));
                             }
                             using(var tx=db.TransactionManager.StartTransaction()){
-                                var e=Ent(tx,id,false);
+                                var e=Ent(tx,id,mv.mirrorAcrossWall);
                                 var g=Gr(e);
+                                if(g.Length<3)throw new InvalidDataException("missing opening grips "+mv.handle);
                                 if(g.Length>=2){
                                     var expected=new Point3d(g1Before.X+mv.delta[0],g1Before.Y+mv.delta[1],g1Before.Z);
                                     if(g[1].DistanceTo(expected)>2.0)
                                         throw new InvalidDataException("openingMove verify failed "+mv.handle+" got="+g[1]+" want="+expected);
                                 }
+                                if(mv.reverseHinge && !mv.mirrorAcrossWall)
+                                    throw new InvalidDataException("hinge reversal requires opposite swing "+mv.handle);
+                                if(mv.mirrorAcrossWall){
+                                    var normal=(g[2]-g[1]).CrossProduct(Vector3d.ZAxis).GetNormal();
+                                    if(mv.reverseHinge){
+                                        var center=g[1]+(g[2]-g[1])*.5;
+                                        e.TransformBy(Matrix3d.Rotation(Math.PI,Vector3d.ZAxis,center));
+                                    }else using(var plane=new Plane(g[1],normal)){
+                                        e.TransformBy(Matrix3d.Mirroring(plane));
+                                    }
+                                    var after=Gr(e);
+                                    if(after.Length<3 || after[0].DistanceTo(g[0])>.01 ||
+                                       Math.Abs(after[1].DistanceTo(after[2])-g[1].DistanceTo(g[2]))>.01)
+                                        throw new InvalidDataException("door mirror changed aperture "+mv.handle);
+                                }
+                                tx.Commit();
                             }
                         }
                     }finally{
@@ -891,6 +1132,11 @@ public partial class SourcePlan{
                     }
                     doc.Editor.Regen();
                 }
+                if(j.openingUpdates!=null && j.openingUpdates.Length>0){
+                    step("opening updates");
+                    ApplyOpeningUpdates(doc,j.openingUpdates);
+                }
+
                 Furniture(db,j,dir);
                 step("opening styles");NormalizeViewScale(doc,j);CalibratePlottedDimensions(doc,dir);
                 step("opening positions");
@@ -902,9 +1148,9 @@ public partial class SourcePlan{
             foreach(var a in j.axes){
                 using(var tx=db.TransactionManager.StartTransaction()){var e=(Entity)Ent(tx,donors[a.donor],false).Clone();var id=Append(db,tx,e);
                     var centre=Pt(a.centre);
-                    e.TransformBy(Matrix3d.Displacement(centre-Gr(e)[1]));
-                    if(a.foldAt==null) Grip(e,0,Pt(a.anchor));
-                    else {
+                    if(a.foldAt!=null){
+                        // A28: only the arm runs from the explicit bend to the native circle.
+                        e.TransformBy(Matrix3d.Displacement(centre-Gr(e)[1]));
                         var bend=Pt(a.foldAt);
                         var old=(Gr(e)[0]-centre).GetNormal();
                         var arm=bend-centre;
@@ -938,15 +1184,29 @@ public partial class SourcePlan{
                             throw new InvalidDataException("Native folded axis endpoints differ "+a.key);
                         var lead=new Line(Pt(a.anchor),bend);
                         lead.Layer="A-AXIS";lead.ColorIndex=256;Append(db,tx,lead);
+                    } else {
+                        // Set the original stem first. The circle grip activates T20's own dogleg.
+                        var axisStart=Pt(a.anchor);
+                        var direction=(Gr(e)[1]-Gr(e)[0]).GetNormal();
+                        var unshifted=axisStart+direction*((centre-axisStart).DotProduct(direction));
+                        e.TransformBy(Matrix3d.Displacement(unshifted-Gr(e)[1]));
+                        Grip(e,0,axisStart);
+                        if(centre.DistanceTo(unshifted)>.01) Grip(e,1,centre);
+                        var actual=Gr(e);
+                        if(actual[0].DistanceTo(axisStart)>.02 || actual[1].DistanceTo(centre)>.02)
+                            throw new InvalidDataException("Native axis grip differs "+a.key);
                     }
                     e.Layer="A-AXIS";e.ColorIndex=256;e.Visible=true;made[a.key]=id.Handle.ToString();tx.Commit();}
             }
-            var createdDimHandles=new List<string>();
+            var createdDimHandles=new Dictionary<string,string>(StringComparer.Ordinal);
             var createdDimMeta=new Dictionary<string,Tuple<double,double>>(StringComparer.OrdinalIgnoreCase);
             var scaledDims=new Dictionary<double,List<Tuple<ObjectId,Chain>>>();
+            var nodeTests=new List<object>();
             foreach(var d in j.dimensions){
                 step(d.key);
                 var objectId=Dimension(doc,j,d,donors);
+                if(j.verifySharedNodes && d.points.Length>2 && (d.role=="opening" || d.role=="axes"))
+                    nodeTests.Add(ProbeDimension(db,objectId,d));
                 if(d.scale>0 && Math.Abs(d.scale-100.0)>0.01){
                     double keyScale=Math.Round(d.scale,2);
                     if(!scaledDims.ContainsKey(keyScale))scaledDims[keyScale]=new List<Tuple<ObjectId,Chain>>();
@@ -954,8 +1214,10 @@ public partial class SourcePlan{
                 }else{
                     SpaceShortValues(db,objectId,d);
                 }
-                var dh=objectId.Handle.ToString();made[d.key]=dh;createdDimHandles.Add(dh);createdDimMeta[dh]=Tuple.Create(d.scale>0?d.scale:100.0,d.fixedExtLen);
+                var dh=objectId.Handle.ToString();made.Add(d.key,dh);createdDimHandles.Add(d.key,dh);createdDimMeta[dh]=Tuple.Create(d.scale>0?d.scale:100.0,d.fixedExtLen);
             }
+            if(j.verifySharedNodes)
+                File.WriteAllText(Path.Combine(dir,"node-tests.json"),Json().Serialize(nodeTests));
             foreach(var kv in scaledDims){
                 step("dimension scale 1:"+kv.Key);
                 var scaleIds=kv.Value.Select(x=>x.Item1).ToArray();
@@ -989,18 +1251,122 @@ public partial class SourcePlan{
                 }
                 foreach(var item in kv.Value) SpaceShortValues(db,item.Item1,item.Item2);
             }
-            if(createdDimHandles.Count>0){step("dimension typography");CorrectDimensionGlyphs(db,createdDimHandles.ToArray(),dir,createdDimMeta);}
+            if(createdDimHandles.Count>0){
+                step("dimension typography");
+                var layouts = j.dimensions.Where(c => c.visibleExtensionStartMM.HasValue).Select(chain =>
+                    new VisibleExtensionLayout { handle=made[chain.key], stations=chain.points,
+                        baselineDistance=Math.Abs(chain.offset), visibleStart=chain.visibleExtensionStartMM.Value }).ToArray();
+                CorrectDimensionGlyphs(db, createdDimHandles.Values.ToArray(), dir, createdDimMeta, layouts);
+            }
+            // Scaling a copied short chain can reapply a donor's displaced end label.
+            foreach(var chain in j.dimensions.Where(c=>c.role=="local" && c.textAlongMM==null && (c.oppositeText==null || c.oppositeText.Length==0))){
+                using(var tx=db.TransactionManager.StartTransaction()){
+                    var ent=Ent(tx,Id(db,createdDimHandles[chain.key]),true);
+                    var g=Gr(ent);int n=chain.points.Length-1;
+                    var localDirection=(g[n+2]-g[2]).GetNormal();
+                    for(int i=0;i<n;i++){
+                        var mid=g[i+2]+(g[i+3]-g[i+2])*.5;
+                        var text=g[n+3+i];double dx=(mid-text).DotProduct(localDirection);
+                        if(Math.Abs(dx)>.05)Grip(ent,n+3+i,text+localDirection*dx);
+                    }
+                    tx.Commit();
+                }
+            }
+            foreach(var chain in j.dimensions.Where(c=>c.textAlongMM!=null))
+                ShiftMeasuredText(db, Id(db,createdDimHandles[chain.key]), chain);
             step("slope arrows and axes");AddLines(db,j);AdditionalGeometry(db,j);AddOutdoorSymbols(db,j.acBlocks);
             var depthSeeds=LoadAllConstructionTemplateSeeds(db,j);
             try{
                 ApplyConstructionDepthModel(db,j,depthSeeds);
+                AdditionalGeometry(db,j,true);
                 using(var tx=db.TransactionManager.StartTransaction()){
                     foreach(var id in donors.Values)Ent(tx,id,true).Erase();
                     foreach(var r in j.retire){var e=Ent(tx,Id(db,r.h),true);if(e.GetRXClass().Name!=r.type)throw new InvalidDataException("source type "+r.h);e.Erase();}tx.Commit();}
                 if(j.columnReplacements.Length>0){step("native columns");HashSet<ObjectId> _ac,_rc;ReplaceColumns(doc,j.columnReplacements,dir,out _ac,out _rc);}
                 foreach(var d in j.datums){step("level "+d.value);made["datum-"+d.value]=Mark(db,doc,d).Handle.ToString();}
-                foreach(var s in j.stairJobs){step("stair "+s.handle);Dictionary<string,string> fields;T20DoubleFlight.ReadOrApply(doc,Id(db,s.handle),true,s.rise,s.first,s.second,s.going,s.well,s.flight,s.landing,s.floor,s.hand,out fields);}
-                if(j.multiFlights.Length>0){step("native multi-flight stairs");NativeMultiStairs(doc,j);}
+                InsertNativeFlights(doc,j,step);
+                foreach(var s in j.stairJobs){
+                    step("stair "+s.handle);
+                    Dictionary<string,string> fields;
+                    var stairId = Id(db,s.handle);
+                    T20DoubleFlight.ReadOrApply(doc,stairId,true,s.rise,s.first,s.second,s.going,s.well,s.flight,s.landing,s.floor,s.hand,out fields);
+                    if(s.stairTarget!=null) {
+                        using(var tx=db.TransactionManager.StartTransaction()) {
+                            var stair=Ent(tx,stairId,true);
+                            if(stair.GetRXClass().Name!="TDbRectStair")throw new InvalidDataException("楼梯类型已变化");
+                            var gp=Gr(stair);
+                            if(gp.Length<11 || Math.Abs(gp[0].Y-gp[1].Y)>.01 || Math.Abs(gp[6].Y-gp[10].Y)<1)
+                                throw new InvalidDataException("楼梯局部坐标无法确认");
+                            // T20 can retain the second flight's source width after a
+                            // successful panel edit. Measure both inner edges independently.
+                            if(s.well>2*s.flight && Math.Abs(gp[0].X-gp[1].X)>1 &&
+                               Math.Abs(gp[4].Y-gp[5].Y)<.01 && Math.Abs(gp[1].X-gp[0].X-s.well)<.01){
+                                double left=gp[0].X+s.flight, right=gp[1].X-s.flight;
+                                if(gp[0].X<gp[4].X && gp[4].X<gp[5].X && gp[5].X<gp[1].X &&
+                                   Math.Abs(gp[5].X-right)<.01 && Math.Abs(gp[4].X-left)>.01){
+                                    var saved=gp[4];
+                                    Grip(stair,4,new Point3d(left,saved.Y,saved.Z));
+                                    stair.RecordGraphicsModified(true);
+                                    var read=Gr(stair);
+                                    if(read.Length<11 || Math.Abs(read[4].X-left)>.01 ||
+                                       Math.Abs(read[5].X-right)>.01 || read[0].DistanceTo(gp[0])>.01 ||
+                                       read[1].DistanceTo(gp[1])>.01)
+                                        throw new InvalidDataException("双跑梯梯井夹点与两跑净宽不符 "+s.handle);
+                                    step("checked flight inner edge "+s.handle);
+                                }
+                            }
+                            var b=stair.GeometricExtents;
+                            if((gp[10].Y>gp[6].Y)!=s.accessNorth)
+                                stair.TransformBy(Matrix3d.Rotation(Math.PI,Vector3d.ZAxis,b.MinPoint+(b.MaxPoint-b.MinPoint)*.5));
+                            b=stair.GeometricExtents;
+                            var low=Pt(s.stairTarget[0]); var high=Pt(s.stairTarget[1]);
+                            stair.TransformBy(Matrix3d.Displacement(new Vector3d(low.X-b.MinPoint.X,low.Y-b.MinPoint.Y,0)));
+                            stair.RecordGraphicsModified(true);
+                            b=stair.GeometricExtents;
+                            if(Math.Abs(b.MaxPoint.X-high.X)>.1 || Math.Abs(b.MaxPoint.Y-high.Y)>.1)
+                                throw new InvalidDataException("原生平台或梯段进深与计算不符 "+s.handle);
+                            tx.Commit();
+                        }
+                        var attempts=new List<object>();
+                        for(int attempt=0;attempt<=2;attempt++){
+                            string path=Path.Combine(dir,"list-stair-"+s.handle+"-"+attempt+".txt");
+                            var prec=db.Luprec;
+                            try { db.Luprec=8; ListProperties(doc,stairId,path); }
+                            finally { db.Luprec=prec; }
+                            var log=File.ReadAllText(path);
+                            var value=System.Text.RegularExpressions.Regex.Match(log,@"楼梯高[ \t]*[:：][ \t]*([\d.]+)");
+                            if(!value.Success){attempts.Add(new{attempt,missing=true});break;}
+                            double measured=double.Parse(value.Groups[1].Value,System.Globalization.CultureInfo.InvariantCulture);
+                            var one=System.Text.RegularExpressions.Regex.Match(log,@"一跑步数[ \t]*[:：][ \t]*(\d+)");
+                            var two=System.Text.RegularExpressions.Regex.Match(log,@"二跑步数[ \t]*[:：][ \t]*(\d+)");
+                            bool split=one.Success&&two.Success&&int.Parse(one.Groups[1].Value)==s.first&&int.Parse(two.Groups[1].Value)==s.second;
+                            bool totalMatches=split&&Math.Abs(measured-s.rise)<=.001;
+                            var riserField=System.Text.RegularExpressions.Regex.Match(log,@"踏步高[ \t]*[:：][ \t]*([\d.]+)");
+                            double riser=riserField.Success?double.Parse(riserField.Groups[1].Value,System.Globalization.CultureInfo.InvariantCulture):0;
+                            int count=s.first+s.second;
+                            bool readable=one.Success && two.Success && measured>0 && riser>0 && count>0;
+                            bool matches=readable && totalMatches && Math.Abs(riser*count-measured)<=.01
+                                && Math.Abs(riser-s.rise/count)<=.001;
+                            bool precisionNotice=!matches && split && s.first>0 && s.second>0 && riser>0 &&
+                                System.Text.RegularExpressions.Regex.IsMatch(value.Groups[1].Value,@"^\d+\.\d{8,}$") &&
+                                System.Text.RegularExpressions.Regex.IsMatch(riserField.Groups[1].Value,@"^\d+\.\d{8,}$") &&
+                                Math.Abs(measured-s.rise)<=.100000001 &&
+                                Math.Abs(measured-count*riser)<1e-7 &&
+                                Math.Abs(riser*100-Math.Round(riser*100))<1e-7 &&
+                                Math.Abs(riser-s.rise/(double)count)<=.005000001;
+                            attempts.Add(new{attempt,method=attempt==0?"apply":attempt==1?"restore-total":"restore-riser",
+                                             measured,expected=s.rise,matches,split,first=one.Groups[1].Value,second=two.Groups[1].Value,
+                                             riser,precisionNotice,deltaMM=Math.Round(measured-s.rise,8)});
+                            if(matches||precisionNotice||attempt==2||!readable)break;
+                            try { T20DoubleFlight.RestoreRise(doc,stairId,s.rise,s.first,s.second,attempt==1,s.going,s.well,s.flight,s.landing); }
+                            catch(InvalidOperationException failure) {
+                                attempts.Add(new{attempt=attempt+1,cancelled=true,reason=failure.Message});
+                                break;
+                            }
+                        }
+                        File.WriteAllText(Path.Combine(dir,"stair-write-"+s.handle+".json"),Json().Serialize(new{job=s,fields=fields,attempts,command="TObjEdit",targetClass="TDbRectStair"}));
+                    }
+                }
                 foreach(var panel in j.panels){step(panel.name);var pd=j.pageDetails.FirstOrDefault(p=>p.name==panel.name);if(pd!=null)PaperSheet(doc,j,panel,pd);else Sheet(doc,j,panel,made);}
                 ApplyConstructionDepthPaper(doc,j,depthSeeds);
             }finally{
@@ -1024,11 +1390,22 @@ public partial class SourcePlan{
                     foreach(var h in move.handles){
                         var e=Ent(tx,Id(db,h),true);
                         if(e.Layer!=move.layer)throw new InvalidDataException("Reference group layer "+h);
-                        e.TransformBy(Matrix3d.Displacement(new Vector3d(move.displacement[0],move.displacement[1],0)));
+                        if(move.quarterTurn){
+                        if(!(e is BlockReference)||move.layer!="A-表格"||move.handles.Length!=1)
+                            throw new InvalidDataException("Only complete original schedules can turn");
+                        var ext=e.GeometricExtents;
+                        e.TransformBy(Matrix3d.Rotation(Math.PI/2,Vector3d.ZAxis,
+                            ext.MinPoint+(ext.MaxPoint-ext.MinPoint)*.5));
+                    }
+                    e.TransformBy(Matrix3d.Displacement(new Vector3d(move.displacement[0],move.displacement[1],0)));
                     }
                 }
                 tx.Commit();
             }
+            LayoutDimensionChains(db, j.dimensionChainLayouts);
+            PlaceDimensionText(db, j.shortValuePlacements, createdDimHandles, j.dimensionChainLayouts);
+            if(checkedPairs.Count>0) CompactCoincidentLines(db,checkedPairs,dir);
+            GroupFurniture(db,j.furnitureSets,dir);
             step("save");doc.Editor.Regen();db.SaveAs(Path.Combine(dir,"candidate.dwg"),DwgVersion.Current);
             File.WriteAllText(Path.Combine(dir,"written.json"),Json().Serialize(made));
             currentStage=st;

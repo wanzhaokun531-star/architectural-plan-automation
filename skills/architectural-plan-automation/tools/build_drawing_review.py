@@ -12,4 +12,6 @@ subprocess.run([str(csc),"/nologo","/target:library","/platform:x64","/codepage:
                 "/out:"+str(skill/"tools/PlanDrawingReview.dll"),
                 *["/r:"+str(a.cad.resolve()/n) for n in ("acmgd.dll","acdbmgd.dll","accoremgd.dll")],
                 "/r:System.Web.Extensions.dll","/r:System.Windows.Forms.dll",str(skill/"native/PlanOpeningFont.cs"),
+                str(skill/"native/source_plan/PhysicalCurves.cs"),
+                str(skill/"native/source_plan/OwnedSessionQuit.cs"),
                 str(skill/"native/PlanTextProperties.cs"),str(skill/"native/PlanDrawingReview.cs")],check=True)

@@ -23,7 +23,7 @@ $csFiles = @(Get-ChildItem -LiteralPath (Join-Path $SkillRoot 'native\source_pla
 $csFiles += (Join-Path $SkillRoot 'native\PlanTextProperties.cs')
 
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $OutputDll) | Out-Null
-& $csc /nologo /target:library /platform:x64 /optimize+ "/out:$OutputDll" `
+& $csc /nologo /target:library /platform:x64 /codepage:65001 /optimize+ "/out:$OutputDll" `
     "/r:$AutoCADDirectory\acdbmgd.dll" `
     "/r:$AutoCADDirectory\accoremgd.dll" `
     "/r:$AutoCADDirectory\acmgd.dll" `

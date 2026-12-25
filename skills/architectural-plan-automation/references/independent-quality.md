@@ -19,11 +19,15 @@
 
 已登记项目的待确认项随发行保存于 `assets/project-design-decisions/<原图SHA256>.json`。终核按实际原图指纹自动合并这些待办，重建项目配置后仍然有效。设计人确认后，凭确认记录更新登记及项目依据，再执行终核。P0 使用独立核定的厨卫分区。空间用途待定及空调选位分别按相应专项处理。
 
+单樘普通外门有独立编号决定时，在 `openings.doors[源门柄]` 填写 `type=ordinary`、`basis=user-confirmed`、`adoptedNumber` 和 `source`，并用 `recordFile`、`recordSHA256`、`quote` 定位明确采用的完整编号。确认句应将该源门柄、普通门型和完整 M 编号联系起来。终核逐字比对原生门号和可见字叶。仅有单扇开启弧时，外门的防盗等级和编号继续待核。
+
 ## 卫生间围合、房名与排风
 
 先按楼层用天正墙的有限基线、实测接头和宿主洞口求闭合房间。独立的卫生间房名、可识别的便器可作为用途依据。双门通同一围合空间时只设一个房名和一组 PD1。有实际隔墙分开的卫生间分别保留，门高说明、图例文字和家具块的非当前可见状态不参与计数。不能唯一归属的线索在体检报告中列待核。
 
-每个明卫优先用本室外墙上的完整外窗中心。窗洞跨过分隔墙时，只将实际相交的窗段登记给该房。无法单独确定可用窗中心、排风井或排放路径时，须核定该室排风做法。已确认采用外墙实墙孔的，在绑定原图指纹的独立依据中填写 `bathroomExhaust`。逐项用 `doorHandle` 绑定房间，`wall` 指定原墙，`mode` 用 `exterior-wall`，`point` 为毫米模型坐标，`basis` 用 `user-confirmed`，`reference` 指向确认出处。附文件时填写 `recordFile` 与 `recordSHA256`。成图须能在本室对应的实际墙段核回孔位。
+每个明卫优先用本室外墙上的完整外窗中心。原墙外包络有歧义时，可在 `openings.locations` 按窗柄登记已确认的 `side`。填写 `basis=user-confirmed`、`source`、`recordFile`、`recordSHA256` 和 `quote`，引文的同一句应指出窗柄及其内窗或外窗属性。写图和复核仍须从原房间墙段测得该窗洞及中心，完整跨过隔墙的窗洞须按房间分别量取属于本室的部分。
+
+项目明确采用排风位置时，`bathroomExhaust` 用 `doorHandle` 定位原房间，`wall` 指定原墙。采用指定完整外窗的中心时，填 `mode=window-center` 和 `windowHandle`；采用跨房间外窗的本室窗段中心时，用 `partial-window` 和窗柄；采用外墙实墙孔时，用 `exterior-wall` 和毫米模型坐标 `point`。注明 `basis=user-confirmed`、`reference` 及确认文件的 `recordFile`、`recordSHA256`、`quote`。确认引文应能定位房间、宿主墙、PD1 采用位置及相应窗柄。成图从本室的实际墙窗独立核回孔位；仍待决定的排风去向保留在项目待办。
 
 写图回执 `p1-room-plan.json` 记录源房间及准备写入的孔位。正式终核的 `p0-independent.json` 中，`bathroomTopology` 按室记录源门、共有隔墙、外窗以及重开的房名、原生 PD1 引注和留洞块。用同一间双门卫生间、实际隔开的相邻卫生间和对成图实施的误合并反例检查计数及位置。
 
@@ -34,3 +38,9 @@
 当混合厨卫层的无语义编码块经独立来源确认为洗手盆等其他设备时，可在 `otherKitchenLayerFixtures` 按大写源句柄登记 `use`、`basis`、`recordFile` 和 `recordSHA256`。该登记仅处理用途不明候选，已有燃气灶图形或厨房房名仍须逐区核查。
 
 只读体检另出 `p0-evidence-draft.json`，列原图指纹、来源句柄、楼层及五类待核事项。草稿不登记到审图依据。`draft: true` 或 `status: "draft"` 的文件即使登记了 SHA-256 也会拒收。逐项核定后另存正式文件并冻结路径、SHA-256。旧正式文件可沿用原指纹及格式。
+
+正式终核按源句柄逐樘核洞宽、洞高以及可读的窗台或门槛高度。冻结的 `captions` 内逐字段采用 `expectedWidthMM`、`expectedHeightMM`、转角窗两翼宽及窗台、门槛值。省略的字段沿用原图重开实测。跨层整窗须在不同源楼层有同位、同向的洞口，错位平铺的楼层用 `offsetAxisStoreys` 的原墙控制点配准。各句柄按大写匹配，同一登记表的规范键重复时须消除歧义。
+
+原始完成面标高逐测点核对。若有来源的设计变更新值取代原测点的旧值，`datums` 的该项须填 `sourceHandle`、`replacesSourceValue` 及可校验的项目确认或模型测量记录。
+
+每台燃气灶对应一处独立 PD3。在原图当前可见设备状态中取灶体外轮廓中心，未检出外轮廓时取可辨炉头中心，投影到实际宿主墙核对孔块与引注。旧体检缺动态可见状态时，正式终核重新采集。厨房还需核配套 PD2。项目确认免设 PD2 时，在该厨房分区的 `pd2Exemption` 中登记 `recordFile`、`recordSHA256` 和 `quote`，原文须包含分区 id、PD2 和明确的免设决定。

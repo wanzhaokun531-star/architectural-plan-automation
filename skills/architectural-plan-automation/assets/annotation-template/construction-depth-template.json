@@ -83,12 +83,13 @@
   "titleAndArea": {
     "titleHeightMM": 5.0,
     "scaleHeightMM": 3.5,
-    "areaHeightMM": 3.5,
-    "areaFont": "黑体",
+    "areaHeightMM": 4.0,
+    "areaFont": "FY_HZ",
     "areaUnitSuperscript": "㎡",
     "requireTitleblockNameMatch": true,
     "forbidInteriorRoomArea": true,
-    "roofHasNoArea": true
+    "roofHasNoArea": true,
+    "areaWidthFactor": 0.7
   },
   "acHoles": {
     "KD1": {
@@ -203,7 +204,8 @@
     "cornerAngledDefaultDeg": 45
   },
   "exteriorThirdTier": {
-    "continuousAcrossOpeningBays": true
+    "continuousAcrossOpeningBays": true,
+    "splitAtEffectiveCommonAxis": true
   },
   "outdoorElevation": {
     "preferBlankAreaClearOfTextAndDims": true

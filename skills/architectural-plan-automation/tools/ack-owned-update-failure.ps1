@@ -1,7 +1,9 @@
 ﻿param([Parameter(Mandatory=$true)][string]$Session)
 $ErrorActionPreference='Stop'
 $r=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $Session 'isolation-host-receipt.json') | ConvertFrom-Json
-$own=Get-Process -Id $r.processId -ErrorAction Stop
+# The worker may have already exited between the controller poll and this helper.
+$own=Get-Process -Id $r.processId -ErrorAction SilentlyContinue
+if ($null -eq $own -or $own.HasExited) { return }
 if ($own.StartTime.ToUniversalTime().ToFileTimeUtc().ToString() -ne $r.creationFileTime -or $own.Path -ne $r.executable -or [IO.Path]::GetFileName($r.executable) -ne 'acad.exe' -or $r.desktopName -ne ('CodexS1_'+$r.nonce) -or $r.session -ne $Session) { throw 'Owned CAD identity mismatch' }
 $helpersDll = Join-Path $PSScriptRoot '../host/controller/OwnedHostHelpers.dll'
 if (!('OwnStartupDetail111' -as [type]) -and (Test-Path -LiteralPath $helpersDll -PathType Leaf)) {

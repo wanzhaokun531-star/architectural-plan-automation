@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -8,7 +8,30 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 public class Along {public double modelUnits{get;set;}public string other{get;set;}public string reason{get;set;}}
-public class Caption {public string handle{get;set;}public string number{get;set;}public string kind{get;set;}public int side{get;set;}public double? clearance{get;set;}public bool newNumber{get;set;}public string sourceNumber{get;set;}public Along approvedAlong{get;set;}}
+public class Caption {
+    public string handle {get;set;}
+    public string number {get;set;}
+    public string kind {get;set;}
+    public int side {get;set;}
+    public int verifiedFlipSide {get;set;}
+    public double? clearance {get;set;}
+    public bool newNumber {get;set;}
+    public string sourceNumber {get;set;}
+    public Along approvedAlong {get;set;}
+
+    public int PlacementSide(double[] offsets) {
+        if(kind!="door" || offsets.Length==0) {
+            if(verifiedFlipSide!=0) throw new InvalidDataException("Door flip lacks opening arc "+handle);
+            return side;
+        }
+        var standard=offsets[0]>0 ? -1 : 1;
+        if(verifiedFlipSide==0) return standard;
+        if(verifiedFlipSide != -standard || side!=verifiedFlipSide || approvedAlong!=null ||
+           offsets.Any(a=>!(a*standard<0)))
+            throw new InvalidDataException("Door flip no longer matches swing "+handle);
+        return verifiedFlipSide;
+    }
+}
 public partial class SourcePlan{
     static readonly Dictionary<string,ObjectId> boundReferences=new Dictionary<string,ObjectId>(StringComparer.OrdinalIgnoreCase);
 
@@ -157,7 +180,7 @@ public partial class SourcePlan{
                 editor.Regen();
                 LogPublicCommand(Path.Combine(Folder(),"command-caption-"+row.handle+".txt"),
                     delegate { using(var selection=SelectionSet.FromObjectIds(new[]{id})){editor.Command("TChWinLab",selection,"",row.number);} });
-                editor.Regen();
+                // LIST reads the object directly. Keep the pre-command regen and per-opening verification.
                 ListProperties(doc,id,Path.Combine(Folder(),"list-relabelled-"+row.handle+".txt"));
             }
             finally{
@@ -193,17 +216,26 @@ public partial class SourcePlan{
                 }
             }
             using(var tx=db.TransactionManager.StartTransaction()){
-                var e=Ent(tx,id,true);var g=Gr(e);var mid=g[1]+(g[2]-g[1])*.5;
-                bool horizontal=Math.Abs(g[2].X-g[1].X)>Math.Abs(g[2].Y-g[1].Y);
+                var e=Ent(tx,id,true);var g=Gr(e);
+                var start=g[1];var end=g[2];
+                if(e.GetRXClass().Name=="TDbCornerWin"){
+                    start=g[0];end=g[PlanTextProperties.CaptionWing(e,label,g)];
+                    if(Math.Min(Math.Abs(end.X-start.X),Math.Abs(end.Y-start.Y))>.02)
+                        throw new InvalidDataException("Cannot establish oblique wall face for "+e.Handle);
+                }
+                var mid=start+(end-start)*.5;
+                bool horizontal=Math.Abs(end.X-start.X)>Math.Abs(end.Y-start.Y);
                 var normal=horizontal?Vector3d.YAxis:Vector3d.XAxis;
                 var boxes=new List<Extents3d>();var arcs=new List<Point3d>();FindCaption(e,label,boxes,arcs,0);
                 if(boxes.Count!=1)throw new InvalidDataException("opening number "+row.handle+" "+label);
                 var box=boxes.Single();var center=box.MinPoint+(box.MaxPoint-box.MinPoint)*.5;var half=Math.Abs((box.MaxPoint-box.MinPoint).DotProduct(normal))*.5;
-                var side=row.side;if(row.kind=="door"&&arcs.Count>0)side=(arcs[0]-mid).DotProduct(normal)>0?-1:1;
+                var side=row.PlacementSide(arcs.Select(a=>(a-mid).DotProduct(normal)).ToArray());
                 var distance=CaptionFace(db,tx,e,mid,horizontal,side)+120.0;
                 var target=mid+normal*(side*(half+distance));
                 if(row.approvedAlong!=null){if(string.IsNullOrWhiteSpace(row.approvedAlong.reason)||string.IsNullOrWhiteSpace(row.approvedAlong.other))throw new InvalidDataException("unbound label exception");target+=(horizontal?Vector3d.XAxis:Vector3d.YAxis)*row.approvedAlong.modelUnits;}
-                Grip(e,g.Length-1,g[g.Length-1]+(target-center));tx.Commit();
+                // Opening grips can be at sill elevation while the exploded SHX caption lies on the plan plane.
+                // Only the two sheet-plane coordinates are adopted by this placement rule.
+                PlanTextProperties.MoveOpeningLabel(e,new Vector3d(target.X-center.X,target.Y-center.Y,0));tx.Commit();
             }
         }
     }

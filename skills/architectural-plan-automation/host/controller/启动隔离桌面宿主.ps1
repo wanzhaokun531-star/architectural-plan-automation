@@ -65,8 +65,15 @@ function Add-LaunchHashes($Receipt,[string]$Boot,[string]$Controller,[string]$Na
  $Receipt['metadataErrors']=$errors.ToArray();$Receipt['metadataState']=if($errors.Count -eq 0){'complete'}else{'partial_hash_failure'}
 }
 function Get-IsolatedRun([string]$Path){
- $value=Get-Full $Path;$root=(Get-Full (Join-Path (Split-Path -Parent $PSScriptRoot) 'runs'))+'\'
- if(!$value.StartsWith($root,[StringComparison]::OrdinalIgnoreCase)){throw 'Run directory must stay within this stage1/runs root.'}
+ $value=Get-Full $Path
+ $allowedRoots=@((Get-Full (Join-Path (Split-Path -Parent $PSScriptRoot) 'runs'))+'\')
+ if($env:LOCALAPPDATA){$allowedRoots+=((Get-Full (Join-Path (Join-Path $env:LOCALAPPDATA 'PlanAutomationCache') 'runs'))+'\')}
+ if($env:PLAN_SKILL_CACHE_DIR){$allowedRoots+=((Get-Full (Join-Path $env:PLAN_SKILL_CACHE_DIR 'runs'))+'\')}
+ $matched=$false
+ foreach($root in $allowedRoots){
+  if($value.StartsWith($root,[StringComparison]::OrdinalIgnoreCase)){$matched=$true;break}
+ }
+ if(!$matched){throw 'Run directory must stay within an approved isolated runs root.'}
  if(!(Test-Path -LiteralPath $value -PathType Container)){throw 'Root must create the isolated run directory first.'}
  return $value.TrimEnd('\')
 }
@@ -282,7 +289,13 @@ try{
   }
   if($workerExited){$exitCode=$worker.ExitCode;break}
   if(((Get-Date)-$lastConsole).TotalSeconds -ge 10){Write-Output ('ISOLATED_CAD_MONITOR pid='+$workerPid+' samples='+$sampleCount+' ready='+$readyConfirmed+' userShows='+$showEvents+' foreground='+$fgEvents+' timeout='+$timedOut);$lastConsole=Get-Date}
-  Start-Sleep -Milliseconds $SampleMilliseconds
+  # The owned quit directory requests faster sampling only. It never proves exit.
+  if($quitConfirmed){
+   $delay=[Diagnostics.Stopwatch]::StartNew()
+   while(!$worker.HasExited -and $delay.ElapsedMilliseconds -lt $SampleMilliseconds){[Threading.Thread]::Sleep(20)}
+  }elseif($readyConfirmed -and [IO.Directory]::Exists((Join-Path $run 'quit'))){
+   Start-Sleep -Milliseconds 85
+  }else{Start-Sleep -Milliseconds $SampleMilliseconds}
  }
 }catch{
  if($worker -and $worker.Created){$created=$true;$workerPid=$worker.ProcessId;try{$worker.RefreshIdentity()}catch{}}

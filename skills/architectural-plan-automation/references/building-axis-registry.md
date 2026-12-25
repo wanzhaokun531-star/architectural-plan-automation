@@ -18,7 +18,7 @@
 
 ## 实际入口与采用数据
 
-随包`native/building_axis_repair.py`提供inspect和repair两个子命令；先inspect获取真实facts，再据源事实编制绑定sourceSHA256的adoption。流程由同一building_axis_registry.py、prepare_building_axes.py、原生building-axis-repair及verify_building_axes.py执行。三维叠合HTML/PNG和完整注册表保存在专项报告。既有column-repair不再以柱心直接重排Y轴；统一生成缺少全楼绑定时不回退为本层编号。
+统一轴表事实检查由随包 [p0_axes.py](../native/p0_axes.py) 与 [SourcePlan.dll](../tools/SourcePlan.dll) 执行（历史独立命令行 `native/building_axis_repair.py` / `building_axis_registry.py` / `prepare_building_axes.py` / `verify_building_axes.py` 为 `[已退役历史接口，禁止调用]`）。先经 [Invoke-PlanIntake.ps1](../tools/Invoke-PlanIntake.ps1) 获取原图事实，再据源事实编制绑定 `sourceSHA256` 的轴网依据并传给 [Invoke-PlanDraw.ps1](../tools/Invoke-PlanDraw.ps1) / MCP `cad_plan_draw_and_publish`。统一生成缺少全楼绑定时不回退为本层编号。
 
 adoption至少包括projectId、sourceSHA256、unitMM及floors；每层写view/floor/building/partition/zMM和标高依据。groups按本源原生轴实例句柄给members、baselineSource、basis；经A30确认共同基准后才允许有偏距的成员共用。removeAliases只列证实重复的根轴表达，并以groups.aliases说明对应。所有句柄仅用于当前源版本，不能写入通用选择器。
 
@@ -39,10 +39,7 @@ adoption至少包括projectId、sourceSHA256、unitMM及floors；每层写view/f
 
 命令示例（路径均为目标电脑本项目路径，不能照抄本机案例路径）：
 
-```powershell
-python -B -X utf8 native/building_axis_repair.py inspect --source "D:/项目/源图.dwg" --reports "D:/项目/轴网探测"
-python -B -X utf8 native/building_axis_repair.py repair --source "D:/项目/源图.dwg" --facts "D:/项目/轴网探测/source-facts.json" --adoption "D:/项目/轴网采用.json" --reports "D:/成果/轴网报告" --output "D:/成果/轴网修复.dwg" --plot model
-```
+> 历史命令（`native/building_axis_repair.py` `[已退役历史接口，禁止调用]`）；现行整图轴网深化请统一使用 `tools/Invoke-PlanIntake.ps1` + `tools/Invoke-PlanDraw.ps1 -Source <原图> -PlanSpec <plan.json> -ReviewBasis <basis.json> -Output <新DWG>`（或 MCP `cad_plan_intake` + `cad_plan_draw_and_publish`）。
 
 已有正式布局时用`--plot layouts --sheets <同源PLANJOINT1文件>`；首次执行须按本机发行包配置隔离宿主，必要时传`--workspace-root`。adoption中的floors登记view、floor、building、partition、zMM及来源；源无可靠Z则null。正交原生轴现可有独立的本层方向和建筑方向；特殊分数/自定义编号缺明确规则时保留待核，不静默重排。
 
@@ -53,7 +50,7 @@ python -B -X utf8 native/building_axis_repair.py repair --source "D:/项目/源�
 
 适用于所有项目的生成、修订、模板、柱轴、联合标注、尺寸、墙高、字体、辅助框、家具及填色后处理。全楼逻辑轴表和本轮实例范围分开：不可用选中楼层的子集替换全表，不因隐藏圈号而释放编号。新增或重排影响整楼编号时，先形成完整影响集。
 
-写入前用 `axis_pipeline.prepare_source_axis_context` 冻结事实/采用/完整表/范围及模块，引用 `AxisPlanRef`；所有 `run_owned_plan` 修改模式共用准备与最终实际读回钩子。原生 `PLAN_DRAW` 各修改分支必须持有源绑定context。直接 `BCP/BCP_BUILD` 通过 `axis_entry_bridge.py` 调用同一服务，缺本机桥配置时拒绝回退旧排序。New-PlanJob先准备全表；Invoke-PlanDraw及MCP可显式传axis_registry、axis_adoption、axis_scope。专项脚本可用axis_cli.py提供同样输入。各入口是否实际验证，以本版能力表和输出指纹为准，不能以存在钩子或编译成功代替。
+统一生成写入前冻结源图轴网事实与采用依据，最终经独立重开钩子读回复验（历史入口 `New-PlanJob`、`axis_entry_bridge.py`、`axis_cli.py`、`building_axis_repair.py` 均为 `[已退役历史接口，禁止调用]`）。当前开放入口为 `Invoke-PlanDraw.ps1`（或 MCP `cad_plan_draw_and_publish`），通过 `PlanSpec` 与 `ReviewBasis` 传入全楼轴网依据。各入口是否实际验证，以本版能力表和输出指纹为准，不能以存在钩子或编译成功代替。
 
 全表、坐标系、逻辑身份和实例迁移保存在DWG命名字典/XData。后续运行读取保存重开的登记和源事实；临时缓存不是唯一身份来源。模板的源到目标一对多映射保留axisId，实例来源单独登记；不得用修改后的实测结果反写冻结输入。原图手改、模块/规则/源变化须重新准备。
 

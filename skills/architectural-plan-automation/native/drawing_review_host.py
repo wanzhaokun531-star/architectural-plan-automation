@@ -1,5 +1,6 @@
 """Owned AutoCAD readback, measured repairs and layout-specific plotting."""
 import argparse
+from contextlib import ExitStack
 import json
 import os
 import shutil
@@ -9,9 +10,18 @@ import time
 import uuid
 import winreg
 from pathlib import Path
-from owned_plan_host import prune_stale_runs, ps_command, restore_default_profile, trusted_only_worker_profile
-from plan_cad_mutex import PlanCadMutex
-from plan_runtime_identity import check_load, digest, host_resources, read, write_new
+from owned_plan_host import (
+    cad_serial_guard,
+    cleanup_stale_profile_pointer,
+    default_cache_runs_dir,
+    prune_stale_runs,
+    ps_command,
+    restore_default_profile,
+    trusted_only_worker_profile,
+    wait_for_owned_quit,
+    verify_owned_quit,
+)
+from plan_runtime_identity import check_load, digest, host_resources, read, read_machine, write_new
 
 
 def _quoted(path):
@@ -20,6 +30,35 @@ def _quoted(path):
 
 class _ReviewShutdownAccessViolation(RuntimeError):
     """The review step and native quit completed before an exit-time access violation."""
+
+
+class _ReviewStoppedAfterQuit(RuntimeError):
+    """A stopped, isolated review process with a completed native QUIT handshake."""
+
+
+def _stopped_after_native_quit(session, state):
+    if (state.get('workerExitCode') != 70 or state.get('forcedTermination') is not True
+            or state.get('workerExited') is not True or state.get('stillRunningOwnedWorker') is not False
+            or state.get('timedOut') is not False or state.get('inputDesktopChanged') is not False
+            or state.get('userCadTouched') is not False or state.get('workerForegroundEvents') != 0
+            or state.get('workerUserDesktopShowEvents') != 0 or state.get('supervisorErrors') != []
+            or state.get('inputDesktopReadErrors') != 0 or state.get('droppedEvents') != 0
+            or state.get('relatedCadEventsNeedReview') is not False or state.get('monitorError')
+            or not (session/'completed.txt').is_file()):
+        return False
+    try:
+        launch = read(session/'isolation-host-receipt.json')
+        active = read(session/'queue/step.active.json')
+        quit_reply = read(session/'quit/step.done.json')
+        return (launch.get('contract') == 'stage1.isolated-host-launch.v1'
+                and state.get('contract') == 'stage1.isolated-host-final.v1' and launch.get('creationFileTime')
+                and session.name == 'review-' + launch['nonce'] and launch['nonce'] == state['nonce']
+                and launch['processId'] == state['processId'] and launch['desktopName'] == state['desktopName']
+                and all(Path(p['session']).resolve() == session for p in (state, launch))
+                and active['op'] == 'quit' and Path(active['dir']).resolve() == session/'quit'
+                and bool(active['id']) and active['id'] == quit_reply['id'] and quit_reply['ok'] is True)
+    except (OSError, TypeError, KeyError, ValueError):
+        return False
 
 
 def _verify_review_isolation(session):
@@ -41,8 +80,24 @@ def _verify_review_isolation(session):
     if (ok and code in (0xC0000005, -1073741819) and not state.get('stillRunningOwnedWorker')
             and quit_file.is_file() and read(quit_file).get('ok') is True):
         raise _ReviewShutdownAccessViolation(f'复核宿主退出阶段访问冲突（0xC0000005）：{session}')
+    launcher_log = session / 'launcher.log'
+    if (state.get('workerExited') is True
+            and code == 70
+            and state.get('forcedTermination') is True
+            and state.get('timedOut') is False
+            and state.get('inputDesktopChanged') is False
+            and state.get('workerForegroundEvents', 0) == 0
+            and state.get('workerUserDesktopShowEvents', 0) == 0
+            and not state.get('supervisorErrors')
+            and not state.get('stillRunningOwnedWorker')
+            and launcher_log.is_file()
+            and 'Unhandled Access Violation' in launcher_log.read_text('utf-8-sig', errors='replace')):
+        raise _ReviewShutdownAccessViolation(f'复核宿主访问冲突弹窗中断（70）：{session}')
+    if _stopped_after_native_quit(session, state):
+        raise _ReviewStoppedAfterQuit(f'复核宿主收到原生退出回执后被受控终止（70），触发原因未核：{session}')
     if not ok or code != 0 or state.get('stillRunningOwnedWorker'):
         raise RuntimeError(f'隔离宿主未正常完成（{code}）：{session}')
+    verify_owned_quit(session, state)
 
 
 def _retain_exit_receipts(session, output):
@@ -69,17 +124,18 @@ def _retain_exit_receipts(session, output):
 class ReviewSession:
     """Keep one isolated AutoCAD 2020 + TArch host alive across reopen/repair/plot steps."""
 
-    def __init__(self, workspace, *, allow_font=False, timeout_seconds=450, receipt_directory=None):
+    def __init__(self, workspace, *, allow_font=False, native_object_support=False, timeout_seconds=450, receipt_directory=None):
         self.workspace = Path(workspace).resolve()
         self.allow_font = bool(allow_font)
+        self.native_object_support = bool(native_object_support)
         self.timeout_seconds = int(timeout_seconds)
         self.skill = Path(__file__).resolve().parents[1]
         self.host = self.workspace / "host"
         self.machine = self.host / "machine.json"
-        self.config = read(self.machine)
+        self.config = read_machine(self.machine)
         self.base_resources = host_resources(self.machine)
         self.nonce = uuid.uuid4().hex
-        self.session = self.host / "runs" / ("review-" + self.nonce)
+        self.session = default_cache_runs_dir(self.workspace) / ("review-" + self.nonce)
         self.stage = Path(self.config["stagingRoot"]) / ("PlanReview_" + self.nonce)
         self.module = self.skill / "tools/PlanDrawingReview.dll"
         self.ctrl = self.host / "controller/启动隔离桌面宿主.ps1"
@@ -88,13 +144,18 @@ class ReviewSession:
         self.font_prompt = None
         self.staged = None
         self.step_count = 0
+        self.flight_lists = False
         self.closed = False
+        self.entered = False
+        self.profile_leases = ExitStack()
         self.receipt_directory = receipt_directory
         self.owns_stage = False
-        self._cad_mutex = PlanCadMutex(owner_tag="review-" + self.nonce, wait_seconds=10.0)
 
     def __enter__(self):
-        self._cad_mutex.acquire()
+        if self.closed or self.entered:
+            raise RuntimeError("隔离宿主会话不能重复进入")
+        self.profile_leases.enter_context(cad_serial_guard(wait_seconds=60 if os.environ.get('PLAN_DRAW_RELEASE_LOCK') else 0))
+        self.entered = True
         try:
             return self._launch()
         except BaseException:
@@ -106,9 +167,10 @@ class ReviewSession:
         self.session.mkdir(parents=True)
         (self.session / "queue").mkdir()
         prune_stale_runs(self.session.parent, exclude=(self.session,))
+        cleanup_stale_profile_pointer(self.config, self.session.parent)
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, self.config["profileRegistry"]) as key:
             self.config["previousDefaultProfile"] = winreg.QueryValue(key, None)
-        self.config["profile"] = trusted_only_worker_profile(self.config)
+        self.config["profile"] = trusted_only_worker_profile(self.config, self.profile_leases, self.session)
         self.config.update(session=str(self.session), nonce=self.nonce)
         write_new(self.session / "worker-config.json", self.config)
         self.stage.mkdir()
@@ -130,11 +192,13 @@ class ReviewSession:
             '(if (not (member "tch_kernal.arx" (arx))) (arxload ' + _quoted(self.config["supportComponent"]) + ' nil))',
             '(command "_.NETLOAD" ' + _quoted(self.staged) + ')',
         ]
-        if self.allow_font:
+        if self.allow_font or self.native_object_support:
             for dep in ("tch_kerncmd.arx", "tch_annotate.arx", "tch_public.arx"):
                 path = Path(self.config["supportComponent"]).parent / dep
                 self.base_resources[dep] = {"path": str(path), "sha256": digest(path)}
                 script.append('(arxload ' + _quoted(path) + ' nil)')
+            arx_log = _quoted(self.session / "review-arx-load.txt")
+            script.append('(progn (setq revcheckfile (open ' + arx_log + ' "w")) (princ (arx) revcheckfile) (close revcheckfile))')
         script.append("PLANREVIEWSESSION")
         boot = self.session / "review.scr"
         boot.write_bytes(("\r\n".join(script) + "\r\n").encode("mbcs"))
@@ -168,13 +232,19 @@ class ReviewSession:
     def _ack_startup_tip(self):
         helper = self.skill / "tools/ack-owned-update-failure.ps1"
         if helper.is_file() and (self.session / "isolation-host-receipt.json").exists():
-            subprocess.run(
-                ps_command(helper, "-Session", self.session),
-                stdout=self.log,
-                stderr=subprocess.STDOUT,
-                timeout=15,
-                creationflags=subprocess.CREATE_NO_WINDOW,
-            )
+            try:
+                subprocess.run(
+                    ps_command(helper, "-Session", self.session),
+                    stdout=self.log,
+                    stderr=subprocess.STDOUT,
+                    timeout=15,
+                    creationflags=subprocess.CREATE_NO_WINDOW,
+                )
+            except subprocess.TimeoutExpired:
+                # A shell timeout says nothing about the CAD command. Poll its own
+                # identity-bound receipt, keeping the original command deadline.
+                with (self.session / 'prompt-timeouts.log').open('a',encoding='utf8') as log:
+                    log.write(str(time.time())+' owned update prompt helper timed out\n')
 
     def _wait_ready(self, seconds):
         ready_file = self.session / "session-ready.json"
@@ -187,6 +257,13 @@ class ReviewSession:
             if ready_file.is_file():
                 try:
                     if read(ready_file).get("ready") is True:
+                        if self.allow_font or self.native_object_support:
+                            arx_log = self.session / "review-arx-load.txt"
+                            if not arx_log.is_file():
+                                raise RuntimeError("复核宿主未生成 review-arx-load.txt，天正 ARX 加载未完成：" + str(self.session))
+                            loaded = arx_log.read_text("utf-8-sig", errors="ignore").lower()
+                            if "tch_kerncmd.arx" not in loaded:
+                                raise RuntimeError("复核宿主未加载 tch_kerncmd.arx（可能因 ACAD 搜索路径超长截断）：" + str(arx_log))
                         return
                 except (OSError, ValueError):
                     pass
@@ -202,6 +279,7 @@ class ReviewSession:
         step_id = uuid.uuid4().hex
         tmp = self.session / "queue" / (step_id + ".tmp")
         tmp.write_text(json.dumps({"id": step_id, "op": op, "dir": str(step_dir)}, ensure_ascii=False), "utf-8")
+        self.command_pending = True
         os.replace(tmp, self.session / "queue/step.json")
         done_file = step_dir / "step.done.json"
         deadline = time.monotonic() + timeout_seconds
@@ -218,6 +296,7 @@ class ReviewSession:
                     continue
                 if reply.get("id") != step_id:
                     raise RuntimeError("复核步骤回执身份不符：" + str(step_dir))
+                self.command_pending = False
                 if reply.get("ok") is not True:
                     raise RuntimeError(reply.get("error") or "复核步骤执行失败")
                 return reply
@@ -264,6 +343,8 @@ class ReviewSession:
                 step_resources["axis-linetype"] = {"path": str(library), "sha256": digest(library)}
                 shutil.copyfile(library, step_dir / "axis.lin")
         op = "font" if font else "plot" if layouts else "repair" if repairs else "read"
+        if self.flight_lists and op == "plot":
+            (step_dir / "flight-list.request").touch(exist_ok=False)
         self._dispatch_step(op, step_dir)
         names = [] if font else ["model.jsonl", "layouts.json", "textstyles.json"]
         if not font and (step_dir / "paper.json").is_file():
@@ -272,6 +353,10 @@ class ReviewSession:
             names.append("repaired.dwg")
         if layouts:
             names += ["plots.tsv", "viewports.json", *["sheet-" + str(i + 1) + ".pdf" for i in range(len(layouts))]]
+        if self.flight_lists and op == "plot":
+            names.extend(p.name for p in sorted(step_dir.glob("list-precise-*.txt")))
+            if (step_dir / "flight-error.txt").is_file():
+                names.append("flight-error.txt")
         for name in names:
             shutil.copyfile(step_dir / name, output / name)
         if source_hash != digest(source):
@@ -292,9 +377,14 @@ class ReviewSession:
         if self.closed:
             return
         self.closed = True
+        with self.profile_leases:
+            self._shutdown(exc_type)
+
+    def _shutdown(self, exc_type):
         try:
             if (
-                exc_type is None
+                # A Python validation failure after a matched reply still permits QUIT.
+                (exc_type is None or getattr(self, "command_pending", None) is False)
                 and self.proc is not None
                 and self.proc.poll() is None
                 and (self.session / "session-ready.json").is_file()
@@ -302,8 +392,8 @@ class ReviewSession:
                 quit_dir = self.session / "quit"
                 quit_dir.mkdir(exist_ok=True)
                 try:
-                    self._dispatch_step("quit", quit_dir, timeout_seconds=30)
-                    self.proc.wait(timeout=35)
+                    self._dispatch_step("quit", quit_dir, timeout_seconds=60)
+                    wait_for_owned_quit(self.proc, self._ack_startup_tip, 35)
                 except (OSError, RuntimeError, TimeoutError, subprocess.SubprocessError):
                     pass
             if (
@@ -330,48 +420,93 @@ class ReviewSession:
                         pass
                 if self.log is not None:
                     self.log.close()
-                if (self.session / "isolation-final.json").exists():
-                    restore_default_profile(self.session)
-                if self.owns_stage and self.stage.exists():
-                    for name in ("job.txt", self.module.name):
-                        (self.stage / name).unlink(missing_ok=True)
-                    self.stage.rmdir()
-                if exc_type is None:
-                    _verify_review_isolation(self.session)
-                    if self.receipt_directory is not None:
-                        _retain_exit_receipts(self.session, self.receipt_directory)
             finally:
-                self._cad_mutex.release()
+                try:
+                    restore_default_profile(self.session)
+                except OSError:
+                    pass
+            if self.owns_stage and self.stage.exists():
+                for name in ("job.txt", self.module.name):
+                    (self.stage / name).unlink(missing_ok=True)
+                self.stage.rmdir()
+            if exc_type is None:
+                _verify_review_isolation(self.session)
+                if self.receipt_directory is not None:
+                    _retain_exit_receipts(self.session, self.receipt_directory)
 
 
-def run_review_step(workspace, source, output, *, allow_font=False, **options):
-    """Expose one read, repair, font or plot result only after verified native exit."""
+def run_review_step(workspace, source, output, *, allow_font=False, native_object_support=False, paired_layouts=(), local_subset=False, original=None, flight_lists=False, **options):
+    """Publish after verified exit. The plot command inventories its own open document."""
+    if paired_layouts and (options or native_object_support or allow_font or Path(output).name!='read-0'
+                           or (Path(output).parent/'plots').exists()):
+        raise ValueError('合并实打只允许独立终核的未修图副本')
     output = Path(output).resolve()
     if output.exists():
         raise FileExistsError(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     source_hash = digest(source)
+    if original is not None:
+        raw, raw_out = map(Path, original)
+        raw_hash = digest(raw)
+        if (not paired_layouts or local_subset or raw_hash == source_hash or raw_out.exists()
+                or raw_out.resolve().parent != output.parent or not raw_out.name.startswith('p0-original-attempt-')):
+            raise ValueError('仅完整终核可附带独立的原图只读枚举')
     for attempt in (1,2):
         if digest(source) != source_hash:
             raise ValueError('复核阶段输入已变化：'+str(source))
         with tempfile.TemporaryDirectory(dir=output.parent, prefix='.review-stage-') as temp:
             pending = Path(temp)/output.name
-            cad = ReviewSession(workspace, allow_font=allow_font or bool(options.get('font')), receipt_directory=pending)
+            if native_object_support and (options.get('repairs') or options.get('font') or options.get('layouts')):
+                raise ValueError('原图原生支持读回仅可执行只读枚举')
+            cad = ReviewSession(workspace, allow_font=allow_font or bool(options.get('font')),
+                                native_object_support=native_object_support or original is not None, receipt_directory=pending)
             try:
                 with cad as session:
-                    session.execute(source, pending, **options)
-            except _ReviewShutdownAccessViolation as exc:
+                    if original is not None:
+                        # Close the source document before opening the distinct candidate once.
+                        original_capture = Path(temp)/'original'
+                        session.execute(raw, original_capture)
+                    if paired_layouts:
+                        if flight_lists:
+                            session.flight_lists = True
+                        session.execute(source, pending, layouts=paired_layouts)
+                    else:
+                        session.execute(source, pending, **options)
+            except (_ReviewShutdownAccessViolation, _ReviewStoppedAfterQuit) as exc:
                 write_new(output.parent / f'{output.name}-rejected-{cad.nonce}.json', dict(
                     sourceSHA256=source_hash, attempt=attempt, reason=str(exc),
                     launch=read(cad.session/'isolation-host-receipt.json'),
                     shutdown=read(cad.session/'isolation-final.json')))
-                if attempt == 2:
+                if (attempt == 2 or isinstance(exc, _ReviewStoppedAfterQuit)
+                        and (options.get('repairs') or options.get('font') or not (pending/'result.json').is_file())):
                     raise
                 continue
+            if original is not None:
+                _retain_exit_receipts(cad.session, original_capture)
+                record = read(original_capture/'result.json')
+                if (record['sourceSHA256'] != raw_hash or digest(raw) != raw_hash or record['layouts']
+                        or any(digest(original_capture/k) != v for k,v in record['products'].items())):
+                    raise ValueError('原图枚举回执或文件变化')
             proof = read(pending/'result.json')
             if (digest(source)!=source_hash or proof['sourceSHA256']!=source_hash
                     or any(digest(pending/name)!=sha for name,sha in proof['products'].items())):
                 raise ValueError('独立重开、返修或实打的输入输出指纹不符：'+str(output))
+            if paired_layouts:
+                required = {'model.jsonl', 'layouts.json', 'textstyles.json', 'plots.tsv', 'viewports.json'}
+                required.update(f'sheet-{i+1}.pdf' for i in range(len(paired_layouts)))
+                actual = set(read(pending/'layouts.json'))
+                expected = set(paired_layouts)
+                if (proof['layouts'] != list(paired_layouts) or not required.issubset(proof['products'])
+                        or not expected.issubset(actual) or (not local_subset and actual != expected)
+                        or any(not (pending/name).stat().st_size for name in required)):
+                    raise ValueError('同次开图的枚举与实打不完整或图幅不符')
+                # Two consumer paths, one unchanged native receipt and session ID.
+                sheets = shutil.copytree(pending, Path(temp)/'plots')
+                if any(digest(sheets/k) != v for k,v in proof['products'].items()):
+                    raise ValueError('合并实打副本指纹不符')
+                if original is not None:
+                    original_capture.rename(raw_out)
+                sheets.rename(output.parent/'plots')
             pending.rename(output)
             return
 

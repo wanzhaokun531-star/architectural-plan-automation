@@ -221,8 +221,43 @@ def detect_furniture_block_candidates(objects):
     return candidates
 
 
-def detect_column_outline_candidates(objects):
-    """Detect closed rectangular polylines sized like structural columns not yet converted to TDbColumn."""
+_NOISE_COMPONENT_LAYER_TOKENS = (
+    '家具', '洁具', '厨具', '饰件', '装饰', 'FURN', 'SANIT', 'KITCH', 'DECOR', '图例', '图框', '图签', '表格',
+)
+_NOISE_DOOR_BLOCK_TOKENS = (
+    '家具', '洁具', '厨具', '沙发', '床', '马桶', '坐便', '蹲便', '洗手', '洗脸', '餐桌', '衣柜', '茶几',
+    'HJJY', 'TOILET', 'WC', 'BED', 'SOFA', 'TABLE', 'FURN', 'SANIT', 'KITCH',
+)
+
+
+def _is_noise_component_layer(layer):
+    upper = str(layer or '').upper()
+    return any(tok in upper for tok in _NOISE_COMPONENT_LAYER_TOKENS)
+
+
+def score_intake_candidates(predicted_handles, ground_truth_handles):
+    """Score intake candidate screening against an independent ground-truth handle set, reporting FN & FP separately."""
+    pred = {str(h).strip().upper() for h in (predicted_handles or ()) if str(h).strip()}
+    truth = {str(h).strip().upper() for h in (ground_truth_handles or ()) if str(h).strip()}
+    tp = sorted(pred & truth)
+    fp = sorted(pred - truth)
+    fn = sorted(truth - pred)
+    precision = round(len(tp) / len(pred), 4) if pred else (1.0 if not truth else 0.0)
+    recall = round(len(tp) / len(truth), 4) if truth else 1.0
+    return {
+        'tp': len(tp),
+        'fp': len(fp),
+        'fn': len(fn),
+        'tpHandles': tp,
+        'fpHandles': fp,
+        'fnHandles': fn,
+        'precision': precision,
+        'recall': recall,
+    }
+
+
+def detect_column_outline_candidates(objects, *, include_furniture_noise=False):
+    """Detect closed rectangular polylines sized like structural columns, filtering known furniture/sanitary layers while preserving mislayered structural columns."""
     native_centers = []
     for obj in objects or []:
         if obj.get('type') == 'TDbColumn':
@@ -237,6 +272,8 @@ def detect_column_outline_candidates(objects):
             continue
         layer = obj.get('layer', '')
         if layer.upper() in skip_layers:
+            continue
+        if not include_furniture_noise and (layer.upper()=='A-AC-SUPPORT' or _is_noise_component_layer(layer)):
             continue
         geom = obj.get('geometry') or {}
         closed = geom.get('closed') if 'closed' in geom else obj.get('closed')
@@ -286,6 +323,10 @@ def detect_wall_gap_door_candidates(objects):
         elif rx == 'TDbOpening':
             opening_centers.append(((x0 + x1) * 0.5, (y0 + y1) * 0.5))
         elif rx == 'AcDbBlockReference':
+            b_layer = str(obj.get('layer') or '')
+            b_name = str(obj.get('effectiveBlockName') or obj.get('blockName') or '')
+            if _is_noise_component_layer(b_layer) or any(tok in b_name.upper() for tok in _NOISE_DOOR_BLOCK_TOKENS):
+                continue
             span = max(x1 - x0, y1 - y0)
             if 450.0 <= span <= 2800.0:
                 blocks.append((obj, (x0 + x1) * 0.5, (y0 + y1) * 0.5, span))
@@ -528,6 +569,9 @@ def _collect_construction_depth_candidates(objects, room_candidates=None, openin
         wet_cls = classify_wet_or_drainage_room(name)
         if wet_cls and wet_cls != 'bath':
             buckets[cls_map[wet_cls]].append(entry)
+    from stair_clearance import candidates
+    buckets['stairSideRisks'] = candidates(
+        (dict(r, geometry=r.get('geometry') or {}) for r in objects if r.get('handle')), buckets['stairRooms'])
     buckets['plainLineStairRisk'] = bool(buckets['stairRooms']) and (rect_stair + multi_stair == 0)
     return buckets
 
@@ -558,7 +602,9 @@ def build_intake_report(source_sha, survey_data, opening_lists):
     blank_openings = [o for o in openings if not (o.get('code') or '').strip()]
     rect_count = type_counts.get('TDbRectStair', 0)
     multi_count = type_counts.get('TDbMultiStair', 0)
-    stair_total = max(len(survey_data.get('stairs', {})), rect_count + multi_count)
+    from daily_details import inventory
+    flight_candidates = inventory(objects)
+    stair_total = max(len(survey_data.get('stairs', {})), rect_count + multi_count + type_counts.get('TDbArcStair',0))
 
     layer0_info = detect_layer0_and_color_overrides(objects)
     furniture_blocks = detect_furniture_block_candidates(objects)
@@ -585,6 +631,8 @@ def build_intake_report(source_sha, survey_data, opening_lists):
         'openings': openings,
         'openingConflicts': conflict_info['conflicts'],
         'compositeOpeningAdjacencies': conflict_info['compositeAdjacencies'],
+        'lineStairCandidates':flight_candidates,
+        'interaction':'collect-with-delivery',
         'rectStairCount': rect_count,
         'multiStairCount': multi_count,
         'stairCount': stair_total,
@@ -603,13 +651,14 @@ def build_intake_report(source_sha, survey_data, opening_lists):
     }
 
     lines = [
-        '# 原图一次性体检与确认清单',
+        '# 原图体检与同版待核清单',
+        f'散线楼梯候选 {len(flight_candidates)} 处。自动读取并继续，不向委托人询问。',
         '',
         f'- **原图 SHA-256**: `{source_sha}`',
         f"- **墙体 (`TDbWall`)**: `{summary['wallCount']}` 段，原生 Z 高分布(mm)：`{summary['wallZHeightDistributionMM']}`",
         f"- **原生标高符号 (`TDbSymbElevation`)**: `{summary['elevationSymbolCount']}` 个"
-        + ('（原图缺失主体楼面标高符号，请集中确认各层完成面标高）' if summary['elevationSymbolCount'] == 0 else ''),
-        f"- **原生轴号 (`TDbAxisLabelSet`)**: `{summary['axisLabelSetCount']}` 个；**门窗 (`TDbOpening`)**: `{summary['openingCount']}` 樘（空编号 `{summary['blankOpeningCount']}` 樘）；**楼梯**: `{stair_total}` 部（矩形双跑 `{rect_count}` / 多跑 `{multi_count}`）",
+        + ('（原图缺失主体楼面标高符号，各层完成面标高列待核）' if summary['elevationSymbolCount'] == 0 else ''),
+        f"- **原生轴号 (`TDbAxisLabelSet`)**: `{summary['axisLabelSetCount']}` 个；**门窗 (`TDbOpening`)**: `{summary['openingCount']}` 樘（空编号 `{summary['blankOpeningCount']}` 樘）；**已有原生楼梯**: `{stair_total}` 处（矩形双跑 `{rect_count}` / 多跑 `{multi_count}` / 弧梯 `{type_counts.get('TDbArcStair',0)}`），另识别散线候选 `{len(flight_candidates)}` 处",
         f"- **非标残留初筛**: 0 层对象 `{summary['layer0Count']}` 个（其中 ACI 250 `{len(summary['layer0Override250Handles'])}` 个）、非 ByLayer 显式色 `{summary['colorOverrideCount']}` 个、疑似 0 层/家具块 `{len(furniture_blocks)}` 个、闭合柱轮廓 `{len(column_outlines)}` 个、墙缺口疑似二维门块 `{len(wall_gap_doors)}` 个",
         '',
         '## 一、门窗原编号与天正实际宽高核对',
@@ -620,7 +669,7 @@ def build_intake_report(source_sha, survey_data, opening_lists):
         lines.append('- 偏墙及定位轴需逐件核对。请确认相应墙的基线、偏厚方向及该轴承担的定位用途。源墙句柄 ' +
                      '、'.join(str(w['wallHandle']) for w in eccentric_walls) + '。')
     if conflict_info['conflicts']:
-        lines.append(f"共检出 **{len(conflict_info['conflicts'])} 樘**门窗编号与天正宽高不一致，请在生成前一次性确认改号策略：")
+        lines.append(f"共检出 **{len(conflict_info['conflicts'])} 樘**门窗编号与天正宽高不一致，核对编号依据并登记冲突：")
         lines.append('')
         lines.append('| 句柄 | 类别 | 原编号 | 编号含意 (mm) | 天正实测 (mm) | 建议新编号 |')
         lines.append('|---|---|---|---|---|---|')
@@ -634,24 +683,28 @@ def build_intake_report(source_sha, survey_data, opening_lists):
         lines.append('- 未发现门窗编号与天正实测宽高冲突。')
 
     if blank_openings:
-        lines.extend(['', '### 空白原编号门窗/墙洞明细（需集中确认编号）', ''])
+        lines.extend(['', '### 空白原编号门窗/墙洞明细（逐项核实编号）', ''])
         for bo in blank_openings:
             w_mm = int(round(bo['widthMM'])) if bo.get('widthMM') is not None else '?'
             h_mm = int(round(bo['heightMM'])) if bo.get('heightMM') is not None else '?'
             lines.append(f"- `{bo.get('handle')}` ({bo.get('kind') or '门窗/洞'}) [{bo.get('layer')}]: 实测 {w_mm}×{h_mm} mm，原编号为空")
 
+    lines.extend(['', '## 二、邻接组合门窗明细（请确认是否合樘标注及高差处理）', ''])
     if conflict_info['compositeAdjacencies']:
-        lines.extend(['', '## 二、邻接组合门窗明细（请确认是否合樘标注及高差处理）', ''])
         for comp in conflict_info['compositeAdjacencies']:
             lines.append(
                 f"- 句柄 `{'` + `'.join(comp['handles'])}`（{comp['kind']}，编号 `{comp['codes']}`，"
                 f"实测宽高 `{comp['sizesMM']}`，高差 `{comp['heightDiffMM']}` mm）"
             )
+    else:
+        lines.append('- 未检出邻接组合门窗。')
 
+    lines.extend(['', '## 三、图名、层高及关键文字提示', ''])
     if text_hints:
-        lines.extend(['', '## 三、图名、层高及关键文字提示', ''])
         for hint in text_hints[:25]:
             lines.append(f"- `{hint['handle']}` [{hint['layer']}]: {hint['text']}")
+    else:
+        lines.append('- 未检出额外图名或层高文字提示，请结合项目确认记录补齐各层层高。')
 
     if any((layer0_info['layer0Count'], furniture_blocks, column_outlines, wall_gap_doors)):
         lines.extend(['', '## 四、原图 0 层残留、家具块、非原生柱及疑似二维门块提醒', ''])
@@ -686,7 +739,7 @@ def build_intake_report(source_sha, survey_data, opening_lists):
             lines.append(f"- **原图既有空调机位/设备候选 ({len(ac_platforms)} 个)**: {plat_desc}")
         lines.append('- 请核首层入口朝向、各房间机型和避直吹约束。逐间比较既有机位、背墙和侧墙靠后实墙段，记录雨水管、装饰柱及洞口限制。同层机身外轮廓最小净距 300 mm；设备有更高要求时记录项目取值。客餐厅用 KD2，卧室、书房等采用 KD1 或 KD3。')
 
-    lines.extend(['', '## 六、施工图深度扩展规则一次确认清单（底栏/留洞/楼梯台阶/排水立管）', ''])
+    lines.extend(['', '## 六、施工图深度扩展规则核对清单（底栏/留洞/楼梯台阶/排水立管）', ''])
     undersized = [f for f in depth_candidates['sheetFrames'] if f['undersizedFor1To100A3']]
     if undersized:
         u_desc = ', '.join(f"`{f['handle']}`({int(round(f['widthMM']))}×{int(round(f['heightMM']))})" for f in undersized[:10])
@@ -705,8 +758,10 @@ def build_intake_report(source_sha, survey_data, opening_lists):
         lines.append(f"- **厨卫留洞 (`PD1~PD3`) 与模板原生符号**: 识别卫生间 `{b_cnt}` 间（`PD1` 排风）、厨房 `{k_cnt}` 间（`PD3` 油烟 + `PD2` 燃气热水器）、洗衣房 `{l_cnt}` 间；请一次确认明卫直排与暗卫接井道方案、是否设置燃气热水器 `PD2` 及具体位置，有模板 DWG 时优先采用模板 `TDbSymbComposing`/`TDbSymbMultiLeader`。")
     else:
         lines.append('- **厨卫留洞 (`PD1~PD3`) 与模板原生符号**: 请确认各层卫生间 `PD1`、油烟机 `PD3` 及是否设燃气热水器 `PD2` 与穿墙侧（优先采用模板原生标注对象）。')
-    for room in depth_candidates['bathrooms']:
-        lines.append(f"- {room['floor'] or '未分层'}层卫生间 {room['id']}，归属 {len(room['doors'])} 扇门；每个独立卫生间核一个房名和一个排风点。")
+    for room in sorted(depth_candidates['bathrooms'], key=lambda r: (str(r.get('floor') or 'ZZ'), str(r.get('id') or ''))):
+        fl_label = f"{room['floor']}层卫生间" if room.get('floor') else '未分层卫生间'
+        door_desc = '、'.join(room.get('doors') or ()) or '待核'
+        lines.append(f"- 【{fl_label}】{room['id']}（门句柄：{door_desc}，共 {len(room['doors'])} 扇门）：每个独立卫生间核一个房名和一个排风点（明卫直排或暗卫接井道）。")
     for issue in depth_candidates['bathroomTopologyIssues']:
         lines.append(f"- 卫生间围合待核　{issue.get('object', '')}　{issue.get('detail', '')}")
     plain_risk_note = ' **【风险提示：检出楼梯间但原图无天正楼梯对象，须先改为可编辑天正双跑楼梯】**' if depth_candidates['plainLineStairRisk'] else ''
@@ -716,429 +771,159 @@ def build_intake_report(source_sha, survey_data, opening_lists):
     else:
         lines.append('- **阳台、露台、SU 屋顶正投影与雨水立管 (`Y1~Yn`)**: 请确认各排水区坡度、有 SU 模型时的四类顶视正投影核对（主屋面/偏屋低屋面/栏顶/下层投影）、天沟与自由落水檐口位置，以及雨水立管连续顺号 `Y1~Yn`（未定项将写入待核 CSV 与核对单）。')
 
+    for risk in depth_candidates['stairSideRisks']:
+        lines.append(f"- 楼梯间 {risk['room']} 踏步带内有块 {', '.join(risk['affected']['objects'])}。核实设备、操作面、门扇及上层到达口，比较另一跑起步，写入 stairs[].clearanceReview。")
     return summary, '\n'.join(lines) + '\n'
 
-_EXTRA_LAYER_SPECS = [
-    {'name': 'Defpoints', 'aci': 8, 'weight': 0},
-    {'name': 'PUB_DIM', 'aci': 25, 'weight': 10},
-    {'name': 'DIM_ELEV', 'aci': 7, 'weight': 13},
-    {'name': 'DIM_SYMB', 'aci': 7, 'weight': 13},
-    {'name': 'PUB_TEXT', 'aci': 7, 'weight': 13},
-    {'name': '参考-原图框', 'aci': 8, 'weight': 0},
-    {'name': 'A-表格', 'aci': 50, 'weight': 13},
-    {'name': 'J-PM-厨卫', 'aci': 33, 'weight': 13},
-    {'name': 'J-空调机位', 'aci': 120, 'weight': 13},
-    {'name': 'A-屋面', 'aci': 4, 'weight': 25},
-    {'name': 'A-楼梯', 'aci': 2, 'weight': 18},
-    {'name': 'A-室外构件', 'aci': 7, 'weight': 18},
-    {'name': 'A-屋面分水线', 'aci': 7, 'weight': 18},
-    {'name': 'A-栏杆', 'aci': 7, 'weight': 18},
-]
+from plan_intake_drafts import (  # noqa: E402
+    _EXTRA_LAYER_SPECS,
+    _default_layer_specs,
+    _opening_kind,
+    _suggest_blank_code,
+    build_plan_draft,
+    build_review_basis_draft,
+    build_p0_draft,
+)
 
 
-def _default_layer_specs(skill_root=None):
-    root = Path(skill_root) if skill_root else Path(__file__).resolve().parents[1]
-    standard_path = root / 'assets/annotation-template/standard.json'
-    specs = []
-    seen = set()
-    if standard_path.is_file():
-        standard = read(standard_path)
-        for row in standard.get('layers', []):
-            name = row.get('name')
-            if not name or name in seen:
-                continue
-            lw = row.get('lineweightA3A4MM')
-            weight = int(round(float(lw) * 100)) if isinstance(lw, (int, float)) else 18
-            specs.append({'name': name, 'aci': int(row.get('aci', 7)), 'weight': weight})
-            seen.add(name)
-    for row in _EXTRA_LAYER_SPECS:
-        if row['name'] not in seen:
-            specs.append(dict(row))
-            seen.add(row['name'])
-    return specs
-
-
-def _opening_kind(raw_kind, layer=''):
-    txt = str(raw_kind or '')
-    if '门联窗' in txt or '组合' in txt:
-        return 'unknown'
-    if '洞' in txt or 'HOLE' in str(layer or '').upper():
-        return 'opening'
-    if '门' in txt:
-        return 'door'
-    if '窗' in txt:
-        return 'window'
-    return 'unknown'
-
-
-def _suggest_blank_code(kind, width_mm, height_mm, side='unknown', door_type=''):
-    if width_mm is None or height_mm is None:
-        return ''
-    w_r, h_r = int(round(width_mm)), int(round(height_mm))
-    if w_r <= 0 or h_r <= 0 or w_r % 100 != 0 or h_r % 100 != 0:
-        return ''
-    prefix = expected_prefix(kind, side, door_type)
-    if not prefix:
-        return ''
-    return f'{prefix}{w_r // 100:02d}{h_r // 100:02d}'
-
-
-def build_plan_draft(source_sha, survey_data, summary, skill_root=None):
-    """Build a ready-to-fill SourcePlan `plan-draft.json` skeleton from intake survey output."""
-    objects = survey_data.get('objects', [])
-    obj_by_handle = {str(o.get('handle', '')).upper(): o for o in objects if o.get('handle')}
-    conflicts = {str(c.get('handle', '')).upper(): c for c in summary.get('openingConflicts', []) if c.get('handle')}
-
-    walls_by_z = {}
-    room_candidates = []
-    column_handles = []
-    stair_candidates = []
-    for obj in objects:
-        rx = obj.get('type', '')
-        h = str(obj.get('handle', '')).upper()
-        if rx == 'TDbWall':
-            b = obj.get('bounds') or []
-            z_mm = round(abs(b[1][2] - b[0][2]), 1) if len(b) == 2 and len(b[0]) >= 3 and len(b[1]) >= 3 else 0.0
-            walls_by_z.setdefault(z_mm, []).append(h)
-        elif rx in ('TDbText', 'AcDbText', 'AcDbMText') or (rx == 'AcDbBlockReference' and obj.get('isDynamicBlock')):
-            geom = obj.get('geometry') or {}
-            text = _dynamic_room_text(obj) if rx == 'AcDbBlockReference' else ''.join(_text_leaves(geom)).strip()
-            if re.search(r'(?:卫生间|[主公客]卫|洗手间).*(?:门高|门宽|门高度|门宽度|做法|详见|[：:])', text or ''):
-                continue
-            if text:
-                bounds = obj.get('bounds')
-                center = None
-                if isinstance(bounds, list) and len(bounds) == 2 and len(bounds[0]) >= 2 and len(bounds[1]) >= 2:
-                    center = [
-                        round((bounds[0][0] + bounds[1][0]) * 0.5, 3),
-                        round((bounds[0][1] + bounds[1][1]) * 0.5, 3),
-                    ]
-                entry = {
-                    'handle': h,
-                    'type': rx,
-                    'layer': obj.get('layer', ''),
-                    'text': text,
-                    'center': center,
-                }
-                if rx == 'AcDbBlockReference':
-                    entry['isDynamicBlock'] = True
-                room_candidates.append(entry)
-        elif rx == 'TDbColumn':
-            column_handles.append(h)
-        elif rx in ('TDbRectStair', 'TDbMultiStair'):
-            stair_candidates.append({
-                'handle': h,
-                'type': rx,
-                'layer': obj.get('layer', ''),
-                'bounds': obj.get('bounds'),
-                'formFields': (survey_data.get('stairs') or {}).get(h, {}),
-            })
-
-    wall_groups = [
-        {'height': z_mm, 'handles': handles}
-        for z_mm, handles in sorted(walls_by_z.items())
-    ]
-
-    topology = (summary.get('constructionDepthCandidates') or {}).get('openingSideInventory')
-    if topology is None:
-        topology = opening_inventory(objects)
-    captions = []
-    for row in summary.get('openings', []):
-        h = str(row.get('handle') or '').upper()
-        if not h:
-            continue
-        kind = _opening_kind(row.get('kind'), row.get('layer', ''))
-        src_code = (row.get('code') or '').strip()
-        conflict = conflicts.get(h)
-        suggested = ''
-        needs_confirm = False
-        info = topology.get(h, {})
-        side = info.get('side', 'unknown')
-        door_type = info.get('doorType', '')
-        if conflict:
-            cand = str(conflict.get('suggestedCode') or '')
-            if cand and not cand.startswith('需人工确认'):
-                suggested = cand
-            else:
-                suggested = src_code
-                needs_confirm = True
-        elif not src_code:
-            suggested = _suggest_blank_code(kind, row.get('widthMM'), row.get('heightMM'), side, door_type)
-            if not suggested:
-                needs_confirm = True
-        else:
-            suggested = src_code
-
-        prefix = expected_prefix(kind, side, door_type)
-        if not prefix:
-            needs_confirm = True
-        elif suggested:
-            match = _CODE_RE.fullmatch(suggested)
-            if match and match.group(1).upper() != prefix:
-                suggested = prefix + ''.join(match.groups()[1:])
-        src_obj = obj_by_handle.get(h, {})
-        grips = src_obj.get('grips') or []
-        endpoints = [grips[1][:2], grips[2][:2]] if len(grips) >= 3 else None
-        cap = {
-            'handle': h,
-            'number': suggested,
-            'kind': kind,
-            'side': 1,
-            'edgeClearanceMM': 120,
-            'newNumber': (not src_code) or bool(conflict) or suggested != src_code,
-            'sourceNumber': src_code,
-            'modelHeight': 250,
-        }
-        if endpoints is not None:
-            cap['endpoints'] = endpoints
-        if needs_confirm:
-            cap['needsConfirmation'] = True
-        captions.append(cap)
-
-    return {
-        'contract': 'plan.source-plan-draft.v1',
-        'project': '',
-        'sourceSHA256': source_sha,
-        'autoShortDimensionAvoidance': True,
-        'shortDimensionThresholdMM': 600.0,
-        'layerSpecs': _default_layer_specs(skill_root),
-        'donors': {'1': '359', '4': '375', '5': '8C0', '8': '364', '12': '357'},
-        'walls': wall_groups,
-        'excludedWalls': [],
-        'verifyAllWalls': False,
-        'layers': [],
-        'retire': [],
-        'captions': captions,
-        'rooms': [],
-        'axes': [],
-        'dimensions': [],
-        'lines': [],
-        'architecturalLines': [],
-        'arrows': [],
-        'frames': [],
-        'texts': [],
-        'datums': [],
-        'stairJobs': [],
-        'multiFlights': [],
-        'columnReplacements': [],
-        'panels': [],
-        'pageDetails': [],
-        '_draftHints': {
-            'wallHandlesByZHeight': {str(k): v for k, v in sorted(walls_by_z.items())},
-            'roomCandidates': room_candidates,
-            'columnHandles': column_handles,
-            'stairCandidates': stair_candidates,
-            'layer0AndColorOverrides': summary.get('layer0AndColorOverrides', {}),
-            'furnitureBlockCandidates': summary.get('furnitureBlockCandidates', []),
-            'columnOutlineCandidates': summary.get('columnOutlineCandidates', []),
-            'wallGapDoorCandidates': summary.get('wallGapDoorCandidates', []),
-            'acPlatformCandidates': summary.get('indoorACPlatformCandidates', []),
-        },
-    }
-
-
-def build_review_basis_draft(source_sha, survey_data, summary, plan_draft):
-    """Build a ready-to-fill `review-basis-draft.json` skeleton matching `plan-draft.json`."""
-    obj_by_handle = {str(o.get('handle', '')).upper(): o for o in survey_data.get('objects', []) if o.get('handle')}
-    columns = []
-    for h in (plan_draft.get('_draftHints') or {}).get('columnHandles', []):
-        col = obj_by_handle.get(h, {})
-        geom = col.get('geometry') or {}
-        verts = geom.get('vertices') or col.get('vertices') or []
-        if len(verts) >= 3:
-            pts2d = [v[:2] for v in verts]
-            center = [
-                round(sum(p[0] for p in pts2d) / len(pts2d), 3),
-                round(sum(p[1] for p in pts2d) / len(pts2d), 3),
-            ]
-            columns.append({'view': '', 'handle': h, 'center': center, 'vertices': pts2d})
-    captions = []
-    for cap in plan_draft.get('captions', []):
-        entry = {
-            'view': '',
-            'handle': cap['handle'],
-            'number': cap['number'],
-            'kind': cap['kind'],
-            'side': cap['side'],
-            'edgeClearanceMM': 120,
-            'modelHeight': cap.get('modelHeight', 250),
-        }
-        if 'endpoints' in cap:
-            entry['endpoints'] = cap['endpoints']
-        captions.append(entry)
-    depth_candidates = (summary or {}).get('constructionDepthCandidates') or {}
-    entry_door_fmd = [
-        {
-            'handle': d['handle'],
-            'expectedCode': '',
-            'currentCode': d.get('code') or '',
-            'widthMM': d.get('widthMM'),
-            'heightMM': d.get('heightMM'),
-            'location': '入户门候选',
-        }
-        for d in (depth_candidates.get('entryDoorFMDCandidates') or ())
-        if d.get('handle')
-    ]
-    ac_rooms = []
-    for item in _collect_ac_required_rooms(
-        survey_data.get('objects', []),
-        room_candidates=plan_draft.get('_draftHints', {}).get('roomCandidates', []),
-    ):
-        ac_rooms.append(
-            dict(
-                rooms=[dict(name=item['name'], handle=item['handle'], point=item['center'], floor=None)],
-                target=item['center'],
-                kind='柜' if item.get('recommendedKD') == 'KD2' else '挂',
-                recommendedKD=item.get('recommendedKD'),
-                noBlow=[],
-                candidates=[],
-            )
-        )
-    default_holes = {
-        'KD1': {'kind': '挂', 'diameterMM': 80, 'heightMM': 2600, 'wallEdgeOffsetMM': 200},
-        'KD2': {'kind': '柜', 'diameterMM': 120, 'heightMM': 200, 'wallEdgeOffsetMM': 200},
-        'KD3': {'kind': '挂', 'diameterMM': 80, 'topBelowSlabMM': 100, 'wallEdgeOffsetMM': 200},
-    }
-    depth_draft = {
-        'contract': 'plan.construction-depth.v1',
-        'constructionTemplateDwg': '平面标注.dwg',
-        'floorOrigins': {},
-        'templateClones': [],
-        'acSymbols': [],
-        'requireTemplateNativeSymbols': True,
-        'requireNativeStepSymbols': True,
-        'requireSection2Layers': True,
-        'requireNativeStair': True,
-        'minClearanceMM': 1.0,
-        'bottomStrip': {
-            'required': True,
-            'singleSourceOnly': False,
-            'requireModelVisibility': True,
-            'requireModelTitleblock': True,
-            'requirePerSheetModelVisibility': True,
-            'requireSeparateFromTitleblock': True,
-            'orientation': 'horizontal',
-            'donorHandle': '1648',
-            'verticalDonorHandle': '17E3',
-            'verticalPaperBox': [18.0, 7.6, 80.0, 412.0],
-            'gridLayer': 'A-表格',
-            'gridACI': 50,
-            'requiredSections': ['平面图例', '房间楼面标高表', '图纸说明'],
-            'doorJambText': None,
-            'exteriorWallThicknessText': None,
-            'requireLegendCodes': ['KD1', 'KD2', 'PD1', 'PD2', 'PD3'],
-        },
-        'titleAndArea': {
-            'requireTitleblockMatch': True,
-            'sheets': [],
-        },
-        'entryDoorFMD': entry_door_fmd,
-        'topFloorStairToRoof': None,
-        'kitchenBathHoles': [],
-        'waterHeaters': [],
-        'stairs': [],
-        'outdoorSteps': [],
-        'drainageZones': [],
-        'rainwaterPipes': [],
-        'roofSuOverlay': {
-            'hasSuModel': None,
-            'checkedCategories': [],
-            'notApplicable': [],
-        },
-        'pendingItems': [],
-        'paperCollisionCheck': True,
-    }
-    return {
-        'contract': 'plan.review-basis-draft.v1',
-        **({'indoorAC': dict(systems=ac_rooms, slots={}, holes=default_holes, frontNormal=None,
-                             entranceEvidence='', kdTextHeight=None, outdoorClearanceMM=300,
-                             porchForbiddenZones=[],
-                             porchReviewRequired=bool(depth_candidates.get('entranceAreas')),
-                             furnitureReviewRequired=bool(depth_candidates.get('furnitureBlockCount')))} if ac_rooms else {}),
-        'constructionDepth': depth_draft,
-        'sourceSHA256': source_sha,
-        'openingTextHeightMM': 2.5,
-        'requireZeroLayerAccounting': True,
-        'allowedLayer0Handles': [],
-        'allowedColumnNonNativeHandles': [],
-        'layouts': [],
-        'layers': [],
-        'dimensions': [],
-        'axes': [],
-        'captions': captions,
-        'columns': columns,
-        'roofs': [],
-        'wallHeights': {
-            'floors': [],
-            'excludedWalls': [],
-        },
-        'notes': [],
-    }
-
-
-def build_p0_draft(source_sha, survey_data, summary):
-    from p0_holes import _floor
-    from p1_kitchens import kitchen_clue
-    objects = survey_data['objects']
-    depth = summary['constructionDepthCandidates']
-    clues = []
-    for row in objects:
-        clue = kitchen_clue(row)
-        if clue:
-            kind, point = clue
-            clues.append(dict(handle=row['handle'], floor=_floor(row), kind=kind, point=point))
-    floors = sorted({_floor(row) or '未标层模型区' for row in objects if row.get('type') == 'TDbWall'})
-    unresolved = {
-        'openings': {'question':'核对门窗用途、外门类别与逐樘来源。',
-                     'handles':[r['handle'] for r in objects if r.get('type') in ('TDbOpening','TDbCornerWin')]},
-        'holeRegions': {'question':'逐层确认厨房与卫生间边界、用途、孔型和数量；无厨房或无湿区须有来源。',
-                        'floors':floors, 'kitchenClues':clues},
-        'datums': {'question':'核实标高测点、楼层及来源。',
-                   'handles':[r['handle'] for r in objects if r.get('type')=='TDbSymbElevation']},
-        'offsetWallAxes': {'question':'逐墙核定偏心、轴位及控制依据。', 'wallHints':summary['offsetWallHints']},
-        'bathroomExhaust': {'question':'逐室核定可用外窗、暗卫或实墙排放。',
-                           'rooms':[dict(id=r['id'],floor=r.get('floor'),doors=r.get('doors',[]))
-                                    for r in depth['bathrooms']]},
-    }
-    return dict(draft=True, sourceSHA256=source_sha, openings={'doors':{}}, holeRegions=[],
-                datums=[], offsetWallAxes=[], bathroomExhaust=[], pendingDecisions=[], toConfirm=unresolved)
-
-
-def run_intake(source, output_dir, workspace=None):
+def run_intake(
+    source,
+    output_dir,
+    workspace=None,
+    *,
+    inputs_manifest=None,
+    job_manifest=None,
+    extra_inputs=None,
+    review_records=None,
+    unread_scope=None,
+    run_id=None,
+    _session=None,
+):
+    from plan_intake_binding import (
+        acquire_intake_output_dir,
+        build_unified_confirmation_checklist,
+        build_website_confirmation_summary,
+        freeze_and_reconcile_round_inputs,
+        freeze_primary_source_snapshot,
+        normalize_inputs_manifest,
+        render_unified_confirmation_markdown,
+        verify_survey_receipt,
+        write_intake_run_receipt,
+    )
+    from plan_review_equivalence import TimingTracker
     from source_plan_host import SourcePlanSession
 
     source = Path(source).resolve(strict=True)
     output_dir = Path(output_dir).resolve()
-    output_dir.mkdir(parents=True, exist_ok=True)
+    manifest_file = Path(inputs_manifest).resolve() if isinstance(inputs_manifest, (str, Path)) else None
+    manifest = normalize_inputs_manifest(
+        inputs_manifest=inputs_manifest,
+        job_manifest=job_manifest,
+        extra_inputs=extra_inputs,
+        review_records=review_records,
+        unread_scope=unread_scope,
+        run_id=run_id,
+    )
+    expected_digests = manifest.get('expectedInputDigests') or {}
+    expected_source_tag = expected_digests.get('sourceDwg')
+
     skill = Path(__file__).resolve().parents[1]
     ws = Path(workspace).resolve() if workspace else skill
 
-    step_out = output_dir / ('survey-' + uuid.uuid4().hex[:8])
-    handles_txt = output_dir / 'survey-handles.txt'
-    handles_txt.write_text('*\n', encoding='utf-8')
-    try:
-        with SourcePlanSession(ws) as cad:
-            cad.execute('survey', source, step_out, extra=[handles_txt])
-    finally:
-        handles_txt.unlink(missing_ok=True)
+    eff_run_id = str(manifest.get('runId') or run_id or uuid.uuid4().hex[:8]).strip() or uuid.uuid4().hex[:8]
+    reservation_token = manifest.get('reservationToken')
+    timer = TimingTracker()
+    timing_path = output_dir / 'timing-breakdown.json'
+    step_out = output_dir / ('survey-' + eff_run_id)
 
-    survey_data = read(step_out / 'survey.json')
-    opening_lists = [p.read_text('utf-8-sig', errors='ignore') for p in sorted(step_out.glob('list-*.txt'))]
-    source_sha = digest(source)
-    summary, markdown = build_intake_report(source_sha, survey_data, opening_lists)
-    summary['surveyDirectory'] = str(step_out)
-    plan_draft = build_plan_draft(source_sha, survey_data, summary, skill_root=skill)
-    basis_draft = build_review_basis_draft(source_sha, survey_data, summary, plan_draft)
-    basis_draft['sourceSurvey'] = str((step_out / 'survey.json').resolve())
-    p0_draft = build_p0_draft(source_sha, survey_data, summary)
-    write_new(output_dir / 'p0-evidence-draft.json', p0_draft)
-    markdown += '\n## P0 独立依据草稿\n\n逐项核实 p0-evidence-draft.json 的原图句柄与楼层，' \
-        '定案后另存正式依据并登记路径、SHA-256。\n\n'
-    markdown += '\n'.join('- ' + item['question'] for item in p0_draft['toConfirm'].values()) + '\n'
-    write_new(output_dir / 'intake-summary.json', summary)
-    write_new(output_dir / 'plan-draft.json', plan_draft)
-    write_new(output_dir / 'review-basis-draft.json', basis_draft)
-    (output_dir / 'intake-confirmation.md').write_text(markdown, encoding='utf-8')
+    with acquire_intake_output_dir(output_dir, run_id=eff_run_id, reservation_token=reservation_token):
+        handles_txt = output_dir / f'survey-handles-{eff_run_id}.txt'
+        try:
+            with timer.phase('freeze_primary_snapshot'):
+                primary_snap, frozen_source_sha, frozen_source_size = freeze_primary_source_snapshot(
+                    source,
+                    output_dir,
+                    expected_source_tag=expected_source_tag,
+                )
+
+            handles_txt.write_text('*\n', encoding='utf-8')
+            try:
+                with timer.phase('cad_survey'):
+                    from contextlib import nullcontext
+                    with (SourcePlanSession(ws) if _session is None else nullcontext(_session)) as cad:
+                        cad.execute('survey', primary_snap, step_out, extra=[handles_txt])
+            finally:
+                handles_txt.unlink(missing_ok=True)
+
+            with timer.phase('verify_receipt_and_snapshots'):
+                source_sha, _survey_receipt, survey_receipt_path = verify_survey_receipt(
+                    primary_snap,
+                    step_out,
+                    expected_source_sha=frozen_source_sha,
+                )
+                round_binding = freeze_and_reconcile_round_inputs(
+                    source,
+                    source_sha,
+                    primary_snap,
+                    frozen_source_size,
+                    step_out,
+                    output_dir,
+                    manifest,
+                )
+
+            with timer.phase('build_intake_report'):
+                survey_data = read(step_out / 'survey.json')
+                opening_lists = [p.read_text('utf-8-sig', errors='ignore') for p in sorted(step_out.glob('list-*.txt'))]
+                summary, _legacy_md = build_intake_report(source_sha, survey_data, opening_lists)
+                from p0_lineage import register
+                try:
+                    identity = register(primary_snap, step_out / 'survey.json')
+                except (KeyError, ValueError, TypeError) as error:
+                    # Some legacy surveys lack object identifiers. Never certify them as A1.
+                    summary['sourceAccountingUnavailable'] = str(error)
+                else:
+                    write_new(output_dir / 'root-source.json', identity)
+                    summary.update(identity)
+                from p0_drainage import candidates
+                summary['sourceDrainageCandidates']=candidates(r for r in survey_data.get('objects',[]) if r.get('handle') and r.get('type'))
+                summary['surveyDirectory'] = str(step_out)
+                summary['runId'] = eff_run_id
+                summary.update(round_binding)
+
+            with timer.phase('build_drafts'):
+                plan_draft = build_plan_draft(source_sha, survey_data, summary, skill_root=skill)
+                basis_draft = build_review_basis_draft(source_sha, survey_data, summary, plan_draft)
+                basis_draft['sourceSurvey'] = str((step_out / 'survey.json').resolve())
+                p0_draft = build_p0_draft(source_sha, survey_data, summary)
+                checklist = build_unified_confirmation_checklist(survey_data, summary, p0_draft, round_binding)
+                website_summary = build_website_confirmation_summary(checklist, round_binding)
+                summary['confirmationChecklist'] = checklist
+                summary['websiteConfirmationSummary'] = website_summary
+                markdown = render_unified_confirmation_markdown(summary, checklist, round_binding, website_summary, p0_draft)
+                markdown+='\n## 根图与排水清单\n\n原图 SHA-256 为 '+source_sha+'。决策中逐区登记采用、合并或排除及其依据。\n'
+                for area in summary['sourceDrainageCandidates']:
+                    markdown+='- '+area['handle']+' '+area['label']+'\n'
+                summary['timingBreakdown'] = str(timing_path)
+
+                write_new(output_dir / 'p0-evidence-draft.json', p0_draft)
+                write_new(output_dir / 'intake-summary.json', summary)
+                write_new(output_dir / 'plan-draft.json', plan_draft)
+                write_new(output_dir / 'review-basis-draft.json', basis_draft)
+                (output_dir / 'intake-confirmation.md').write_text(markdown, encoding='utf-8')
+        finally:
+            timer.write(timing_path)
+
+        receipt_path, _run_receipt = write_intake_run_receipt(
+            output_dir,
+            run_id=eff_run_id,
+            source=source,
+            source_sha=source_sha,
+            step_out=step_out,
+            survey_receipt_path=survey_receipt_path,
+            round_binding=round_binding,
+            inputs_manifest_path=manifest_file,
+        )
+        summary['runReceipt'] = str(receipt_path)
     return summary
 
 
@@ -1147,9 +932,36 @@ def main(argv=None):
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--workspace-root', type=Path)
+    parser.add_argument('--inputs-manifest', type=Path)
+    parser.add_argument('--job-manifest', type=Path)
+    parser.add_argument('--extra-input', dest='extra_inputs', action='append', default=[])
+    parser.add_argument('--unread-scope', dest='unread_scope', action='append', default=[])
+    parser.add_argument('--cli-overlay', type=Path)
+    parser.add_argument('--run-id')
     args = parser.parse_args(argv)
-    summary = run_intake(args.source, args.output_dir, args.workspace_root)
+    extra_inputs = list(args.extra_inputs or [])
+    unread_scope = list(args.unread_scope or [])
+    if args.cli_overlay:
+        overlay = read(args.cli_overlay)
+        if not isinstance(overlay, dict):
+            raise ValueError('cli-overlay 须为 JSON 对象')
+        if overlay.get('extraInputs'):
+            extra_inputs.extend(overlay['extraInputs'])
+        if overlay.get('unreadScope'):
+            unread_scope.extend(overlay['unreadScope'])
+    summary = run_intake(
+        args.source,
+        args.output_dir,
+        args.workspace_root,
+        inputs_manifest=args.inputs_manifest,
+        job_manifest=args.job_manifest,
+        extra_inputs=extra_inputs or None,
+        unread_scope=unread_scope or None,
+        run_id=args.run_id,
+    )
     out_dir = args.output_dir.resolve()
+    ws_sum = summary.get('websiteConfirmationSummary') or {}
+    cl = summary.get('confirmationChecklist') or {}
     print(json.dumps({
         'sourceSHA256': summary['sourceSHA256'],
         'wallCount': summary['wallCount'],
@@ -1159,11 +971,17 @@ def main(argv=None):
         'compositeAdjacencyCount': len(summary['compositeOpeningAdjacencies']),
         'elevationSymbolCount': summary['elevationSymbolCount'],
         'stairCount': summary['stairCount'],
+        'roundInputCoverageStatus': summary.get('roundInputCoverageStatus'),
+        'roundInputCoverageComplete': summary.get('roundInputCoverageComplete'),
+        'confirmationChecklistCount': cl.get('totalItems'),
+        'websiteSummaryFitsChannelLimit': ws_sum.get('fitsWithinChannelLimit'),
+        'runReceiptJson': str(out_dir / 'intake-run-receipt.json'),
         'summaryJson': str(out_dir / 'intake-summary.json'),
         'confirmationMd': str(out_dir / 'intake-confirmation.md'),
         'planDraftJson': str(out_dir / 'plan-draft.json'),
         'reviewBasisDraftJson': str(out_dir / 'review-basis-draft.json'),
         'p0EvidenceDraftJson': str(out_dir / 'p0-evidence-draft.json'),
+        'timingBreakdownJson': str(out_dir / 'timing-breakdown.json'),
     }, ensure_ascii=False))
 
 

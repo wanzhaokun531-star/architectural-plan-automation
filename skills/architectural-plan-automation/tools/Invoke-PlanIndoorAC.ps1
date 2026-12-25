@@ -29,7 +29,7 @@ try {
     $env:PLAN_DRAW_RELEASE_LOCK = $lock
     $env:PLAN_DRAW_RELEASE_SHA = (Get-PlanFileSha256 $lock)
     $workRun = Join-Path $dir.FullName ('ac-apply-' + [guid]::NewGuid().ToString('N'))
-    & $py -B -X utf8 (Join-Path $skill 'native/indoor_ac.py') apply $Basis --drawing $Drawing --work $workRun --output $Output
+    & $py -B -X utf8 (Join-Path $skill 'native/indoor_ac.py') apply $Basis --drawing $Drawing --work $workRun --output $Output --workspace $WorkspaceRoot
     $rc = $LASTEXITCODE
     & $py -B -X utf8 $identity verify --root $skill --lock $lock
     if ($LASTEXITCODE -ne 0) { throw '空调专项修订终核版本不匹配' }

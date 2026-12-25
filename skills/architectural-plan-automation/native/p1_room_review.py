@@ -8,7 +8,7 @@ from shapely.ops import polygonize
 
 from p0_holes import (LAYER, PAIR_TOLERANCE_MM, TEXT_TYPES,
                       _box, _floor, _installed_symbols, _pending_basis, _xy)
-from p0_openings import _kind as opening_kind, _linework, _positive_source
+from p0_openings import _kind as opening_kind, _linework, _positive_source, opening_spans
 
 
 def _issue(code, obj, detail, **evidence):
@@ -48,7 +48,8 @@ def _text(row):
     value = ''.join(unicodedata.normalize('NFKC', words).split())
     box = _box(row)
     position = tuple((a+b)/2 for a,b in zip(*box)) if box else _xy(row.get('textInsertion'))
-    return value, position
+    from p0_holes import mtext_anchor
+    return value, mtext_anchor(row,box,value) or position
 
 
 def _owners(point, floor, rooms, shapes, tol=0.0):
@@ -81,24 +82,23 @@ def _decision_map(rooms, evidence, issues):
 
 def _opening_span(row, wall):
     """Return the jamb span and its projection onto the finite, possibly eccentric wall."""
-    jambs = (row.get('grips') or [])[1:3]
     host = _wall_line(wall)
-    if (row.get('type') not in ('TDbOpening','TDbCornerWin') or len(jambs)!=2 or
-            not all(_xy(p) for p in jambs) or host is None):
+    if host is None:
         return None
-    a,b = (_xy(p) for p in jambs)
-    opening = LineString([a,b])
-    projected = LineString([host.interpolate(host.project(Point(p))).coords[0] for p in (a,b)])
     origin, end = host.coords
     nx,ny = (origin[1]-end[1])/host.length, (end[0]-origin[0])/host.length
-    shifts = [nx*(x-origin[0])+ny*(y-origin[1]) for x,y in (a,b)]
     left, right = wall.get('wallLeft',0), wall.get('wallRight',0)
-    if (not all(isinstance(v,(int,float)) and math.isfinite(v) for v in (left,right))
-            or min(shifts)<-right-PAIR_TOLERANCE_MM or max(shifts)>left+PAIR_TOLERANCE_MM
-            or max(shifts)-min(shifts)>PAIR_TOLERANCE_MM
-            or opening.length<=PAIR_TOLERANCE_MM or abs(opening.length-projected.length)>PAIR_TOLERANCE_MM):
+    if not all(isinstance(v,(int,float)) and math.isfinite(v) for v in (left,right)):
         return None
-    return opening, projected
+    matches = []
+    for opening in opening_spans(row):
+        projected = LineString([host.interpolate(host.project(Point(p))).coords[0] for p in opening.coords])
+        shifts = [nx*(x-origin[0])+ny*(y-origin[1]) for x,y in opening.coords]
+        if (min(shifts) >= -right-PAIR_TOLERANCE_MM and max(shifts) <= left+PAIR_TOLERANCE_MM
+                and max(shifts)-min(shifts) <= PAIR_TOLERANCE_MM and opening.length > PAIR_TOLERANCE_MM
+                and abs(opening.length-projected.length) <= PAIR_TOLERANCE_MM):
+            matches.append((opening, projected))
+    return matches[0] if len(matches) == 1 else None
 
 
 def _window_position(window, model, shape, floor):
@@ -113,11 +113,36 @@ def _window_position(window, model, shape, floor):
     opening, projected = span
     grip = _xy(row['grips'][0])
     middle = opening.interpolate(0.5, normalized=True)
-    if not grip or middle.distance(Point(grip))>PAIR_TOLERANCE_MM:
+    if row['type'] != 'TDbCornerWin' and (not grip or middle.distance(Point(grip))>PAIR_TOLERANCE_MM):
         return None
     if not shape.boundary.buffer(PAIR_TOLERANCE_MM).covers(projected):
         return None
     return list(middle.coords[0])
+
+
+def trial_host(room, observed, model):
+    # Rebuild the finite solid span from the independent source topology.
+    # This is evidence for positioning only, never an adopted outlet.
+    if len(observed)!=1 or any(w.get('usable') for w in room['windows']):
+        return None
+    point=Point(observed[0]['point'])
+    hosts=[]
+    for s in room.get('exteriorWalls',()):
+        line=LineString(s['segment'])
+        wall=model.get(s['handle'])
+        axis=_wall_line(wall)
+        if (axis is None or not _same_floor(_floor(wall),room.get('floor'))
+                or line.distance(point)>.5 or not axis.buffer(.5).covers(line)
+                or min(point.distance(Point(end)) for end in line.coords)<=150):
+            continue
+        for row in model.values():
+            if row.get('type') in ('TDbOpening','TDbCornerWin') and _same_floor(_floor(row),room.get('floor')):
+                span=_opening_span(row,wall)
+                if span and span[1].distance(point)<=60+PAIR_TOLERANCE_MM:
+                    break
+        else:
+            hosts.append(s['handle'])
+    return hosts[0] if len(hosts)==1 else None
 
 
 def _placements(room, adopted, model, shape, issues):
@@ -137,6 +162,15 @@ def _placements(room, adopted, model, shape, issues):
         host_row = model.get(wall, {})
         if not _same_floor(_floor(host_row), room.get('floor')):
             issues.append(_issue('vent-adoption',rid,'采用的原墙在成图中属于另一楼层。',wall=wall))
+            return []
+        if mode == 'window-center':
+            window_handle = str(item.get('windowHandle') or '').upper()
+            windows = [w for w in room['windows'] if w['usable'] and w['wall']==wall and w['handle']==window_handle]
+            point = _window_position(windows[0], model, shape, room.get('floor')) if len(windows)==1 else None
+            if point:
+                return [dict(mode=mode,window=window_handle,wall=wall,point=point,basis=basis,reference=reference,
+                             confirmedOpeningSide='exterior')]
+            issues.append(_issue('vent-adoption',rid,'采用的整窗中心未能在本室完整外窗和原位宿主墙上核回。',wall=wall))
             return []
         if mode=='partial-window':
             windows=[w for w in room['windows'] if not w['usable'] and w['wall']==wall
@@ -158,6 +192,11 @@ def _placements(room, adopted, model, shape, issues):
             point=_xy(item.get('point'))
             host=_wall_line(model.get(wall))
             solid=[LineString(s['segment']) for s in room['exteriorWalls'] if s['handle']==wall]
+            if item.get('location')=='segment-midpoint':
+                point=None
+                if (host is not None and len(solid)==1 and solid[0].length>120 and
+                        host.buffer(PAIR_TOLERANCE_MM).covers(solid[0])):
+                    point=list(solid[0].interpolate(.5,normalized=True).coords[0])
             if (not point or host is None or host.distance(Point(point))>PAIR_TOLERANCE_MM
                     or not any(segment.distance(Point(point))<=PAIR_TOLERANCE_MM for segment in solid)):
                 issues.append(_issue('vent-adoption',rid,'指定孔中心不在本室原图实际外墙实墙段或成图宿主墙上。',wall=wall))
@@ -166,7 +205,7 @@ def _placements(room, adopted, model, shape, issues):
                 if row.get('type') not in ('TDbOpening','TDbCornerWin') or not _same_floor(_floor(row), room.get('floor')):
                     continue
                 span=_opening_span(row,model.get(wall))
-                if span and span[1].distance(Point(point))<=PAIR_TOLERANCE_MM:
+                if span and span[1].distance(Point(point))<=60+PAIR_TOLERANCE_MM:
                     issues.append(_issue('vent-adoption',rid,'采用的实墙孔与成图实际洞口重叠。',wall=wall,opening=row['handle']))
                     return []
             return [dict(mode=mode,wall=wall,point=list(point),basis=basis,reference=reference)]
@@ -177,9 +216,18 @@ def _placements(room, adopted, model, shape, issues):
         if w['usable']:
             point=_window_position(w,model,shape,room.get('floor'))
             if point:
-                options.append(dict(mode='window-center',window=w['handle'],wall=w['wall'],point=point))
+                target = dict(mode='window-center',window=w['handle'],wall=w['wall'],point=point)
+                if w.get('confirmedOpeningSide') == 'exterior':
+                    target['confirmedOpeningSide'] = 'exterior'
+                options.append(target)
     if not options:
-        issues.append(_issue('pd1-host-unresolved',rid,'该室缺可独立核实的本室外窗中心或已确认的特殊排气位置。'))
+        interior = '、'.join(w['handle'] for w in room.get('interiorWindows',()))
+        note = '已登记内窗 '+interior+' 不能按外窗直排，排风去向待核。' if interior else ''
+        partial=[w['handle'] for w in room.get('windows',[]) if not w.get('usable')]
+        if partial:note+='本室仅占部分窗段或窗中心不可用 '+ '、'.join(partial)+'，不得以试排替代采用。'
+        elif not room.get('windows'):note+='本室未检出可用外窗。'
+        issues.append(_issue('pd1-host-unresolved',rid,note+'该室缺可独立核实的本室外窗中心或已确认的特殊排气位置。',
+                             floor=room.get('floor'),exteriorWalls=room.get('exteriorWalls',[])))
     return options
 
 
@@ -208,7 +256,9 @@ def _check_partitions(rooms, shapes, originals, model, issues):
                                          room=room['id']))
 
         vicinity = shape.buffer(0.2)
+        merged_parts = set(room.get('mergedPartitions') or ())
         local = [_survey_wall(row) for row, level in walls if _same_floor(level, floor)
+                 and str(row.get('handle') or '').upper() not in merged_parts
                  and (line := _wall_line(row)) is not None and line.intersects(vicinity)]
         network = _linework(local)
         interior = shape.buffer(-PAIR_TOLERANCE_MM)
@@ -222,9 +272,10 @@ def _check_partitions(rooms, shapes, originals, model, issues):
             if row.get('type') in ('TDbOpening','TDbCornerWin') and _same_floor(_floor(row),floor):
                 # For partition continuity the precise door/window subtype is
                 # immaterial. Both finite jambs must still meet physical wall ends.
-                portal = _closing_portal(dict(row, openingKind='opening'), ends)
-                if portal:
-                    portals.append(portal)
+                for span in opening_spans(row):
+                    portal = _closing_portal(span, ends)
+                    if portal:
+                        portals.append(portal)
         boundary = [dict(type='TDbWall',grips=[a,b]) for ring in (shape.exterior,*shape.interiors)
                     for a,b in zip(ring.coords,list(ring.coords)[1:])]
         net = noded_wall_network(network+_linework(portals+boundary),columns)
@@ -239,8 +290,8 @@ def audit(source_rows, model_rows, evidence, *, topology=None):
     """Compare original wall cells to visible annotations and actual reopened symbols."""
     from p1_rooms import is_bathroom_name, is_other_room_name
     if topology is None:
-        from p1_rooms import analyze
-        topology = analyze(source_rows)
+        from p1_rooms import analyze_from_evidence
+        topology = analyze_from_evidence(source_rows, evidence or {})
     rooms=topology['rooms']
     issues=list(topology['issues'])
     model={str(row['handle']).upper():row for row in model_rows if row.get('handle')}
@@ -326,5 +377,6 @@ def audit(source_rows, model_rows, evidence, *, topology=None):
             if options and not any(math.dist(hole['point'],o['point'])<=PAIR_TOLERANCE_MM for o in options):
                 issues.append(_issue('pd1-position',hole['block'],'PD1 实物偏离本室外窗中心或已确认排风位置。',
                                      room=rid,point=hole['point'],expectedPoints=[o['point'] for o in options]))
-        results.append(dict(**room,observedNames=names[rid],observedPD1=observed,expectedPlacements=options))
+        results.append(dict(**room,observedNames=names[rid],observedPD1=observed,expectedPlacements=options,
+                            measuredSolidHost=trial_host(room,observed,model) if not options and not adopted[rid] else None))
     return dict(contract='plan.bathroom-topology-review.v1',verified=not issues,rooms=results,issues=issues)

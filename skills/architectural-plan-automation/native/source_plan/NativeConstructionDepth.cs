@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -12,6 +13,7 @@ using Autodesk.AutoCAD.PlottingServices;
 
 public class DepthTemplateClone
 {
+    public OutdoorLabelLayout outdoorLabelLayout { get; set; }
     public string handle { get; set; }
     public string layer { get; set; }
     public double[] anchor { get; set; }
@@ -40,6 +42,7 @@ public class DepthHoleSpec
 
 public class DepthWaterHeaterSpec
 {
+    public double[] textCenter { get; set; }
     public string layer { get; set; }
     public string textLayer { get; set; }
     public double[] center { get; set; }
@@ -103,13 +106,20 @@ public class DepthPaperSheetSpec
     public string titleblockDwg { get; set; }
     public bool replaceDefaultBorder { get; set; }
     public Dictionary<string, string> titleblockAttributes { get; set; }
+    public PendingProjectCodePlacement pendingProjectCodeCell { get; set; }
     public string drawingTitle { get; set; }
+    public string areaSourceHandle { get; set; }
+    public string titleSourceHandle { get; set; }
+    public double titleModelUnitsPerPaperMM { get; set; }
     public string drawingScale { get; set; }
+    public bool insertTitleGroup { get; set; }
+    public double titleCenterX { get; set; }
     public double[] titleAt { get; set; }
     public string[] areaLines { get; set; }
     public string bottomStripDonor { get; set; }
     public double[] bottomStripBox { get; set; }
     public Dictionary<string, string> bottomStripReplacements { get; set; }
+    public string bottomStripExtraNote { get; set; }
     public DepthBottomStripTable bottomStripTable { get; set; }
     public bool mirrorToModelSpace { get; set; }
     public double[] modelOrigin { get; set; }
@@ -146,20 +156,66 @@ public partial class SourcePlan
         return id;
     }
 
+    static bool IsUnknownComMember(System.Exception ex)
+    {
+        if (ex == null) return false;
+        if (ex is MissingMemberException) return true;
+        var com = ex as System.Runtime.InteropServices.COMException;
+        if (com != null && com.ErrorCode == unchecked((int)0x80020006)) return true; // DISP_E_UNKNOWNNAME
+        return ex.InnerException != null && IsUnknownComMember(ex.InnerException);
+    }
+
     static void TrySetNativeText(Entity e, string propName, string value)
     {
-        if (e == null || string.IsNullOrEmpty(value)) return;
+        if (e == null || value == null) return;
         var t = e as DBText;
         if (t != null) { t.TextString = value; return; }
         var mt = e as MText;
         if (mt != null) { mt.Contents = value; return; }
+        var comObj = e.AcadObject;
+        if (comObj == null)
+            throw new InvalidDataException("Native entity has no AcadObject for property " + propName);
+        comObj.GetType().InvokeMember(propName, BindingFlags.SetProperty, null, comObj, new object[] { value });
+    }
+
+    static void SetFirstSupportedNativeText(Entity e, string[] propNames, string value)
+    {
+        if (e == null || value == null) return;
+        var t = e as DBText;
+        if (t != null) { t.TextString = value; return; }
+        var mt = e as MText;
+        if (mt != null) { mt.Contents = value; return; }
+        var comObj = e.AcadObject;
+        if (comObj == null)
+            throw new InvalidDataException("Native entity has no AcadObject for text properties");
+        foreach (var propName in propNames)
+        {
+            try
+            {
+                comObj.GetType().InvokeMember(propName, BindingFlags.SetProperty, null, comObj, new object[] { value });
+                return;
+            }
+            catch (System.Exception ex)
+            {
+                if (!IsUnknownComMember(ex)) throw;
+            }
+        }
+        throw new InvalidDataException("Native entity " + e.GetRXClass().Name + " supports none of properties: " + string.Join(",", propNames));
+    }
+
+    static void ClearNativeTextIfSupported(Entity e, string propName)
+    {
+        if (e == null) return;
+        var comObj = e.AcadObject;
+        if (comObj == null) return;
         try
         {
-            var comObj = e.AcadObject;
-            if (comObj != null)
-                comObj.GetType().InvokeMember(propName, BindingFlags.SetProperty, null, comObj, new object[] { value });
+            comObj.GetType().InvokeMember(propName, BindingFlags.SetProperty, null, comObj, new object[] { "" });
         }
-        catch { }
+        catch (System.Exception ex)
+        {
+            if (!IsUnknownComMember(ex)) throw;
+        }
     }
 
     static Dictionary<string, ObjectId> LoadTemplateSeeds(Database db, string templateRelPath, IEnumerable<string> handles)
@@ -353,6 +409,33 @@ public partial class SourcePlan
         }
     }
 
+    // Green numbers may be separate DBTexts or runs in a formatted TDbText.
+    // Never substitute the same digits in a diameter or an offset in the legend.
+    static string StripField(string value,Entity e,Dictionary<string,string> replacements)
+    {
+        if(String.IsNullOrEmpty(value))return value;
+        string result=value;
+        foreach(var item in replacements)
+        {
+            if(item.Key==item.Value)continue;
+            if(Regex.IsMatch(item.Key,@"^\d+$"))
+            {
+                if(!Regex.IsMatch(item.Value,@"^\d+$"))throw new InvalidDataException("墙垛说明数值无效");
+                if(result.Trim()==item.Key && e.ColorIndex==3)
+                    return result.Replace(item.Key,item.Value);
+                var field=item.Key=="120"||item.Key=="100"?"门垛均为":"外墙砌体材料厚度为";
+                // Only field-local formatting controls may come between the label and number.
+                result=Regex.Replace(result,"("+field+@"(?:[\s{}]|\\[A-Za-z][^;]*;|\^[A-Za-z])*)"+item.Key+@"(?!\d)",
+                    m=>m.Groups[1].Value+item.Value);
+            }
+            else if(item.Key.StartsWith("H",StringComparison.Ordinal))
+                result=Regex.Replace(result,@"(?<![A-Za-z0-9])"+Regex.Escape(item.Key)+@"(?![\d.-])",m=>item.Value);
+            else if(e.ColorIndex==3 && result.Trim()==item.Key)
+                result=item.Value;
+        }
+        return result;
+    }
+
     static void ApplyConstructionDepthModel(Database db, Job j, Dictionary<string, ObjectId> sharedSeeds = null)
     {
         bool hasAny = (j.templateClones != null && j.templateClones.Length > 0)
@@ -383,6 +466,9 @@ public partial class SourcePlan
 
             foreach (var cloneSpec in j.templateClones ?? new DepthTemplateClone[0])
             {
+                if (cloneSpec.outdoorLabelLayout != null &&
+                    (!String.Equals(cloneSpec.handle, "1AB1", StringComparison.OrdinalIgnoreCase) || !seeds.ContainsKey(cloneSpec.handle)))
+                    throw new InvalidDataException("Missing outdoor symbol donor for label layout");
                 if (string.IsNullOrEmpty(cloneSpec.handle) || !seeds.ContainsKey(cloneSpec.handle)) continue;
                 var rawSeed = Ent(tx, seeds[cloneSpec.handle], false);
                 var seedBr = rawSeed as BlockReference;
@@ -406,8 +492,12 @@ public partial class SourcePlan
                         }
                         catch (Autodesk.AutoCAD.Runtime.Exception) { }
                     }
+                    if (cloneSpec.outdoorLabelLayout != null)
+                        LayoutOutdoorLabel(db, tx, br, cloneSpec.outdoorLabelLayout);
                     continue;
                 }
+                if (cloneSpec.outdoorLabelLayout != null)
+                    throw new InvalidDataException("Outdoor label layout requires a placed static block reference");
                 var ent = (Entity)rawSeed.Clone();
                 ms.AppendEntity(ent);
                 tx.AddNewlyCreatedDBObject(ent, true);
@@ -522,7 +612,13 @@ public partial class SourcePlan
                     }
                     if (Math.Abs(sc - 1.0) > 1e-4)
                         txtEnt.TransformBy(Matrix3d.Scaling(sc, targetPt));
-                    if (Math.Abs(wh.rotation) > 1e-6)
+                    if (wh.textCenter != null && wh.textCenter.Length >= 2)
+                    {
+                        var ink = txtEnt.GeometricExtents;
+                        var centre = ink.MinPoint + (ink.MaxPoint - ink.MinPoint) * 0.5;
+                        txtEnt.TransformBy(Matrix3d.Displacement(Pt(wh.textCenter) - centre));
+                    }
+                    else if (Math.Abs(wh.rotation) > 1e-6)
                         txtEnt.TransformBy(Matrix3d.Rotation(wh.rotation, Vector3d.ZAxis, targetPt));
                     txtEnt.Layer = txtLayer;
                     txtEnt.ColorIndex = 256;
@@ -541,8 +637,7 @@ public partial class SourcePlan
                     ent.ColorIndex = 256;
                     if (!string.IsNullOrEmpty(arr.value))
                     {
-                        TrySetNativeText(ent, "UpText", arr.value);
-                        TrySetNativeText(ent, "Text", arr.value);
+                        SetFirstSupportedNativeText(ent, new[] { "UpText", "Text" }, arr.value);
                     }
                     var grips = Gr(ent);
                     if (arr.start != null && grips.Length >= 1)
@@ -559,7 +654,7 @@ public partial class SourcePlan
                     ms.AppendEntity(arrowEnt);
                     tx.AddNewlyCreatedDBObject(arrowEnt, true);
                     arrowEnt.Layer = layer;
-                    arrowEnt.ColorIndex = 256;
+                    arrowEnt.ColorIndex = 3;
                     string aLbl = !string.IsNullOrWhiteSpace(arr.arrowLabel) ? arr.arrowLabel.Trim() : "上";
                     if (aLbl != "上") TrySetNativeText(arrowEnt, "Text", aLbl);
                     var ag = Gr(arrowEnt);
@@ -592,11 +687,11 @@ public partial class SourcePlan
                             ms.AppendEntity(leadEnt);
                             tx.AddNewlyCreatedDBObject(leadEnt, true);
                             leadEnt.Layer = layer;
-                            leadEnt.ColorIndex = 256;
+                            leadEnt.ColorIndex = 3;
                             if (noteTxt != "砖砌踏步，三等分高")
                             {
-                                TrySetNativeText(leadEnt, "UpText", noteTxt);
-                                TrySetNativeText(leadEnt, "DownText", "");
+                                SetFirstSupportedNativeText(leadEnt, new[] { "UpText", "Text" }, noteTxt);
+                                ClearNativeTextIfSupported(leadEnt, "DownText");
                             }
                             var lg = Gr(leadEnt);
                             if (lg.Length >= 1) leadEnt.TransformBy(Matrix3d.Displacement(elbow - lg[0]));
@@ -735,17 +830,10 @@ public partial class SourcePlan
                     ent.ColorIndex = 256;
                     if (!string.IsNullOrEmpty(pipe.tag))
                     {
-                        TrySetNativeText(ent, "UpText", pipe.tag);
-                        TrySetNativeText(ent, "DownText", "");
-                        TrySetNativeText(ent, "Text", pipe.tag);
+                        SetFirstSupportedNativeText(ent, new[] { "UpText", "Text" }, pipe.tag);
+                        ClearNativeTextIfSupported(ent, "DownText");
                     }
-                    var grips = Gr(ent);
-                    if (pipe.point != null && grips.Length >= 1)
-                        ent.TransformBy(Matrix3d.Displacement(Pt(pipe.point) - grips[0]));
-                    if (pipe.labelAt != null && Gr(ent).Length >= 3)
-                        Grip(ent, 2, Pt(pipe.labelAt));
-                    else if (pipe.labelAt != null && Gr(ent).Length >= 2)
-                        Grip(ent, Gr(ent).Length - 1, Pt(pipe.labelAt));
+                    PositionDepthCallout(ent, new DepthHoleSpec { point = pipe.point, leader = pipe.leader, labelAt = pipe.labelAt }, mirrorQueue);
                     if (ent.GetRXClass().Name == "TDbSymbComposing" && pipe.point != null && pipe.point.Length >= 2 && pipe.radiusMM > 0)
                     {
                         var circ = new Circle(Pt(pipe.point), Vector3d.ZAxis, pipe.radiusMM);
@@ -833,7 +921,9 @@ public partial class SourcePlan
 
     static string NormalizeSuperscriptM2(string line)
     {
-        return string.IsNullOrEmpty(line) ? "" : line.Replace("m^U2^U", "㎡").Replace("m2", "㎡");
+        if (string.IsNullOrEmpty(line)) return "";
+        string s = line.Replace("m^U2^U", "㎡");
+        return System.Text.RegularExpressions.Regex.Replace(s, @"(?<=[0-9\s])m2(?![0-9A-Za-z])", "㎡");
     }
 
     static BlockReference ApplyDepthPaperTitleblock(Database db, Transaction tx, BlockTableRecord paper, DepthPaperSheetSpec spec, int index, Dictionary<string, ObjectId> titleblockCache)
@@ -891,7 +981,7 @@ public partial class SourcePlan
             attrs["图纸名称"] = spec.drawingTitle;
 
         ObjectId insertDefId = baseDefId;
-        if (attrs.Count > 0)
+        if (attrs.Count > 0 || spec.pendingProjectCodeCell != null)
         {
             var btrName = "PLAN_TITLEBLOCK_" + index;
             if (!bt.Has(btrName))
@@ -956,45 +1046,18 @@ public partial class SourcePlan
                 {
                     var e = tx.GetObject(oid, OpenMode.ForRead) as Entity;
                     if (e == null) continue;
-                    var t = e as DBText;
-                    if (t != null)
-                    {
-                        foreach (var kv in reps)
-                        {
-                            if (t.TextString != null && t.TextString.Contains(kv.Key))
-                            {
-                                t.UpgradeOpen();
-                                t.TextString = t.TextString.Replace(kv.Key, kv.Value);
-                            }
-                        }
-                    }
-                    var mt = e as MText;
-                    if (mt != null)
-                    {
-                        foreach (var kv in reps)
-                        {
-                            if (mt.Text != null && mt.Text.Contains(kv.Key))
-                            {
-                                mt.UpgradeOpen();
-                                mt.Contents = mt.Contents.Replace(kv.Key, kv.Value);
-                            }
-                        }
-                    }
-                    if (t == null && mt == null && e.GetRXClass().Name == "TDbText")
-                    {
-                        string cur;
-                        if (PlanTextProperties.TryGetString(e.AcadObject, "Text", out cur) && !string.IsNullOrEmpty(cur))
-                        {
-                            string updated = cur;
-                            foreach (var kv in reps)
-                                updated = updated.Replace(kv.Key, kv.Value);
-                            if (updated != cur)
-                            {
-                                e.UpgradeOpen();
-                                TrySetNativeText(e, "Text", updated);
-                            }
-                        }
-                    }
+                    var t=e as DBText;
+                    var mt=e as MText;
+                    string current=null;
+                    if(t!=null) current=t.TextString;
+                    else if(mt!=null)current=mt.Contents;
+                    else if(e.GetRXClass().Name=="TDbText")
+                        PlanTextProperties.TryGetString(e.AcadObject,"Text",out current);
+                    var updated=StripField(current,e,reps);
+                    if(current==updated) continue;
+                    e.UpgradeOpen();
+                    if(mt!=null)mt.Contents=updated;
+                    else TrySetNativeText(e,"Text",updated);
                 }
                 var stripRef = new BlockReference(Point3d.Origin, stripDef.ObjectId);
                 stripRef.SetDatabaseDefaults(db);
@@ -1009,7 +1072,73 @@ public partial class SourcePlan
                 if (top > bottom)
                 {
                     double targetH = top - bottom;
-                    scale = Math.Min(targetW / srcW, targetH / srcH);
+                    if (srcW > srcH * 2.0)
+                    {
+                        scale = targetH / srcH;
+                        double scaledW = srcW * scale;
+                        if (targetW > scaledW + 1.0)
+                        {
+                            double extraSrcX = (targetW - scaledW) / scale;
+                            double maxX = ex.MaxPoint.X;
+                            double tol = 120.0;
+                            foreach (ObjectId oid in stripDef)
+                            {
+                                var ent = tx.GetObject(oid, OpenMode.ForRead) as Entity;
+                                if (ent == null) continue;
+                                var ln = ent as Line;
+                                if (ln != null)
+                                {
+                                    bool sHit = Math.Abs(ln.StartPoint.X - maxX) <= tol;
+                                    bool eHit = Math.Abs(ln.EndPoint.X - maxX) <= tol;
+                                    if (sHit || eHit)
+                                    {
+                                        ln.UpgradeOpen();
+                                        if (sHit) ln.StartPoint = new Point3d(ln.StartPoint.X + extraSrcX, ln.StartPoint.Y, ln.StartPoint.Z);
+                                        if (eHit) ln.EndPoint = new Point3d(ln.EndPoint.X + extraSrcX, ln.EndPoint.Y, ln.EndPoint.Z);
+                                    }
+                                    continue;
+                                }
+                                var pl = ent as Polyline;
+                                if (pl != null)
+                                {
+                                    bool anyHit = false;
+                                    for (int vi = 0; vi < pl.NumberOfVertices; vi++)
+                                        if (Math.Abs(pl.GetPoint2dAt(vi).X - maxX) <= tol) { anyHit = true; break; }
+                                    if (anyHit)
+                                    {
+                                        pl.UpgradeOpen();
+                                        for (int vi = 0; vi < pl.NumberOfVertices; vi++)
+                                        {
+                                            var pt = pl.GetPoint2dAt(vi);
+                                            if (Math.Abs(pt.X - maxX) <= tol)
+                                                pl.SetPointAt(vi, new Point2d(pt.X + extraSrcX, pt.Y));
+                                        }
+                                    }
+                                    continue;
+                                }
+                                string txtVal = null;
+                                var dt = ent as DBText;
+                                var mt = ent as MText;
+                                if (dt != null) txtVal = dt.TextString;
+                                else if (mt != null) txtVal = mt.Text;
+                                else if (ent.GetRXClass().Name == "TDbText") PlanTextProperties.TryGetString(ent.AcadObject, "Text", out txtVal);
+                                if (txtVal != null && txtVal.Trim() == "图纸说明")
+                                {
+                                    ent.UpgradeOpen();
+                                    ent.TransformBy(Matrix3d.Displacement(new Vector3d(extraSrcX * 0.5, 0, 0)));
+                                }
+                            }
+                            stripRef.RecordGraphicsModified(true);
+                            ex = stripRef.GeometricExtents;
+                            srcW = Math.Max(1.0, ex.MaxPoint.X - ex.MinPoint.X);
+                        }
+                        if (srcW * scale > targetW + 0.5)
+                            scale = Math.Min(targetW / srcW, targetH / srcH);
+                    }
+                    else
+                    {
+                        scale = Math.Min(targetW / srcW, targetH / srcH);
+                    }
                 }
                 else if (srcH > srcW * 2.0)
                 {
@@ -1018,6 +1147,45 @@ public partial class SourcePlan
                 else
                 {
                     scale = targetW / srcW;
+                }
+                if (!string.IsNullOrEmpty(spec.bottomStripExtraNote))
+                {
+                    Entity anchorEnt = null;
+                    double anchorY = double.MaxValue;
+                    foreach (ObjectId oid in stripDef)
+                    {
+                        var ent = tx.GetObject(oid, OpenMode.ForRead) as Entity;
+                        if (ent == null) continue;
+                        string tv = null;
+                        var dt = ent as DBText;
+                        var mt = ent as MText;
+                        if (dt != null) tv = dt.TextString;
+                        else if (mt != null) tv = mt.Text;
+                        else if (ent.GetRXClass().Name == "TDbText") PlanTextProperties.TryGetString(ent.AcadObject, "Text", out tv);
+                        if (!string.IsNullOrEmpty(tv) && (tv.Contains("卫生间结构降板") || tv.Contains("家具及厨卫")))
+                        {
+                            double cy = ent.GeometricExtents.MinPoint.Y;
+                            if (cy < anchorY) { anchorY = cy; anchorEnt = ent; }
+                        }
+                    }
+                    if (anchorEnt != null)
+                    {
+                        var clone = anchorEnt.Clone() as Entity;
+                        if (clone != null)
+                        {
+                            stripDef.UpgradeOpen();
+                            stripDef.AppendEntity(clone);
+                            tx.AddNewlyCreatedDBObject(clone, true);
+                            clone.TransformBy(Matrix3d.Displacement(new Vector3d(0, -480.0, 0)));
+                            var cdt = clone as DBText;
+                            var cmt = clone as MText;
+                            if (cdt != null) cdt.TextString = spec.bottomStripExtraNote;
+                            else if (cmt != null) cmt.Contents = spec.bottomStripExtraNote;
+                            else if (clone.GetRXClass().Name == "TDbText") TrySetNativeText(clone, "Text", spec.bottomStripExtraNote);
+                            stripRef.RecordGraphicsModified(true);
+                            ex = stripRef.GeometricExtents;
+                        }
+                    }
                 }
                 stripRef.TransformBy(Matrix3d.Scaling(scale, ex.MinPoint));
                 ex = stripRef.GeometricExtents;
@@ -1100,6 +1268,53 @@ public partial class SourcePlan
         return ins;
     }
 
+    static void TitleHeights(Entity entity, string title, string scale, List<double> titles, List<double> scales, int depth)
+    {
+        if (depth > 8 || !entity.Visible) return;
+        var text = entity as DBText;
+        var multi = entity as MText;
+        if (text != null || multi != null) {
+            var word = text != null ? text.TextString : multi.Text;
+            double height = text != null ? text.Height : multi.TextHeight;
+            if (word == title) titles.Add(height);
+            if (word == scale) scales.Add(height);
+            return;
+        }
+        if (entity is Curve || entity is Solid || entity is Face || entity is Hatch) return;
+        using (var children = new DBObjectCollection()) {
+            entity.Explode(children);
+            foreach (DBObject obj in children) using (obj) {
+                var child = obj as Entity;
+                if (child != null) TitleHeights(child, title, scale, titles, scales, depth + 1);
+            }
+        }
+    }
+
+    static double[] ReadSheetTitleHeights(Entity titleEntity, string title, string scale)
+    {
+        var titles = new List<double>();
+        var scales = new List<double>();
+        TitleHeights(titleEntity, title, scale, titles, scales, 0);
+        if (titles.Count != 1 || scales.Count != 1 || titles[0] <= 0 || scales[0] <= 0)
+            throw new InvalidDataException("Cannot measure two distinct native title text leaves");
+        return new[] { titles[0], scales[0] };
+    }
+
+    static Entity CopySheetTitle(Database db, Transaction tx, BlockTableRecord paper, string handle,
+                                string title, string scale, Point3d anchor, double units)
+    {
+        var seed = Ent(tx, Id(db, handle), false);
+        if (seed.OwnerId != Model(db) || seed.GetRXClass().Name != "TDbDrawingName" ||
+            Double.IsNaN(units) || Double.IsInfinity(units) || units <= 0)
+            throw new InvalidDataException("Invalid native sheet title source or plotted units: " + handle);
+        EnsureSongStyle(db,tx);
+        var copy = (Entity)seed.Clone();
+        paper.AppendEntity(copy);
+        tx.AddNewlyCreatedDBObject(copy, true);
+        ConfigureTitle(copy,title,scale,1,anchor);
+        return copy;
+    }
+
     static void ApplyConstructionDepthPaper(Document doc, Job j, Dictionary<string, ObjectId> sharedSeeds = null)
     {
         if (j.depthPaperSheets == null || j.depthPaperSheets.Length == 0) return;
@@ -1124,6 +1339,15 @@ public partial class SourcePlan
             var heiStyle = EnsureSimHeiStyle(tx, db);
             var dict = (DBDictionary)tx.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
 
+            // Isolate duplicate model-space sheet furniture only. Never freeze a source layer.
+            string mirrorLayer = null;
+            if (j.panels != null && j.panels.Any(p => p.separateMirrors))
+            {
+                var table = (LayerTable)tx.GetObject(db.LayerTableId, OpenMode.ForRead);
+                mirrorLayer = "A-图框布局副本";
+                for (int k = 1; table.Has(mirrorLayer); k++) mirrorLayer = "A-图框布局副本-" + k;
+                EnsureDepthLayer(tx, db, mirrorLayer, 7);
+            }
             for (int idx = 0; idx < j.depthPaperSheets.Length; idx++)
             {
                 var s = j.depthPaperSheets[idx];
@@ -1147,17 +1371,28 @@ public partial class SourcePlan
                         val.RefreshLists(layout);
                         var media = val.GetCanonicalMediaNameList(layout).Cast<string>().FirstOrDefault(
                             m => m.IndexOf(sizeToken, StringComparison.OrdinalIgnoreCase) >= 0 && m.Contains(dimToken));
-                        if (!string.IsNullOrEmpty(media)) val.SetCanonicalMediaName(layout, media);
+                        if (string.IsNullOrEmpty(media))
+                            throw new InvalidDataException("PLOT_MEDIA_MISSING: 未找到匹配的图幅 " + sizeToken + " (" + dimToken + ")");
+                        val.SetCanonicalMediaName(layout, media);
                         val.SetPlotPaperUnits(layout, PlotPaperUnit.Millimeters);
                         val.SetPlotRotation(layout, PlotRotation.Degrees000);
                         val.SetPlotType(layout, Autodesk.AutoCAD.DatabaseServices.PlotType.Layout);
                         val.SetUseStandardScale(layout, true);
                         val.SetStdScaleType(layout, StdScaleType.StdScale1To1);
-                        val.SetCurrentStyleSheet(layout, psUpper == "A1" ? "FY-XS-2026.9-A1.ctb" : "FY-XS-2026.9-A3 A4.ctb");
+                        string ctbName = psUpper == "A1" ? "FY-XS-2026.9-A1.ctb" : "FY-XS-2026.9-A3 A4.ctb";
+                        if (!db.PlotStyleMode)
+                            throw new InvalidDataException("PSTYLEMODE_MISMATCH: 图纸当前为 STB 模式(PSTYLEMODE=0)，与 CTB 样式表不匹配，禁止自动 CONVERTPSTYLES");
+                        bool hasCtb = val.GetPlotStyleSheetList().Cast<string>().Any(sheetName => string.Equals(sheetName, ctbName, StringComparison.OrdinalIgnoreCase));
+                        if (!hasCtb)
+                            throw new InvalidDataException("PLOT_STYLESHEET_MISSING: 未找到打印样式表 " + ctbName);
+                        val.SetCurrentStyleSheet(layout, ctbName);
                         layout.PlotPlotStyles = true;
                         layout.PrintLineweights = true;
                     }
-                    catch { }
+                    catch (System.Exception ex)
+                    {
+                        throw new InvalidDataException("Layout plot configuration failed for " + layout.LayoutName + " (" + s.paperSize + "): " + ex.Message, ex);
+                    }
                 }
 
                 var paper = (BlockTableRecord)tx.GetObject(layout.BlockTableRecordId, OpenMode.ForWrite);
@@ -1166,54 +1401,79 @@ public partial class SourcePlan
                 bool doMirror = (s.mirrorToModelSpace && s.modelOrigin != null && s.modelOrigin.Length >= 2);
                 BlockTableRecord ms = doMirror ? (BlockTableRecord)tx.GetObject(Model(db), OpenMode.ForWrite) : null;
                 Point3d originPt = doMirror ? Pt(s.modelOrigin) : Point3d.Origin;
+                bool isolated = mirrorLayer != null && j.panels.Any(p => p.separateMirrors && p.name == layout.LayoutName);
+                if (isolated)
+                {
+                    var table = (LayerTable)tx.GetObject(db.LayerTableId, OpenMode.ForRead);
+                    foreach (ObjectId id in paper)
+                    {
+                        var vp = tx.GetObject(id, OpenMode.ForRead) as Viewport;
+                        if (vp == null || vp.Number == 1) continue;
+                        vp.UpgradeOpen();
+                        vp.FreezeLayersInViewport(new ObjectIdCollection(new[]{table[mirrorLayer]}).GetEnumerator());
+                    }
+                }
                 Action<Entity> mirrorEntity = (ent) =>
                 {
                     if (!doMirror || ent == null) return;
                     var cp = (Entity)ent.Clone();
                     cp.TransformBy(Matrix3d.Scaling(100.0, Point3d.Origin));
                     cp.TransformBy(Matrix3d.Displacement(originPt - Point3d.Origin));
+                    if (isolated) cp.Layer = mirrorLayer;
                     ms.AppendEntity(cp);
                     tx.AddNewlyCreatedDBObject(cp, true);
                 };
-                mirrorEntity(tbPaperRef);
+                if (s.pendingProjectCodeCell == null) mirrorEntity(tbPaperRef);
                 mirrorEntity(stripPaperRef);
 
-                if (!string.IsNullOrWhiteSpace(s.drawingTitle))
+                if (!string.IsNullOrWhiteSpace(s.drawingTitle) && s.areaSourceHandle != null)
+                {
+                    WriteTitleGroup(db,tx,paper,s);
+                }
+                else if (!string.IsNullOrWhiteSpace(s.drawingTitle))
                 {
                     double txX = (s.titleAt != null && s.titleAt.Length >= 1) ? s.titleAt[0] : 395.0;
                     double txY = (s.titleAt != null && s.titleAt.Length >= 2) ? s.titleAt[1] : 101.0;
-                    var titleEnt = new DBText();
-                    titleEnt.SetDatabaseDefaults(db);
-                    titleEnt.Layer = "PUB_TEXT";
-                    titleEnt.TextStyleId = hzStyle;
-                    titleEnt.Height = 5.0;
-                    titleEnt.WidthFactor = 0.7;
-                    titleEnt.TextString = s.drawingTitle;
-                    titleEnt.Position = new Point3d(txX, txY, 0);
-                    paper.AppendEntity(titleEnt);
-                    tx.AddNewlyCreatedDBObject(titleEnt, true);
-                    mirrorEntity(titleEnt);
-
-                    var ext = titleEnt.GeometricExtents;
-                    var ul = new Line(new Point3d(ext.MinPoint.X, ext.MinPoint.Y - 1.2, 0), new Point3d(ext.MaxPoint.X + 12.0, ext.MinPoint.Y - 1.2, 0));
-                    ul.Layer = "PUB_TEXT";
-                    paper.AppendEntity(ul);
-                    tx.AddNewlyCreatedDBObject(ul, true);
-                    mirrorEntity(ul);
-
-                    if (!string.IsNullOrWhiteSpace(s.drawingScale))
+                    if (!String.IsNullOrWhiteSpace(s.titleSourceHandle))
                     {
-                        var scEnt = new DBText();
-                        scEnt.SetDatabaseDefaults(db);
-                        scEnt.Layer = "PUB_TEXT";
-                        scEnt.TextStyleId = hzStyle;
-                        scEnt.Height = 3.5;
-                        scEnt.WidthFactor = 0.7;
-                        scEnt.TextString = s.drawingScale;
-                        scEnt.Position = new Point3d(ext.MaxPoint.X + 2.0, txY, 0);
-                        paper.AppendEntity(scEnt);
-                        tx.AddNewlyCreatedDBObject(scEnt, true);
-                        mirrorEntity(scEnt);
+                        mirrorEntity(CopySheetTitle(db, tx, paper, s.titleSourceHandle, s.drawingTitle,
+                            s.drawingScale, new Point3d(txX, txY, 0), s.titleModelUnitsPerPaperMM));
+                    }
+                    else
+                    {
+                        var titleEnt = new DBText();
+                        titleEnt.SetDatabaseDefaults(db);
+                        titleEnt.Layer = "PUB_TEXT";
+                        titleEnt.TextStyleId = hzStyle;
+                        titleEnt.Height = 5.0;
+                        titleEnt.WidthFactor = 0.7;
+                        titleEnt.TextString = s.drawingTitle;
+                        titleEnt.Position = new Point3d(txX, txY, 0);
+                        paper.AppendEntity(titleEnt);
+                        tx.AddNewlyCreatedDBObject(titleEnt, true);
+                        mirrorEntity(titleEnt);
+
+                        var ext = titleEnt.GeometricExtents;
+                        var ul = new Line(new Point3d(ext.MinPoint.X, ext.MinPoint.Y - 1.2, 0), new Point3d(ext.MaxPoint.X + 12.0, ext.MinPoint.Y - 1.2, 0));
+                        ul.Layer = "PUB_TEXT";
+                        paper.AppendEntity(ul);
+                        tx.AddNewlyCreatedDBObject(ul, true);
+                        mirrorEntity(ul);
+
+                        if (!string.IsNullOrWhiteSpace(s.drawingScale))
+                        {
+                            var scEnt = new DBText();
+                            scEnt.SetDatabaseDefaults(db);
+                            scEnt.Layer = "PUB_TEXT";
+                            scEnt.TextStyleId = hzStyle;
+                            scEnt.Height = 3.5;
+                            scEnt.WidthFactor = 0.7;
+                            scEnt.TextString = s.drawingScale;
+                            scEnt.Position = new Point3d(ext.MaxPoint.X + 2.0, txY, 0);
+                            paper.AppendEntity(scEnt);
+                            tx.AddNewlyCreatedDBObject(scEnt, true);
+                            mirrorEntity(scEnt);
+                        }
                     }
 
                     double areaY = txY - 6.4;
@@ -1232,8 +1492,15 @@ public partial class SourcePlan
                         paper.AppendEntity(ar);
                         tx.AddNewlyCreatedDBObject(ar, true);
                         mirrorEntity(ar);
-                        areaY -= 5.6;
+                        areaY -= 6.0;
                     }
+                }
+                if (s.pendingProjectCodeCell != null)
+                {
+                    if (s.pendingProjectCodeCell.value != "待核")
+                        throw new InvalidDataException("增设项目编号栏仅用于显式标为待核的项目。");
+                    WritePendingProjectCodeCell(db, tx, layout, tbPaperRef, s.pendingProjectCodeCell.blankBox, null);
+                    mirrorEntity(tbPaperRef);
                 }
             }
 

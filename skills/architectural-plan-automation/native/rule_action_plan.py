@@ -248,6 +248,13 @@ def mode_action_plan(mode, contract, *, target_rules=(), configuration=None, ste
     missing_targets = sorted(targets - contract['rules'].keys())
     for key, source in contract['rules'].items():
         mapping,handler = status(key,source)
+        # A check-only adapter can never satisfy a required native writer.
+        original_handler = handler
+        if source.get('skillAudit') and normalized_mode in ('generate','revise','review'):
+            from rule_observations import registered
+            audit_handler = registered(key,source)
+            if audit_handler:
+                mapping,handler='registered-in-skill-audit',audit_handler
         action = source['action']
         if key in adapter and adapter[key]['ruleTextSHA256'] == source['textSHA256']:
             mapping, handler = 'registered-in-source-bound-native-adapter', adapter[key]['handler']
@@ -286,7 +293,11 @@ def mode_action_plan(mode, contract, *, target_rules=(), configuration=None, ste
                'state':source['state'],'catalogAction':action,'declaredAction':source['declaredAction'],
                'handlerIdentity':handler,'mappingStatus':mapping,'pendingReason':reason,'executed':None}
         rows[key]=entry
-        if not read_only and known_mode and applies=='required' and (not handler or not attached_steps or manual_input or deferred):
+        if mapping=='registered-in-skill-audit':
+            entry['capability']='independent-check'
+            if applies=='required' and not original_handler:
+                entry['pendingReason']='已登记独立核查，不能用核查代替指定的原生写入。'
+        if not read_only and known_mode and applies=='required' and (not handler or not attached_steps or manual_input or deferred or (mapping=='registered-in-skill-audit' and not original_handler)):
             pending_before_write.append(entry)
         elif not read_only and applies=='unknown' and attached_steps and (not handler or manual_input or deferred):
             conditional_before_write.append(entry)
@@ -295,6 +306,7 @@ def mode_action_plan(mode, contract, *, target_rules=(), configuration=None, ste
             'catalogSHA256':contract['catalogSHA256'],'scheduledSteps':active_steps,'stepsOutsideMode':skipped_steps,
             'requestedRulesOutsideCatalog':missing_targets,'sourceDimensionWitnesses':source_witnesses,'rules':rows,
             'knownCoverage':{'catalogRules':len(rows),'sourceRegistered':sum(r['handlerIdentity'] is not None for r in rows.values()),
+                             'independentCheckOnly':sum(r['mappingStatus']=='registered-in-skill-audit' for r in rows.values()),
                              'required':sum(r['applicability']=='required' for r in rows.values()),
                              'requiredSourceRegistered':sum(r['applicability']=='required' and r['handlerIdentity'] is not None for r in rows.values()),
                              'mappingGapsVisibleBeforeAffectedSteps':sum(r['mappingStatus'] in ('unsupported-action','needs-rule-mapping','native-handler-unconfirmed') for r in pending_before_write+conditional_before_write),

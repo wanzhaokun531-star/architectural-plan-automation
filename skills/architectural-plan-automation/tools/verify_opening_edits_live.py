@@ -68,9 +68,12 @@ def main(argv=None):
         and len(o.get('grips') or []) >= 3
         and (o.get('openingWidth') or 0) > 100
         and (o.get('openingHeight') or 0) > 100
+        and o.get('openingWinSill') is not None
+        and '门' not in str(o.get('openingKind') or '')
+        and not str(o.get('openingLabel') or '').upper().startswith(('M', 'FM', 'LM', 'TM', 'JM'))
     ]
     if len(std_openings) < 2:
-        raise RuntimeError(f'Need at least 2 valid TDbOpening objects in {source}, found {len(std_openings)}')
+        raise RuntimeError(f'Need at least 2 valid window TDbOpening objects in {source}, found {len(std_openings)}')
 
     win_a, win_b = std_openings[0], std_openings[1]
     win_a_mid, _, win_a_span = _midpoint_and_deg(win_a)

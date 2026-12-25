@@ -40,8 +40,7 @@ internal static class PlanOpeningFont {
      var w=GetDlgItem(panel,1022);var h=GetDlgItem(panel,1023);
      double width=double.Parse(Name(w),CultureInfo.InvariantCulture),height=double.Parse(Name(h),CultureInfo.InvariantCulture),main=double.Parse(Name(GetDlgItem(panel,1017)),CultureInfo.InvariantCulture);
      if(width<=0||height<=0||main<=0)throw new InvalidDataException("unexpected native ratios "+width+" "+height+" "+main);
-     // Derive 3.0 paper glyph ratio from the active native nominal height instead of hardcoding 3.5.
-     string factor=(SourcePlan.PhysicalGlyphScale>0?height*SourcePlan.PhysicalGlyphScale:(3.0/main)).ToString("R",CultureInfo.InvariantCulture);
+     string factor=(SourcePlan.PhysicalGlyphScale>0?height*SourcePlan.PhysicalGlyphScale:(PlanTextProperties.CaptionHeight/main)).ToString("R",CultureInfo.InvariantCulture);
      SendMessage(h,12,IntPtr.Zero,factor);SendMessage(panel,0x111,(IntPtr)((0x300<<16)|1023),h);SendMessage(panel,0x111,(IntPtr)((0x200<<16)|1023),h);
      SendMessage(w,12,IntPtr.Zero,factor);SendMessage(panel,0x111,(IntPtr)((0x300<<16)|1022),w);SendMessage(panel,0x111,(IntPtr)((0x200<<16)|1022),w);
      if(Name(w)!=Name(h))throw new InvalidDataException("native width ratio refused");
